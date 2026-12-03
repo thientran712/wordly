@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
                 <Check size={32} />
               </div>
               <h1 className="text-2xl font-bold mb-2">Mật khẩu đã được cập nhật!</h1>
-              <p className="text-[--ink-soft] text-sm">Đang chuyển hướng về ứng dụng...</p>
+              <p className="text-(--ink-soft) text-sm">Đang chuyển hướng về ứng dụng...</p>
             </div>
           ) : (
             <>
@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
                   🔐
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight">Mật khẩu mới</h1>
-                <p className="text-sm text-[--ink-soft] mt-1">Chọn một mật khẩu mạnh cho tài khoản của bạn</p>
+                <p className="text-sm text-(--ink-soft) mt-1">Chọn một mật khẩu mạnh cho tài khoản của bạn</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -85,12 +85,12 @@ export default function ResetPasswordPage() {
                       placeholder="Tối thiểu 6 ký tự"
                       required
                       minLength={6}
-                      className="w-full px-4 py-3.5 pr-12 bg-[--whisper] border-2 border-[--line] rounded-2xl focus:outline-none focus:border-[--electric] focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
+                      className="w-full px-4 py-3.5 pr-12 bg-(--whisper) border-2 border-(--line) rounded-2xl focus:outline-none focus:border-(--electric) focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(v => !v)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[--ink-soft] hover:text-[--electric]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-(--ink-soft) hover:text-(--electric)"
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setConfirm(e.target.value)}
                     placeholder="Nhập lại mật khẩu"
                     required
-                    className="w-full px-4 py-3.5 bg-[--whisper] border-2 border-[--line] rounded-2xl focus:outline-none focus:border-[--electric] focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
+                    className="w-full px-4 py-3.5 bg-(--whisper) border-2 border-(--line) rounded-2xl focus:outline-none focus:border-(--electric) focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
                   />
                 </div>
 
