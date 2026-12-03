@@ -3,6 +3,20 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 03/12/2026 — Mở lại website ngang iOS: spec + phần 1 xong (nhánh `feat/web-parity`)
+
+- **Chủ dự án yêu cầu:** mở lại web, đủ tính năng như iOS, có thanh toán Pro. Cổng: **SePay** (dùng lại cách làm của Classora).
+- **Spec đã duyệt:** `docs/superpowers/specs/2026-12-03-web-parity-design.md`. Design system: https://claude.ai/artifact/JyJskGWi44UJkh6NP5zzSE. Mockup 6 màn: https://claude.ai/artifact/FaaybcYzShXuQJm54s6Dgu.
+- **Kiểm kê:** khi `BILLING_ENFORCE=1`, web bị 426 ở dịch câu/ảnh/giọng nói, lưu từ, tra từ mới (không gửi `X-Wordly-Build`). Thiếu Pro, Đã lưu/Đã nhắc, nhắc ôn, nguồn từ, xoá tài khoản, điều khoản, OTP, quiz báo từng câu. Còn chữ "email", streak, class Tailwind `text-[--x]` hỏng.
+- **Phần 1 xong** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase1-web-client.md`):
+  - Server: `X-Wordly-Client: web` → `effectiveBuild()` = build ảo `999999` → web không bao giờ 426; app iOS cũ không header vẫn 426.
+  - Web: bọc `window.fetch` một chỗ (`lib/web-client.js`), chỉ gắn header cho `/api/*` cùng origin.
+  - Ô dịch gửi `quota_key` (UUID mỗi lần soạn, đổi khi xoá/đổi chiều).
+  - **Bằng chứng:** `npm test` 629 pass, 0 fail (53 RLS cancelled — cần Supabase local, như trước). `next build` Compiled successfully. eslint sạch trên file mới; `InlineTranslate.js` có 2 lỗi `set-state-in-effect` từ trước.
+  - **Chưa kiểm:** gọi thật với `BILLING_ENFORCE=1` + tài khoản đăng nhập (mới có test đơn vị).
+- **Tiếp theo:** phần 2 — thanh toán SePay (migration `web_pro`, webhook, đơn hàng, trang `/pro`); phần 3 — giao diện 5 mục.
+- **Chờ chủ dự án:** khoá webhook + tài khoản nhận tiền SePay (đưa vào file env qua form, không qua chat); tạo webhook my.sepay.vn → `/api/billing/sepay`; đồng ý migration + deploy production khi xong.
+
 ### 25/11/2026 — AdMob: nguyên nhân tài khoản bị "trùng lặp" lặp lại
 
 - **Hai tài khoản Google, hai tài khoản AdMob:**
