@@ -210,3 +210,8 @@ test("mergeWebPro: mốc nào xa hơn thắng; Apple đang tự gia hạn luôn 
   assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(DAY), auto_renew: true }, web, NOW).source, "app_store");
   assert.equal(mergeWebPro({ source: "gift", expires_at: null }, web, NOW).source, "gift");
 });
+
+test("limitBody: Pro chạm trần chống lạm dụng có abuse:true để web không mời nâng cấp", () => {
+  assert.equal(limitBody("limit_advanced_translate", 200, { abuse: true }).abuse, true);
+  assert.equal(limitBody("limit_advanced_translate", 5).abuse, undefined, "hình cũ giữ nguyên cho iOS");
+});

@@ -2,6 +2,9 @@
 // đổi header này thành build đủ mới nên không trả 426 "cập nhật app".
 // Bọc window.fetch MỘT chỗ thay vì sửa từng lời gọi fetch rải khắp UI.
 export const WEB_CLIENT_HEADER = "X-Wordly-Client";
+// 402 (hết lượt miễn phí) từ API → sự kiện toàn trang, PaywallModal nghe và mở.
+// Mọi trang tự có paywall mà không phải xử lý 402 từng chỗ.
+export const LIMIT_EVENT = "wordly:limit";
 
 function urlOf(input) {
   if (typeof input === "string") return input;
@@ -27,7 +30,14 @@ export function installWebClientHeader(win) {
     const base = init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
     const headers = new Headers(base);
     headers.set(WEB_CLIENT_HEADER, "web");
-    return original(input, { ...init, headers });
+    return original(input, { ...init, headers }).then((res) => {
+      if (res?.status === 402 && typeof win.dispatchEvent === "function" && typeof CustomEvent !== "undefined") {
+        res.clone().json()
+          .then((detail) => win.dispatchEvent(new CustomEvent(LIMIT_EVENT, { detail })))
+          .catch(() => {});
+      }
+      return res;
+    });
   };
   wrapped.__wordlyClient = true;
   win.fetch = wrapped;

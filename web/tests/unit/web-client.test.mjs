@@ -54,3 +54,35 @@ test("layout render WebClientHeader", async () => {
   assert.match(layout, /import WebClientHeader from "@\/components\/layout\/WebClientHeader"/);
   assert.match(layout, /<WebClientHeader \/>/);
 });
+
+import { LIMIT_EVENT } from "../../src/lib/web-client.js";
+
+test("402 từ /api → phát sự kiện wordly:limit với body server", async () => {
+  assert.equal(LIMIT_EVENT, "wordly:limit");
+  const events = [];
+  const w = {
+    location: { origin: O },
+    fetch: async () => new Response(JSON.stringify({ error: "Hết lượt", code: "limit_image", limit: 1 }), { status: 402 }),
+    dispatchEvent: (e) => events.push(e),
+  };
+  installWebClientHeader(w);
+  const res = await w.fetch("/api/translate/image", { method: "POST" });
+  assert.equal(res.status, 402);
+  assert.equal(await res.json().then((b) => b.code), "limit_image", "trang vẫn đọc được body");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, "wordly:limit");
+  assert.deepEqual(events[0].detail, { error: "Hết lượt", code: "limit_image", limit: 1 });
+});
+
+test("không phải 402 hoặc request ngoài → không phát sự kiện", async () => {
+  const events = [];
+  const w = { location: { origin: O }, fetch: async () => new Response("{}", { status: 402 }), dispatchEvent: (e) => events.push(e) };
+  installWebClientHeader(w);
+  await w.fetch("https://api.datamuse.com/x");
+  const w2 = { location: { origin: O }, fetch: async () => new Response("{}", { status: 200 }), dispatchEvent: (e) => events.push(e) };
+  installWebClientHeader(w2);
+  await w2.fetch("/api/translate");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(events.length, 0);
+});

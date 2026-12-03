@@ -150,7 +150,9 @@ const ABUSE_MESSAGE = (n) => `Bạn đã dùng ${n} lượt hôm nay — mức t
 /** Body 402 (§8): { error, code, limit }. */
 export function limitBody(code, limit, { abuse = false } = {}) {
   const msg = abuse ? ABUSE_MESSAGE(limit) : (LIMIT_MESSAGES[code] || LIMIT_MESSAGES.limit_advanced_translate)(limit);
-  return { error: msg, code, limit };
+  // abuse: Pro chạm trần chống lạm dụng — web không mời nâng cấp (đã là Pro).
+  // Trường thêm; app iOS bỏ qua trường lạ.
+  return abuse ? { error: msg, code, limit, abuse: true } : { error: msg, code, limit };
 }
 
 /** Body 426 (§8) — app cũ hiện nguyên câu lỗi của server. */

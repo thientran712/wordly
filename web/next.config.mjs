@@ -7,6 +7,14 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/api/billing/*": ["./src/lib/billing/certs/*.cer"],
   },
+  // Đường dẫn cũ gộp vào trang 5 mục (spec 2026-12-03 §3) — link cũ không 404
+  async redirects() {
+    return [
+      { source: "/quiz", destination: "/review?tab=quiz", permanent: false },
+      { source: "/journal", destination: "/review?tab=journal", permanent: false },
+      { source: "/vocabulary-chat", destination: "/vocabulary?tab=new", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

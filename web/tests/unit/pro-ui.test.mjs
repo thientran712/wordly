@@ -28,3 +28,34 @@ test("formatDateVn: dd/MM/yyyy giờ Việt Nam", () => {
   assert.equal(formatDateVn("2027-12-03T18:00:00Z"), "04/12/2027");
   assert.equal(formatDateVn(null), "");
 });
+
+import { paywallCopy, showsLimits, remainingOf } from "../../src/lib/billing/pro-ui.js";
+
+test("paywallCopy: tiêu đề theo mã giới hạn, như PaywallView iOS", () => {
+  assert.deepEqual(paywallCopy("limit_saved_words", 30), {
+    title: "Bạn đã lưu đủ 30 từ",
+    hint: "Từ đã lưu vẫn giữ nguyên. Bạn có thể bỏ lưu bớt từ đã thuộc để lưu từ mới.",
+  });
+  assert.equal(paywallCopy("limit_advanced_translate", 5).title, "Hết 5 lượt dịch câu hôm nay");
+  assert.equal(paywallCopy("limit_dictionary", 5).title, "Hết 5 lượt tra từ mới hôm nay");
+  assert.equal(paywallCopy("limit_image", 1).title, "Hết lượt dịch ảnh miễn phí hôm nay");
+  assert.equal(paywallCopy("limit_voice", 1).title, "Hết lượt dịch giọng nói miễn phí hôm nay");
+  assert.equal(paywallCopy("limit_push_slots", 1).title, "Thêm khung giờ nhắc ôn với Pro");
+  assert.equal(paywallCopy("la", null).title, "Học không giới hạn với Wordly Pro");
+  assert.equal(paywallCopy("limit_dictionary", 5).hint, "Lượt miễn phí làm mới lúc 0:00.");
+});
+
+test("showsLimits: chỉ khi đang chặn và chưa Pro", () => {
+  assert.equal(showsLimits({ enforced: true, pro: false }), true);
+  assert.equal(showsLimits({ enforced: false, pro: false }), false);
+  assert.equal(showsLimits({ enforced: true, pro: true }), false);
+  assert.equal(showsLimits(null), false);
+});
+
+test("remainingOf: còn bao nhiêu lượt; không giới hạn → null", () => {
+  const s = { limits: { image: { used: 1, limit: 1 }, advanced_translate: { used: 3, limit: 5 }, voice: { used: 0, limit: null } } };
+  assert.equal(remainingOf(s, "image"), 0);
+  assert.equal(remainingOf(s, "advanced_translate"), 2);
+  assert.equal(remainingOf(s, "voice"), null);
+  assert.equal(remainingOf(null, "image"), null);
+});
