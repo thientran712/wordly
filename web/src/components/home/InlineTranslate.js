@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createQuotaKeySession } from "@/lib/translate/quota-key";
 import { useRouter } from "next/navigation";
 import { ArrowLeftRight, Volume2, X, Loader2, Search, Sparkles, Camera, Mic } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
@@ -53,6 +54,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
   const [isFocused, setIsFocused] = useState(false);
   const [saveToast, setSaveToast] = useState(null); // { word, isFirstTime } | null
   const saveToastTimerRef = useRef(null);
+  const quotaKeyRef = useRef(createQuotaKeySession());
 
   const [isReadingImage, setIsReadingImage] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -146,7 +148,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, source: src, target: tgt }),
+        body: JSON.stringify({ text, source: src, target: tgt, quota_key: quotaKeyRef.current.current() }),
       });
       const data = await res.json();
       const result = data.translated || "";
@@ -262,11 +264,13 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
     setSuggestions([]); setShowSuggestions(false);
     setWordDetail(null);
     suppressSuggestRef.current = false;
+    quotaKeyRef.current.reset();
     if (translated) { setInput(translated); setTranslated(input); }
   };
 
   const clear = () => {
     suppressSuggestRef.current = false;
+    quotaKeyRef.current.reset();
     setInput(""); setTranslated(""); setWordDetail(null);
     setSuggestions([]); setShowSuggestions(false);
     setSaved(false);
