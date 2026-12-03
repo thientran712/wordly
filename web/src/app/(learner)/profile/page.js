@@ -1,397 +1,182 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { User, Mail, Target, BookOpen, Loader2, Check, KeyRound, Eye, EyeOff, X } from "lucide-react";
+// Trang Cá nhân — bản web của ProfileView.swift (spec 2026-12-03 §3, Task E):
+// đầu trang hồ sơ → thẻ Pro → Học & nhắc → Giao diện → Tài khoản → Xoá tài khoản.
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Bell, BookOpen, Crown, FileText, HelpCircle, KeyRound, LogOut, Shield } from "lucide-react";
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import HubTabs from "@/components/ui/HubTabs";
+import SettingRow, { SettingGroup } from "@/components/ui/SettingRow";
+import EditProfileModal from "@/components/profile/EditProfileModal";
+import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
+import DeleteAccountModal from "@/components/profile/DeleteAccountModal";
 import { createClient } from "@/lib/supabase/client";
-import BackButton from "@/components/ui/BackButton";
+import { useTheme, setTheme } from "@/lib/ui/theme";
+import { profileSubtitle, proCardState, deletionMode, canChangePassword } from "@/lib/profile/hub";
+import { reminderSummary } from "@/lib/reminders/schedule";
+import { pinnableWords, wordSourceSummary } from "@/lib/word-source/ui";
 
-const LEVEL_LABELS = {
-  A1: "Mới bắt đầu", A2: "Sơ cấp", B1: "Trung cấp",
-  B2: "Trung cao cấp", C1: "Cao cấp", C2: "Thành thạo",
-};
+const THEMES = [{ key: "light", label: "Sáng" }, { key: "dark", label: "Tối" }];
+const PROVIDER_LABEL = { google: "Đăng nhập bằng Google", apple: "Đăng nhập bằng Apple" };
 
-const GOAL_LABELS = {
-  daily: "💬 Giao tiếp hàng ngày", toeic: "📊 TOEIC", ielts: "🎓 IELTS",
-  business: "💼 Kinh doanh", travel: "✈️ Du lịch",
-};
+const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
 
-const cardStyle = {
-  background: "var(--card-bg)",
-  border: "1px solid var(--card-border)",
-  boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
-};
+function loadProfile() {
+  return getJson("/api/profile");
+}
 
-const inputStyle = {
-  background: "var(--input-bg)",
-  border: "1.5px solid var(--input-border)",
-  color: "var(--ink)",
-};
-const inputFocus = (e) => { e.target.style.borderColor = "var(--electric)"; e.target.style.boxShadow = "0 0 0 3px rgba(var(--electric-rgb),0.1)"; };
-const inputBlur  = (e) => { e.target.style.borderColor = "var(--input-border)"; e.target.style.boxShadow = "none"; };
-
-function ChangePasswordModal({ onClose }) {
-  const [newPassword, setNewPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
-    if (newPassword.length < 6) { setError("Mật khẩu phải có ít nhất 6 ký tự"); return; }
-    if (newPassword !== confirm) { setError("Mật khẩu xác nhận không khớp"); return; }
-    setIsLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) setError(error.message);
-    else { setSuccess(true); setTimeout(onClose, 1800); }
-    setIsLoading(false);
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[300] flex items-center justify-center px-4"
-      style={{ background: "var(--overlay-bg)", backdropFilter: "blur(8px)" }}
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div
-        className="rounded-3xl p-7 w-full max-w-sm animate-fade-in"
-        style={{ background: "var(--card-bg)", border: "1px solid var(--green-subtle-border)", boxShadow: "0 24px 64px rgba(0,0,0,0.4)" }}
-      >
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold flex items-center gap-2" style={{ color: "var(--ink)" }}>
-            <KeyRound size={18} style={{ color: "var(--electric)" }} />
-            Đổi mật khẩu
-          </h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
-            style={{ color: "var(--ink-soft)" }}
-            onMouseEnter={e => { e.currentTarget.style.background = "var(--hover-bg)"; }}
-            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {success ? (
-          <div className="text-center py-4">
-            <div
-              className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center"
-              style={{ background: "var(--electric)" }}
-            >
-              <Check size={28} color="var(--on-electric)" />
-            </div>
-            <p className="font-bold" style={{ color: "var(--electric)" }}>Mật khẩu đã được cập nhật!</p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="font-bold text-sm mb-2 block" style={{ color: "var(--ink)" }}>Mật khẩu mới</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                  placeholder="Tối thiểu 6 ký tự" required autoFocus
-                  className="w-full px-4 py-3 pr-11 rounded-2xl text-sm focus:outline-none transition-all"
-                  style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
-                />
-                <button
-                  type="button" onClick={() => setShowPassword(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:opacity-80 transition-opacity"
-                  style={{ color: "var(--ink-soft)" }}
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
-            </div>
-            <div>
-              <label className="font-bold text-sm mb-2 block" style={{ color: "var(--ink)" }}>Xác nhận mật khẩu</label>
-              <input
-                type={showPassword ? "text" : "password"}
-                value={confirm} onChange={e => setConfirm(e.target.value)}
-                placeholder="Nhập lại mật khẩu" required
-                className="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none transition-all"
-                style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
-              />
-            </div>
-            {error && (
-              <div className="p-3 rounded-xl text-sm" style={{ background: "var(--error-soft)", border: "1px solid var(--error-border)", color: "var(--error)" }}>
-                {error}
-              </div>
-            )}
-            <div className="flex gap-3 pt-1">
-              <button
-                type="button" onClick={onClose}
-                className="flex-1 py-3 rounded-2xl font-semibold text-sm transition-colors"
-                style={{ border: "1.5px solid var(--card-border)", color: "var(--ink-soft)" }}
-                onMouseEnter={e => { e.currentTarget.style.background = "var(--hover-bg)"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
-              >
-                Huỷ
-              </button>
-              <button
-                type="submit" disabled={isLoading}
-                className="flex-1 py-3 rounded-2xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 hover:-translate-y-0.5 transition-all"
-                style={{ background: "var(--electric)", color: "var(--on-electric)", boxShadow: "0 4px 16px rgba(var(--electric-rgb),0.3)" }}
-              >
-                {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-                {isLoading ? "Đang lưu..." : "Lưu"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
-  );
+/** Dòng tóm tắt "Thông báo nhắc ôn" + "Nguồn từ"; lỗi → chuỗi rỗng (không chặn trang). */
+function loadSummaries() {
+  const reminders = Promise.all([getJson("/api/push/preferences"), getJson("/api/push/slots")])
+    .then(([p, s]) => reminderSummary(p.preferences, (s.slots || []).map((x) => x.send_time)))
+    .catch(() => "");
+  const source = Promise.all([getJson("/api/word-source"), getJson("/api/translate-history?saved=1&limit=200")])
+    .then(([w, h]) => wordSourceSummary(w.settings, new Set(pinnableWords(h.history).map((x) => x.id))))
+    .catch(() => "");
+  return Promise.all([reminders, source]);
 }
 
 export default function ProfilePage() {
-  const [email, setEmail] = useState("");
-  const [authProvider, setAuthProvider] = useState("email");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState(null);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [name, setName] = useState("");
-  const [skillLevel, setSkillLevel] = useState("");
-  const [learningGoal, setLearningGoal] = useState("");
+  const router = useRouter();
+  const theme = useTheme();
+  const [data, setData] = useState(null); // { profile, email, auth_provider }
+  const [failed, setFailed] = useState(false);
+  const [billing, setBilling] = useState(null);
+  const [summaries, setSummaries] = useState(["", ""]);
+  const [modal, setModal] = useState(null); // "edit" | "password" | "delete"
 
-  useEffect(() => { fetchProfile(); }, []);
+  const fetchProfile = () =>
+    loadProfile().then((d) => { setData(d); setFailed(false); }).catch(() => setFailed(true));
 
-  const fetchProfile = async () => {
-    try {
-      const res = await fetch("/api/profile");
-      const data = await res.json();
-      if (data.profile) {
-        setEmail(data.email);
-        setAuthProvider(data.auth_provider);
-        setName(data.profile.name || "");
-        setSkillLevel(data.profile.skill_level || "B1");
-        setLearningGoal(data.profile.learning_goal || "daily");
-      }
-    } catch (e) {
-      console.error("Fetch profile error:", e);
-    } finally {
-      setIsLoading(false);
-    }
+  useEffect(() => {
+    fetchProfile();
+    // Lỗi → coi như miễn phí (vẫn có lối sang /pro); chưa tải xong thì chưa vẽ thẻ
+    getJson("/api/billing/status").then(setBilling).catch(() => setBilling({}));
+    loadSummaries().then(setSummaries);
+  }, []);
+
+  const retry = () => { setFailed(false); fetchProfile(); };
+
+  const signOut = async () => {
+    await createClient().auth.signOut();
+    router.push("/login");
+    router.refresh();
   };
 
-  const handleSave = async () => {
-    setIsSaving(true); setError(null); setSuccess(false);
-    try {
-      const res = await fetch("/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, skill_level: skillLevel, learning_goal: learningGoal }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setSuccess(true);
-        await fetchProfile();
-        setTimeout(() => setSuccess(false), 3000);
-      } else {
-        setError(`Lưu thất bại: ${data.error || "lỗi không xác định"}`);
-      }
-    } catch (e) {
-      setError(`Lỗi: ${e.message}`);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const provider = data?.auth_provider || "email";
+  const name = data?.profile?.name || "";
+  const pro = proCardState(billing);
 
   return (
-    <>
-      <div className="bg-blobs">
-        <div className="blob blob-1"></div><div className="blob blob-2"></div>
-        <div className="blob blob-3"></div><div className="blob blob-4"></div>
-      </div>
+    <main className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 py-8 pb-16">
+      <h1 className="sr-only">Cá nhân</h1>
 
-      {showPasswordModal && <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />}
+      {modal === "edit" && (
+        <EditProfileModal
+          profile={data?.profile}
+          onClose={() => setModal(null)}
+          onSaved={(p) => { setData((d) => ({ ...d, profile: p })); setModal(null); }}
+        />
+      )}
+      {modal === "password" && <ChangePasswordModal onClose={() => setModal(null)} />}
+      {modal === "delete" && (
+        <DeleteAccountModal
+          mode={deletionMode(provider)}
+          warnSubscription={Boolean(billing?.has_active_subscription)}
+          onClose={() => setModal(null)}
+        />
+      )}
 
-      <main className="relative z-10 max-w-xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-16">
-        {error && (
+      {/* Đầu trang: ai đang đăng nhập — đọc đầu tiên */}
+      {failed ? (
+        <Card className="mb-5" padding="1.25rem">
+          <p className="font-semibold mb-3" style={{ color: "var(--ink)" }}>Không tải được hồ sơ. Kiểm tra mạng rồi thử lại.</p>
+          <Button variant="secondary" onClick={retry}>Thử lại</Button>
+        </Card>
+      ) : !data ? (
+        <div className="flex items-center gap-4 mb-5" aria-busy="true">
+          <div className="w-14 h-14 rounded-full animate-pulse" style={{ background: "var(--hover-bg)" }} />
+          <div className="flex-1 grid gap-2">
+            <div className="h-5 w-40 rounded-lg animate-pulse" style={{ background: "var(--hover-bg)" }} />
+            <div className="h-4 w-56 rounded-lg animate-pulse" style={{ background: "var(--hover-bg)" }} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-4 mb-5">
           <div
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] w-[90vw] max-w-xl px-5 py-4 rounded-2xl shadow-xl text-sm font-semibold"
-            style={{ background: "var(--error-soft)", border: "1px solid var(--error-border)", color: "var(--error)" }}
+            className="w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shrink-0"
+            style={{ background: "linear-gradient(135deg, var(--electric), var(--duo-blue))", color: "var(--on-electric)" }}
+            aria-hidden="true"
           >
-            ⚠️ {error}
-            <button type="button" onClick={() => setError(null)} className="ml-3 underline opacity-70">Đóng</button>
+            {(name || data.email || "?").charAt(0).toUpperCase()}
           </div>
-        )}
-
-        {/* Page header — stacked on mobile (see vocabulary-chat/page.js for the
-            fixed-spacer-broke-on-device rationale); one row from md: up. */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between md:hidden">
-            <BackButton label="Quay lại" />
+          <div className="flex-1 min-w-0">
+            <p className="text-lg font-bold truncate" style={{ color: name ? "var(--ink)" : "var(--ink-soft)" }}>{name || "Thêm tên của bạn"}</p>
+            <p className="text-[13px] truncate" style={{ color: "var(--ink-soft)" }}>{data.email}</p>
+            <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--electric)" }}>{profileSubtitle(data.profile, provider)}</p>
           </div>
-          <div className="hidden md:flex md:items-center md:justify-between">
-            <BackButton label="Quay lại" />
-            <h1 className="text-3xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>👤 Hồ sơ</h1>
-            <div className="w-20" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-center mt-3 md:hidden" style={{ color: "var(--ink)" }}>👤 Hồ sơ</h1>
+          <Button variant="secondary" size="sm" onClick={() => setModal("edit")}>Sửa hồ sơ</Button>
         </div>
+      )}
 
-        {/* Account card */}
-        <div className="rounded-3xl p-6 sm:p-8 mb-5" style={cardStyle}>
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2" style={{ color: "var(--ink)" }}>
-            <Mail size={20} style={{ color: "var(--electric)" }} />
-            Tài khoản
-          </h2>
-          <div className="space-y-4">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--ink-soft)" }}>Email</label>
-              <div className="flex items-center gap-2 min-h-[24px]">
-                {isLoading ? (
-                  <div className="h-5 w-48 rounded-lg animate-pulse" style={{ background: "var(--hover-bg)" }} />
-                ) : (
-                  <>
-                    <p className="font-semibold" style={{ color: "var(--ink)" }}>{email}</p>
-                    <span
-                      className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase"
-                      style={{ background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" }}
-                    >
-                      {authProvider}
-                    </span>
-                  </>
-                )}
-              </div>
+      {/* Thẻ Pro — hành động chính duy nhất của trang khi chưa Pro */}
+      {billing === null ? (
+        <div className="h-[116px] rounded-2xl mb-6 animate-pulse" style={{ background: "var(--hover-bg)" }} aria-busy="true" />
+      ) : (
+        <Card elevated className="mb-6" padding="1rem">
+          <div className="flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--hover-bg)", color: "var(--duo-orange)" }}>
+              <Crown size={16} />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="flex items-center gap-1.5 text-[15px] font-bold" style={{ color: "var(--ink)" }}>
+                Wordly Pro <Badge tone="pro">PRO</Badge>
+              </p>
+              <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
+                {pro.kind === "pro"
+                  ? (pro.until ? `Đang dùng Pro đến ${pro.until}` : "Đang dùng Pro")
+                  : "Dịch ảnh, giọng nói không giới hạn"}
+              </p>
             </div>
-            {!isLoading && authProvider === "email" && (
-              <button
-                type="button"
-                onClick={() => setShowPasswordModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-semibold text-sm hover:-translate-y-0.5 transition-all"
-                style={{ background: "var(--green-subtle)", border: "1.5px solid var(--green-subtle-border)", color: "var(--electric)" }}
-              >
-                <KeyRound size={15} />
-                Đổi mật khẩu
-              </button>
+            {pro.kind === "pro" && pro.renew && (
+              <Link href="/pro" className="text-sm font-bold shrink-0" style={{ color: "var(--electric)" }}>Gia hạn</Link>
             )}
           </div>
-        </div>
+          {pro.kind === "free" && (
+            <Link href="/pro" className="block mt-3">
+              <Button fullWidth tabIndex={-1}>Xem gói Pro</Button>
+            </Link>
+          )}
+        </Card>
+      )}
 
-        {/* Personal info card */}
-        <div className="rounded-3xl p-6 sm:p-8 mb-5" style={cardStyle}>
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2" style={{ color: "var(--ink)" }}>
-            <User size={20} style={{ color: "var(--electric)" }} />
-            Thông tin cá nhân
-          </h2>
-          <div>
-            <label className="font-bold text-sm mb-2 block" style={{ color: "var(--ink)" }}>Tên của bạn</label>
-            {isLoading ? (
-              <div className="h-12 rounded-2xl animate-pulse" style={{ background: "var(--hover-bg)" }} />
-            ) : (
-              <input
-                type="text" value={name} onChange={e => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl text-sm focus:outline-none transition-all"
-                style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
-              />
-            )}
-          </div>
-        </div>
+      <SettingGroup title="Học & nhắc">
+        <SettingRow icon={Bell} title="Thông báo nhắc ôn" subtitle={summaries[0]} href="/profile/reminders" />
+        <SettingRow icon={BookOpen} iconColor="var(--duo-blue)" title="Nguồn từ" subtitle={summaries[1]} href="/profile/word-source" />
+      </SettingGroup>
 
-        {/* Learning preferences card */}
-        <div className="rounded-3xl p-6 sm:p-8 mb-6" style={cardStyle}>
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2" style={{ color: "var(--ink)" }}>
-            <Target size={20} style={{ color: "var(--electric)" }} />
-            Tùy chọn học tập
-          </h2>
-          <div>
-            <label className="font-bold text-sm mb-3 flex items-center gap-1.5" style={{ color: "var(--ink)" }}>
-              <BookOpen size={14} style={{ color: "var(--electric)" }} />
-              Trình độ tiếng Anh
-            </label>
-            {isLoading ? (
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="h-9 rounded-xl animate-pulse" style={{ background: "var(--hover-bg)" }} />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {Object.entries(LEVEL_LABELS).map(([value, label]) => {
-                  const selected = skillLevel === value;
-                  return (
-                    <button
-                      type="button" key={value}
-                      onClick={() => setSkillLevel(value)}
-                      title={label}
-                      className="py-2 px-2 rounded-xl font-bold text-sm hover:-translate-y-0.5 transition-all"
-                      style={{
-                        background: selected ? "var(--electric)" : "var(--hover-bg)",
-                        border: selected ? "none" : "1.5px solid var(--input-border)",
-                        color: selected ? "var(--on-electric)" : "var(--ink-soft)",
-                        transform: selected ? "scale(1.05)" : "scale(1)",
-                        boxShadow: selected ? "0 4px 12px rgba(var(--electric-rgb),0.3)" : "none",
-                      }}
-                    >
-                      {value}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+      <SettingGroup title="Giao diện">
+        <SettingRow title="Chế độ" right={<HubTabs tabs={THEMES} value={theme} onChange={setTheme} label="Giao diện" />} />
+      </SettingGroup>
 
-          <div className="mt-5">
-            <label className="font-bold text-sm mb-3 flex items-center gap-1.5" style={{ color: "var(--ink)" }}>
-              <Target size={14} style={{ color: "var(--electric)" }} />
-              Mục tiêu học tập
-            </label>
-            {isLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-9 rounded-xl animate-pulse" style={{ background: "var(--hover-bg)" }} />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {Object.entries(GOAL_LABELS).map(([value, label]) => {
-                  const selected = learningGoal === value;
-                  return (
-                    <button
-                      type="button" key={value}
-                      onClick={() => setLearningGoal(value)}
-                      className="py-2 px-2 rounded-xl font-bold text-sm hover:-translate-y-0.5 transition-all"
-                      style={{
-                        background: selected ? "var(--electric)" : "var(--hover-bg)",
-                        border: selected ? "none" : "1.5px solid var(--input-border)",
-                        color: selected ? "var(--on-electric)" : "var(--ink-soft)",
-                        transform: selected ? "scale(1.05)" : "scale(1)",
-                        boxShadow: selected ? "0 4px 12px rgba(var(--electric-rgb),0.3)" : "none",
-                      }}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+      <SettingGroup title="Tài khoản" footer={data ? (PROVIDER_LABEL[provider] || "Đăng nhập bằng email") : null}>
+        {data && canChangePassword(provider) && (
+          <SettingRow icon={KeyRound} iconColor="var(--duo-orange)" title="Đổi mật khẩu" onClick={() => setModal("password")} />
+        )}
+        <SettingRow icon={FileText} iconColor="var(--ink-soft)" title="Điều khoản sử dụng" href="/terms" />
+        <SettingRow icon={Shield} iconColor="var(--duo-blue)" title="Chính sách quyền riêng tư" href="/privacy" />
+        <SettingRow icon={HelpCircle} title="Hỗ trợ & liên hệ" href="/support" />
+        <SettingRow icon={LogOut} iconColor="var(--ink-soft)" title="Đăng xuất" onClick={signOut} />
+      </SettingGroup>
 
-        {/* Save button */}
-        <button
-          onClick={handleSave} disabled={isSaving || isLoading}
-          className="w-full py-4 rounded-2xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 hover:-translate-y-0.5 transition-all"
-          style={{
-            background: success ? "var(--green-subtle)" : "var(--electric)",
-            color: success ? "var(--electric)" : "var(--on-electric)",
-            border: success ? "1.5px solid var(--electric-border)" : "none",
-            boxShadow: success ? "none" : "0 8px 24px rgba(var(--electric-rgb),0.3)",
-          }}
-        >
-          {isSaving ? <><Loader2 size={18} className="animate-spin" /> Đang lưu...</> :
-           success ? <><Check size={18} /> Đã lưu!</> :
-           "💾 Lưu thay đổi"}
-        </button>
-      </main>
-    </>
+      {/* Không hoàn tác: nhóm riêng, cuối trang, nút đỏ + hộp xác nhận */}
+      <section className="mt-8">
+        <Button variant="danger" fullWidth onClick={() => setModal("delete")} disabled={!data}>Xoá tài khoản</Button>
+      </section>
+    </main>
   );
 }
