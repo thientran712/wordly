@@ -7,6 +7,7 @@ import {
   Sun, Moon, LogOut, LogIn, Plus, Loader2, X, Menu,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useTheme, setTheme } from "@/lib/ui/theme";
 
 // Menu chia NHÓM có tiêu đề — quy ước quen thuộc của mọi ứng dụng quản lý
 // (Gmail, Notion, Linear đều làm vậy). Trước đây tất cả nằm phẳng một danh
@@ -38,23 +39,12 @@ export default function AppSidebar() {
 
   const [isGuest, setIsGuest] = useState(false);
   const [userName, setUserName] = useState("");
-  // Khởi tạo LAZY từ localStorage thay vì setState trong effect. Phải trả
-  // "dark" khi render trên server (không có window) để HTML server và client
-  // khớp nhau — lệch sẽ gây hydration mismatch.
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "dark";
-    try {
-      return localStorage.getItem("wordly-theme") || "dark";
-    } catch {
-      // Trình duyệt chặn localStorage (chế độ riêng tư, thiết lập bảo mật)
-      return "dark";
-    }
-  });
+  // Sáng/Tối dùng chung với trang Cá nhân (lib/ui/theme.js) — đổi một chỗ, chỗ kia theo.
+  const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
 
-  // Chỉ ĐỒNG BỘ ra DOM, không setState — state đã có giá trị đúng từ lúc
-  // khởi tạo. Chạy lại khi theme đổi để nút toggle có tác dụng.
+  // Chỉ ĐỒNG BỘ ra DOM (lần đầu tải trang), không setState.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
@@ -77,16 +67,7 @@ export default function AppSidebar() {
   // On /practice, collapse to a slim rail so it doesn't fight the page's own session sidebar
   const isPractice = pathname.startsWith("/practice");
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next); // effect ở trên tự đồng bộ data-theme ra DOM
-    try {
-      localStorage.setItem("wordly-theme", next);
-    } catch {
-      // Trình duyệt chặn ghi (chế độ riêng tư) — đổi giao diện vẫn có tác
-      // dụng trong phiên này, chỉ không nhớ được cho lần sau.
-    }
-  };
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
