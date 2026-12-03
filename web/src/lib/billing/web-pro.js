@@ -1,6 +1,7 @@
 // Wordly Pro mua trên website, trả bằng VietQR, xác nhận qua webhook SePay
 // (spec 2026-12-03 §2). Logic thuần — route chỉ nối DB vào đây.
-import { parseSepay, extractRefCodes, apikeyMatches } from "./sepay.js";
+import { parseSepay, extractRefCodes, apikeyMatches, newRefCode } from "./sepay.js";
+import { hasActiveSubscription } from "./plan.js";
 
 export const PLAN_MONTHS = Object.freeze({ month: 1, year: 12 });
 export const ORDER_TTL_MS = 30 * 60_000;
@@ -91,4 +92,48 @@ export async function handleSepayWebhook({ authorization, rawBody }, { key, acco
   // Chỉ id + kết quả: không log nội dung chuyển khoản / số tài khoản
   console.log(`[sepay] ${t.id} ${result}`);
   return answer(200);
+}
+
+/** Đọc body tối đa max+1 byte — body quá lớn không bao giờ bị giữ cả vào bộ nhớ. */
+export async function readBodyCapped(stream, max) {
+  if (!stream) return "";
+  const reader = stream.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      break;
+    }
+  }
+  return Buffer.concat(chunks).subarray(0, max + 1).toString("utf8");
+}
+
+/**
+ * POST /api/billing/web-orders. `create(args)` = rpc create_web_pro_order bằng
+ * client NGƯỜI DÙNG (đơn gắn auth.uid()). Giá lấy từ cấu hình server, không
+ * bao giờ từ client. Đang có gói Apple tự gia hạn → không bán thêm (trả tiền hai lần).
+ */
+export async function startWebOrder({ plan, config, entitlement, create }) {
+  if (!config.ready) return { status: 503, body: { error: "Thanh toán trên web chưa mở. Thử lại sau nhé." } };
+  if (!Object.hasOwn(PLAN_MONTHS, plan)) return { status: 400, body: { error: "Gói không hợp lệ" } };
+  if (hasActiveSubscription(entitlement)) {
+    return {
+      status: 409,
+      body: { error: "Bạn đang dùng Wordly Pro tự gia hạn qua Apple. Đổi hoặc huỷ gói trong app iPhone.", code: "apple_subscription_active" },
+    };
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const order = await create({ p_plan: plan, p_amount: config.prices[plan], p_ref: newRefCode() });
+      return { status: 201, body: orderBody(order, config) };
+    } catch (e) {
+      if (e?.code === "23505" && attempt === 0) continue; // trùng mã WDL (rất hiếm) → mã mới
+      throw e;
+    }
+  }
 }

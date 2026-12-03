@@ -113,6 +113,8 @@ export async function middleware(request) {
     // Wordly Pro (spec 2026-10-16 §8): Apple gọi webhook không có phiên đăng
     // nhập (an toàn nhờ chữ ký JWS); app hỏi min_build cả khi chưa đăng nhập.
     "/api/billing/notifications",
+    // Webhook SePay (spec 2026-12-03 §2): không phiên đăng nhập, xác thực Apikey.
+    "/api/billing/sepay",
     "/api/app-config",
   ]);
   const isPublicApi = PUBLIC_API_PATHS.has(path);

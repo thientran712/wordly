@@ -95,3 +95,72 @@ test("webhook: lỗi DB → ném ra để route trả 500 (SePay gửi lại)", 
   const d = { ...deps(), apply: async () => { throw new Error("db down"); } };
   await assert.rejects(handleSepayWebhook({ authorization: auth, rawBody: body() }, d), /db down/);
 });
+
+// ── Tạo đơn (POST /api/billing/web-orders) + đọc body có giới hạn ──
+import { startWebOrder, readBodyCapped } from "../../src/lib/billing/web-pro.js";
+import { readFileSync } from "node:fs";
+
+const ORDER = { id: "o1", plan: "year", amount: 249000, ref_code: "WDL7KQ3MZ9P", status: "pending", created_at: "2026-12-03T10:00:00Z" };
+function creator(results) {
+  const calls = [];
+  return { calls, create: async (args) => { calls.push(args); const r = results.shift(); if (r instanceof Error) throw r; return r; } };
+}
+
+test("startWebOrder: chưa cấu hình → 503; gói lạ → 400", async () => {
+  const c = creator([ORDER]);
+  assert.equal((await startWebOrder({ plan: "year", config: webProConfig({}), entitlement: null, create: c.create })).status, 503);
+  assert.equal((await startWebOrder({ plan: "lifetime", config: webProConfig(ENV), entitlement: null, create: c.create })).status, 400);
+  assert.equal(c.calls.length, 0);
+});
+
+test("startWebOrder: đang có gói Apple tự gia hạn → 409, không tạo đơn", async () => {
+  const c = creator([ORDER]);
+  const apple = { source: "app_store", expires_at: new Date(Date.now() + 86_400_000).toISOString(), auto_renew: true };
+  const r = await startWebOrder({ plan: "year", config: webProConfig(ENV), entitlement: apple, create: c.create });
+  assert.equal(r.status, 409);
+  assert.equal(r.body.code, "apple_subscription_active");
+  assert.equal(c.calls.length, 0);
+});
+
+test("startWebOrder: giá lấy từ server, không từ client; trả đơn + QR", async () => {
+  const c = creator([ORDER]);
+  const r = await startWebOrder({ plan: "year", config: webProConfig(ENV), entitlement: null, create: c.create });
+  assert.equal(r.status, 201);
+  assert.equal(c.calls[0].p_plan, "year");
+  assert.equal(c.calls[0].p_amount, 249000);
+  assert.match(c.calls[0].p_ref, /^WDL[2-9A-HJ-NP-Z]{8}$/);
+  assert.equal(r.body.order.ref_code, "WDL7KQ3MZ9P");
+  assert.match(r.body.qr.url, /amount=249000/);
+});
+
+test("startWebOrder: trùng mã (23505) → thử mã mới một lần", async () => {
+  const dup = Object.assign(new Error("duplicate"), { code: "23505" });
+  const c = creator([dup, ORDER]);
+  const r = await startWebOrder({ plan: "month", config: webProConfig(ENV), entitlement: null, create: c.create });
+  assert.equal(r.status, 201);
+  assert.equal(c.calls.length, 2);
+  assert.notEqual(c.calls[0].p_ref, c.calls[1].p_ref);
+});
+
+test("readBodyCapped: dừng ở max+1 byte", async () => {
+  const big = new Response("x".repeat(100_000)).body;
+  assert.equal((await readBodyCapped(big, 10)).length, 11);
+  assert.equal(await readBodyCapped(new Response("{\"a\":1}").body, 100), "{\"a\":1}");
+  assert.equal(await readBodyCapped(null, 100), "");
+});
+
+test("routes: webhook công khai + được phép dùng service role; đơn đọc bằng RLS", () => {
+  const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
+  assert.match(src("middleware.js"), /"\/api\/billing\/sepay"/);
+  const hook = src("app/api/billing/sepay/route.js");
+  assert.match(hook, /handleSepayWebhook/);
+  assert.match(hook, /apply_sepay_transfer/);
+  assert.match(hook, /status: 500/);
+  const orders = src("app/api/billing/web-orders/route.js");
+  assert.match(orders, /startWebOrder/);
+  assert.match(orders, /create_web_pro_order/);
+  assert.doesNotMatch(orders, /supabase\/admin/, "tạo đơn bằng client người dùng (auth.uid())");
+  const one = src("app/api/billing/web-orders/[id]/route.js");
+  assert.match(one, /await params/);
+  assert.doesNotMatch(one, /supabase\/admin/);
+});
