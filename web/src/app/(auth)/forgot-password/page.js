@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
         >
           <button
             onClick={() => router.push("/login")}
-            className="flex items-center gap-1.5 text-sm text-[--ink-soft] font-semibold hover:text-[--electric] mb-6"
+            className="flex items-center gap-1.5 text-sm text-(--ink-soft) font-semibold hover:text-(--electric) mb-6"
           >
             <ArrowLeft size={15} /> Quay lại đăng nhập
           </button>
@@ -54,10 +54,10 @@ export default function ForgotPasswordPage() {
             <div className="text-center">
               <div className="text-6xl mb-4">📬</div>
               <h1 className="text-2xl font-bold mb-2">Kiểm tra email của bạn</h1>
-              <p className="text-[--ink-soft] text-sm leading-relaxed">
+              <p className="text-(--ink-soft) text-sm leading-relaxed">
                 Chúng tôi đã gửi liên kết đặt lại mật khẩu đến <strong>{email}</strong>. Nhấn vào liên kết trong email để đặt mật khẩu mới.
               </p>
-              <p className="text-xs text-[--ink-soft] mt-4">Chưa nhận được email? Kiểm tra thư mục spam.</p>
+              <p className="text-xs text-(--ink-soft) mt-4">Chưa nhận được email? Kiểm tra thư mục spam.</p>
             </div>
           ) : (
             <>
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
                   🔑
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight">Quên mật khẩu?</h1>
-                <p className="text-sm text-[--ink-soft] mt-1">Nhập email của bạn và chúng tôi sẽ gửi liên kết đặt lại</p>
+                <p className="text-sm text-(--ink-soft) mt-1">Nhập email của bạn và chúng tôi sẽ gửi liên kết đặt lại</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ban@example.com"
                     required
-                    className="w-full px-4 py-3.5 bg-[--whisper] border-2 border-[--line] rounded-2xl focus:outline-none focus:border-[--electric] focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
+                    className="w-full px-4 py-3.5 bg-(--whisper) border-2 border-(--line) rounded-2xl focus:outline-none focus:border-(--electric) focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
                   />
                 </div>
 
