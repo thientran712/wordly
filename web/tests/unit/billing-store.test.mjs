@@ -27,8 +27,18 @@ test("getEntitlement: đọc đúng người, nhớ kết quả trong một requ
   const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
   assert.deepEqual(await deps.getEntitlement(), { source: "gift", expires_at: null });
   await deps.getEntitlement();
-  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle").length, 1);
+  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle" && l[1] === "entitlements").length, 1);
+  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle" && l[1] === "web_pro").length, 1);
   assert.deepEqual(sb.log[0][2], [["eq", "user_id", "u1"]]);
+});
+
+test("getEntitlement: Pro mua trên web (Apple không có) → source web", async () => {
+  const exp = new Date(Date.now() + 86_400_000).toISOString();
+  const sb = fakeSb({ rows: { web_pro: { expires_at: exp } } });
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  const e = await deps.getEntitlement();
+  assert.equal(e.source, "web");
+  assert.equal(e.expires_at, exp);
 });
 
 test("usageToday / consume gọi đúng RPC + tham số", async () => {

@@ -26,6 +26,28 @@ export function isPro(entitlement, now = new Date()) {
     && new Date(entitlement.grace_expires_at).getTime() > t);
 }
 
+/**
+ * Gộp Pro mua trên web (bảng web_pro) vào entitlement Apple/gift (spec
+ * 2026-12-03 §2) để isPro / buildStatus / enforce dùng nguyên như cũ. Bản SQL:
+ * nhánh web_pro trong is_pro (migration 20261203000100) — sửa cả hai.
+ *  - web hết hạn / không có → giữ nguyên
+ *  - Apple đang chạy và tự gia hạn, hoặc gift vĩnh viễn → giữ (mốc thật do Apple)
+ *  - còn lại: mốc nào xa hơn thắng
+ */
+export function mergeWebPro(entitlement, webPro, now = new Date()) {
+  if (!webPro?.expires_at || new Date(webPro.expires_at).getTime() <= now.getTime()) return entitlement ?? null;
+  if (entitlement && isPro(entitlement, now)) {
+    if (entitlement.source === "gift" && entitlement.expires_at == null) return entitlement;
+    if (hasActiveSubscription(entitlement, now)) return entitlement;
+    const own = effectiveExpiry(entitlement);
+    if (own && new Date(own).getTime() >= new Date(webPro.expires_at).getTime()) return entitlement;
+  }
+  return {
+    source: "web", product_id: null, expires_at: webPro.expires_at,
+    in_grace: false, grace_expires_at: null, auto_renew: false, environment: null,
+  };
+}
+
 /** Mốc hết quyền thật sự hiển thị cho app: trong ân hạn là mốc hết ân hạn. */
 export function effectiveExpiry(entitlement) {
   if (!entitlement) return null;

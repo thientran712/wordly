@@ -5,6 +5,7 @@
 // auth.uid() nên không trừ lượt hộ người khác được.
 // `sharedSupabase` (createSharedClient) chỉ dùng cho bộ đếm rate limit chung.
 import { checkRateLimitDb, buildBucketKey, windowStartFor } from "../security/rate-limit-db.js";
+import { mergeWebPro } from "./plan.js";
 
 const DAY_MS = 86_400_000;
 const KEY_CALLS = 40; // = giới hạn lượt gọi mỗi quota_key trong consume_quota
@@ -22,10 +23,14 @@ export function createBillingDeps({ supabase, sharedSupabase, userId, now = () =
   return {
     async getEntitlement() {
       if (entitlement === undefined) {
-        const r = await supabase.from("entitlements")
-          .select("source, product_id, expires_at, in_grace, grace_expires_at, auto_renew, environment")
-          .eq("user_id", userId).maybeSingle();
-        entitlement = must(r, "entitlements") ?? null;
+        // Apple/gift + Pro mua trên web (bảng riêng web_pro, spec 2026-12-03 §2)
+        const [r, w] = await Promise.all([
+          supabase.from("entitlements")
+            .select("source, product_id, expires_at, in_grace, grace_expires_at, auto_renew, environment")
+            .eq("user_id", userId).maybeSingle(),
+          supabase.from("web_pro").select("expires_at").eq("user_id", userId).maybeSingle(),
+        ]);
+        entitlement = mergeWebPro(must(r, "entitlements") ?? null, must(w, "web_pro"), new Date(now()));
       }
       return entitlement;
     },

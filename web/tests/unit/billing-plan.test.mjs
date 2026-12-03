@@ -183,3 +183,30 @@ test("effectiveBuild: web (mọi kiểu viết) → WEB_CLIENT_BUILD, không bao
   assert.equal(requiresUpdate(effectiveBuild(null, "web"), 26, true), false);
   assert.equal(requiresUpdate(effectiveBuild(null, null), 26, true), true, "app iOS cũ không header vẫn 426");
 });
+
+// ── Pro mua trên web (spec 2026-12-03 §2): gộp web_pro vào entitlement ──
+import { mergeWebPro } from "../../src/lib/billing/plan.js";
+
+test("mergeWebPro: không có / hết hạn web → giữ nguyên Apple", () => {
+  const apple = { source: "app_store", expires_at: iso(DAY), auto_renew: false };
+  assert.equal(mergeWebPro(apple, null, NOW), apple);
+  assert.equal(mergeWebPro(apple, { expires_at: iso(-1) }, NOW), apple);
+  assert.equal(mergeWebPro(null, { expires_at: iso(-1) }, NOW), null);
+});
+
+test("mergeWebPro: Apple hết hạn, web còn → Pro nguồn web", () => {
+  const m = mergeWebPro({ source: "app_store", expires_at: iso(-DAY), auto_renew: false }, { expires_at: iso(30 * DAY) }, NOW);
+  assert.equal(m.source, "web");
+  assert.equal(m.expires_at, iso(30 * DAY));
+  assert.equal(isPro(m, NOW), true);
+  assert.equal(hasActiveSubscription(m, NOW), false, "web không tự gia hạn");
+  assert.equal(mergeWebPro(null, { expires_at: iso(DAY) }, NOW).source, "web");
+});
+
+test("mergeWebPro: mốc nào xa hơn thắng; Apple đang tự gia hạn luôn giữ Apple; gift giữ gift", () => {
+  const web = { expires_at: iso(60 * DAY) };
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(DAY), auto_renew: false }, web, NOW).source, "web");
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(90 * DAY), auto_renew: false }, web, NOW).source, "app_store");
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(DAY), auto_renew: true }, web, NOW).source, "app_store");
+  assert.equal(mergeWebPro({ source: "gift", expires_at: null }, web, NOW).source, "gift");
+});
