@@ -165,3 +165,21 @@ test("limitBody: ảnh / giọng nói có câu riêng (chủ dự án chốt 11/
   assert.match(limitBody("limit_advanced_translate", 5).error, /dịch câu/);
   assert.doesNotMatch(limitBody("limit_advanced_translate", 5).error, /ảnh/, "câu dài giờ không còn chung lượt với ảnh");
 });
+
+// ── Web (spec 2026-12-03 §1): header X-Wordly-Client: web = build đủ mới ──
+import { WEB_CLIENT_BUILD, effectiveBuild } from "../../src/lib/billing/plan.js";
+
+test("effectiveBuild: iOS gửi build thật → giữ nguyên", () => {
+  assert.equal(effectiveBuild("27", null), "27");
+  assert.equal(effectiveBuild(null, "ios"), null);
+  assert.equal(effectiveBuild(null, null), null);
+});
+
+test("effectiveBuild: web (mọi kiểu viết) → WEB_CLIENT_BUILD, không bao giờ 426", () => {
+  assert.equal(WEB_CLIENT_BUILD, "999999");
+  assert.equal(effectiveBuild(null, "web"), "999999");
+  assert.equal(effectiveBuild(null, " Web "), "999999");
+  assert.equal(effectiveBuild("20", "web"), "999999");
+  assert.equal(requiresUpdate(effectiveBuild(null, "web"), 26, true), false);
+  assert.equal(requiresUpdate(effectiveBuild(null, null), 26, true), true, "app iOS cũ không header vẫn 426");
+});

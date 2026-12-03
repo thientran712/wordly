@@ -54,6 +54,18 @@ export function requiresUpdate(buildHeader, minBuild, enforce) {
   return Number(s) < (minBuild || 0);
 }
 
+/**
+ * Website gửi `X-Wordly-Client: web` (spec 2026-12-03 §1). Web luôn là bản mới
+ * nhất nên đổi thành một build ảo đủ lớn: không bao giờ 426, nhận mã giới hạn
+ * mới như build iOS ≥ 25. App iOS không gửi header này → build thật như cũ.
+ * Giả mạo header chỉ né màn "cập nhật app"; hạn mức vẫn tính đủ.
+ */
+export const WEB_CLIENT_BUILD = "999999";
+export function effectiveBuild(buildHeader, clientHeader) {
+  if (String(clientHeader ?? "").trim().toLowerCase() === "web") return WEB_CLIENT_BUILD;
+  return buildHeader ?? null;
+}
+
 /** BILLING_ENFORCE mặc định TẮT: deploy server trước, bật khi bản app có paywall lên store.
  *  BILLING_ENFORCE_TEST_USERS (UUID, cách nhau dấu phẩy): chỉ những tài khoản này bị
  *  áp giới hạn như thật — chủ dự án test trước khi bật cho mọi người. */
