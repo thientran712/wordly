@@ -14,8 +14,17 @@
   - Ô dịch gửi `quota_key` (UUID mỗi lần soạn, đổi khi xoá/đổi chiều).
   - **Bằng chứng:** `npm test` 629 pass, 0 fail (53 RLS cancelled — cần Supabase local, như trước). `next build` Compiled successfully. eslint sạch trên file mới; `InlineTranslate.js` có 2 lỗi `set-state-in-effect` từ trước.
   - **Chưa kiểm:** gọi thật với `BILLING_ENFORCE=1` + tài khoản đăng nhập (mới có test đơn vị).
-- **Tiếp theo:** phần 2 — thanh toán SePay (migration `web_pro`, webhook, đơn hàng, trang `/pro`); phần 3 — giao diện 5 mục.
-- **Chờ chủ dự án:** khoá webhook + tài khoản nhận tiền SePay (đưa vào file env qua form, không qua chat); tạo webhook my.sepay.vn → `/api/billing/sepay`; đồng ý migration + deploy production khi xong.
+- **Phần 2 xong — Pro trên web qua SePay** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase2-sepay.md`):
+  - Migration `20261203000100_web_pro.sql`: bảng `web_pro` (hạn Pro web, tách khỏi `entitlements` của Apple), `web_pro_orders` (mã `WDL` + 8 ký tự), `sepay_transactions` (chỉ giao dịch có mã WDL, không lưu nội dung CK); hàm `create_web_pro_order`, `apply_sepay_transfer` (nguyên tử, `sepay_id` UNIQUE); `is_pro` thêm nhánh web → Pro web cũng được 10 khung giờ push.
+  - `/api/billing/sepay` (công khai, `Authorization: Apikey`), `POST /api/billing/web-orders`, `GET /api/billing/web-orders/[id]`. Đang có gói Apple tự gia hạn → 409, không bán thêm.
+  - `getEntitlement` gộp `web_pro` → `/api/billing/status` trả `source:"web"`; iOS đọc `source` là `String?` nên không vỡ.
+  - Trang `/pro`, `/pro/checkout/[id]`; `Badge tone="pro"`, component mới `components/pro/PlanCard.js`.
+  - **SePay đã cấu hình (03/12):** webhook "Wordly Pro" → `https://app.wordly.skillproof.work/api/billing/sepay`, Tiền vào, JSON, tự gửi lại khi lỗi, tài khoản VietinBank `0123456789` (dùng chung với Classora), không lọc mã, xác thực API Key. Khoá chỉ nằm trong `web/.env.local` (`SEPAY_WEBHOOK_KEY`) + SePay. Env đã có: `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`.
+  - **Bằng chứng:** `npm test` 660 pass, 0 fail (53 RLS cancelled). `next build` sạch. eslint sạch trên mọi file mới. Migration chạy thử trên Postgres 16 tạm: 10/10 ca (`web/tests/sql/run-web-pro.sh`).
+  - **Chưa kiểm:** migration CHƯA chạy production; chưa mua thử thật; chưa chụp màn hình `/pro` (file env ở máy trỏ thẳng Supabase production → không thử ở máy).
+  - Tác dụng phụ đã báo chủ dự án: mỗi giao dịch mua Pro sẽ hiện ở "Chuyển khoản cần kiểm tra" của Classora (tài khoản dùng chung). Muốn tách → tạo VA riêng trong SePay.
+- **Tiếp theo:** phần 3 — giao diện 5 mục như iOS (paywall dùng chung khi hết lượt, Từ vựng, Ôn tập, Cá nhân, điều khoản, OTP…).
+- **Chờ chủ dự án:** đồng ý chạy migration `20261203000100_web_pro` lên production + deploy (và thêm 4 biến `SEPAY_*` vào file env production).
 
 ### 25/11/2026 — AdMob: nguyên nhân tài khoản bị "trùng lặp" lặp lại
 
