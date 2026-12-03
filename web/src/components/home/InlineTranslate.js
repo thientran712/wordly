@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createQuotaKeySession } from "@/lib/translate/quota-key";
-import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Volume2, X, Loader2, Search, Sparkles, Camera, Mic } from "lucide-react";
+import { canSaveText, translateErrorMessage } from "@/lib/translate/save-rules";
+import { showsLimits, remainingOf } from "@/lib/billing/pro-ui";
+import { openPaywall } from "@/components/pro/PaywallModal";
+import { ArrowLeftRight, Volume2, X, Loader2, Search, Camera, Mic, Lock } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { lookupWord, normalizeWordKey } from "@/lib/ai/dictionary-client";
 import WordDefinitions from "@/components/ui/WordDefinitions";
@@ -36,7 +38,6 @@ const translateCache = new Map();
 const dictCache = new Map();
 
 export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn = false }) {
-  const router = useRouter();
   const [input, setInput] = useState("");
   const [translated, setTranslated] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
@@ -59,6 +60,21 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
   const [isReadingImage, setIsReadingImage] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [imageError, setImageError] = useState(null);
+  const [translateError, setTranslateError] = useState("");
+  // Trạng thái gói (spec 2026-12-03 §3): bộ đếm + ổ khoá chỉ khi đang chặn và chưa Pro
+  const [billing, setBilling] = useState(null);
+  const refreshBilling = useCallback(() => {
+    if (!isLoggedIn) return;
+    fetch("/api/billing/status").then((r) => (r.ok ? r.json() : null)).then((d) => d && setBilling(d)).catch(() => {});
+  }, [isLoggedIn]);
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    fetch("/api/billing/status").then((r) => (r.ok ? r.json() : null)).then((d) => d && setBilling(d)).catch(() => {});
+  }, [isLoggedIn]);
+  const limited = showsLimits(billing);
+  const imageLeft = limited ? remainingOf(billing, "image") : null;
+  const voiceLeft = limited ? remainingOf(billing, "voice") : null;
+  const sentenceLeft = limited ? remainingOf(billing, "advanced_translate") : null;
   const [voiceError, setVoiceError] = useState(null);
 
   const debounceRef = useRef(null);
@@ -150,8 +166,9 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, source: src, target: tgt, quota_key: quotaKeyRef.current.current() }),
       });
-      const data = await res.json();
-      const result = data.translated || "";
+      const data = await res.json().catch(() => ({}));
+      const result = res.ok ? data.translated || "" : "";
+      const errMsg = res.ok ? "" : (res.status === 422 && data.error) || translateErrorMessage(res.status);
       if (result) {
         translateCache.set(key, result);
         if (translateCache.size > 100) translateCache.delete(translateCache.keys().next().value);
@@ -163,14 +180,17 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
       // request finishing late can never leave the UI stuck on "Đang dịch...".
       if (reqId === translateReqRef.current) {
         setTranslated(result);
+        setTranslateError(errMsg);
         setSaved(false); // reset saved state on new translation
       }
+      // Câu dài (> 3 từ) tốn lượt → cập nhật bộ đếm
+      if (text.trim().split(/\s+/).length > 3) refreshBilling();
     } catch {
-      if (reqId === translateReqRef.current) setTranslated("Lỗi — thử lại sau");
+      if (reqId === translateReqRef.current) { setTranslated(""); setTranslateError(translateErrorMessage(0)); }
     } finally {
       setIsTranslating(false);
     }
-  }, []);
+  }, [refreshBilling]);
 
   // ── AI dictionary (cached server-side in word_dictionary_cache) ──
   // Trước đây mọi thất bại đều thành setWordDetail(null), và khối nghĩa từ
@@ -271,7 +291,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
   const clear = () => {
     suppressSuggestRef.current = false;
     quotaKeyRef.current.reset();
-    setInput(""); setTranslated(""); setWordDetail(null);
+    setInput(""); setTranslated(""); setWordDetail(null); setTranslateError("");
     setSuggestions([]); setShowSuggestions(false);
     setSaved(false);
     inputRef.current?.focus();
@@ -289,6 +309,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
       });
       if (!res.ok) throw new Error("save failed");
       trackEvent("save_word", { direction });
+      refreshBilling();
       showSaveToast(word);
       onTranslated?.();
     } catch {
@@ -309,11 +330,6 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
     }, isFirstTime ? 6000 : 2500);
   };
 
-  const handleAskAI = () => {
-    const word = input.trim();
-    if (!word) return;
-    router.push(`/practice?${new URLSearchParams({ word })}`);
-  };
 
   const handleInputChange = (e) => {
     suppressSuggestRef.current = false;
@@ -348,7 +364,8 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
       });
       const data = await res.json();
       if (!res.ok) {
-        setImageError(data.error || "Không đọc được ảnh, thử lại nhé");
+        // 402: paywall tự mở, không lặp lỗi ở đây
+        if (res.status !== 402) setImageError(data.error || "Không đọc được ảnh, thử lại nhé");
         return;
       }
 
@@ -361,6 +378,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
       setImageError("Mất kết nối. Kiểm tra mạng rồi thử lại nhé.");
     } finally {
       setIsReadingImage(false);
+      refreshBilling();
     }
   };
 
@@ -369,8 +387,10 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
     const form = new FormData();
     form.append("audio", blob, "recording.webm");
     const res = await fetch("/api/translate/voice", { method: "POST", body: form });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Không nghe được giọng nói");
+    const data = await res.json().catch(() => ({}));
+    refreshBilling();
+    // 402: paywall tự mở → lỗi rỗng để không hiện câu trùng
+    if (!res.ok) throw new Error(res.status === 402 ? "" : data.error || "Không nghe được giọng nói");
     return data.text;
   };
 
@@ -390,7 +410,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           setSaved(false);
           setInput(text);
         } catch (e) {
-          setVoiceError(e.message || "Không nghe được giọng nói, thử lại nhé");
+          setVoiceError(e.message === "" ? null : e.message || "Không nghe được giọng nói, thử lại nhé");
         } finally {
           setIsRecording(false);
         }
@@ -560,24 +580,26 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                   onChange={handleImageSelected}
                 />
                 <button
-                  onClick={handleImagePick}
+                  onClick={imageLeft === 0 ? () => openPaywall("limit_image", billing.limits.image.limit) : handleImagePick}
                   disabled={isReadingImage}
-                  className="no-min-h w-8 h-8 flex items-center justify-center rounded-xl active:scale-95 transition-all disabled:opacity-50"
+                  className="no-min-h relative w-8 h-8 flex items-center justify-center rounded-xl active:scale-95 transition-all disabled:opacity-50"
                   style={{ background: "var(--hover-bg)", color: "var(--ink-soft)" }}
-                  title="Chụp ảnh để dịch"
+                  title={imageLeft === 0 ? "Hết lượt dịch ảnh hôm nay" : "Chụp ảnh để dịch"}
                 >
                   {isReadingImage ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />}
+                  {imageLeft === 0 && <LockDot />}
                 </button>
                 <button
-                  onClick={handleMicClick}
-                  className="no-min-h w-8 h-8 flex items-center justify-center rounded-xl active:scale-95 transition-all"
+                  onClick={voiceLeft === 0 && !isRecording ? () => openPaywall("limit_voice", billing.limits.voice.limit) : handleMicClick}
+                  className="no-min-h relative w-8 h-8 flex items-center justify-center rounded-xl active:scale-95 transition-all"
                   style={{
                     background: isRecording ? "var(--error-soft)" : "var(--hover-bg)",
                     color: isRecording ? "var(--error)" : "var(--ink-soft)",
                   }}
-                  title={isRecording ? "Dừng ghi âm" : "Ghi âm để dịch"}
+                  title={isRecording ? "Dừng ghi âm" : voiceLeft === 0 ? "Hết lượt dịch giọng nói hôm nay" : "Ghi âm để dịch"}
                 >
                   <Mic size={15} />
+                  {voiceLeft === 0 && !isRecording && <LockDot />}
                 </button>
               </div>
             )}
@@ -611,8 +633,11 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                 <Volume2 size={15} />
               </button>
             ))}
-            {/* Save button — always on left/input side */}
-            {translated && (
+            {/* Lưu chỉ cho từ / cụm ngắn như iOS; câu dài chỉ nằm trong lịch sử */}
+            {translated && !canSaveText(input) && (
+              <span className="text-[11px]" style={{ color: "var(--ink-soft)" }}>Câu dài chỉ lưu trong lịch sử</span>
+            )}
+            {translated && canSaveText(input) && (
               <button
                 onClick={handleSave}
                 disabled={saved}
@@ -625,17 +650,6 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                 title={saved ? "Đã lưu — sẽ có trong ôn tập" : "Lưu để ôn tập sau"}
               >
                 {saved ? "Đã lưu" : "Lưu"}
-              </button>
-            )}
-            {/* Ask AI — explain this word in a chat with Alex */}
-            {translated && isEN && isSingleWord(input) && (
-              <button
-                onClick={handleAskAI}
-                className="no-min-h flex items-center gap-1.5 px-3 h-8 rounded-xl text-xs font-bold active:scale-95 transition-all"
-                style={{ background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" }}
-                title="Hỏi AI giải thích từ này"
-              >
-                <Sparkles size={13} /> Hỏi AI
               </button>
             )}
             {suggLoading && (
@@ -653,9 +667,14 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
             )}
           </div>
 
-          {(imageError || voiceError) && (
-            <p className="px-4 pb-3 text-xs" style={{ color: "var(--error)" }}>
-              {imageError || voiceError}
+          {(imageError || voiceError || translateError) && (
+            <p role="alert" className="px-4 pb-3 text-xs" style={{ color: "var(--error)" }}>
+              {imageError || voiceError || translateError}
+            </p>
+          )}
+          {sentenceLeft !== null && sentenceLeft <= 2 && (
+            <p className="px-4 pb-3 text-xs" style={{ color: sentenceLeft === 0 ? "var(--duo-orange)" : "var(--ink-soft)" }}>
+              {sentenceLeft === 0 ? "Hết lượt dịch câu hôm nay" : `Còn ${sentenceLeft} lượt dịch câu hôm nay`}
             </p>
           )}
 
@@ -735,7 +754,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                   </button>
                 </div>
               ) : (
-                <WordDefinitions detail={wordDetail} onAskAI={handleAskAI} />
+                <WordDefinitions detail={wordDetail} />
               )}
             </div>
           )}
@@ -829,3 +848,12 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
   );
 }
 
+// Ổ khoá nhỏ trên nút ảnh / giọng nói khi hết lượt miễn phí (như iOS)
+function LockDot() {
+  return (
+    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center"
+      style={{ background: "var(--duo-orange)", color: "#FFFFFF" }}>
+      <Lock size={9} strokeWidth={3} />
+    </span>
+  );
+}

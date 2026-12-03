@@ -64,7 +64,7 @@ export default function WordDefinitions({ detail, onAskAI }) {
           Không tìm thấy định nghĩa chi tiết.
         </p>
       )}
-      {hasMoreMeanings && (
+      {hasMoreMeanings && onAskAI && (
         <button
           onClick={onAskAI}
           className="self-start text-[11px] font-semibold hover:underline"

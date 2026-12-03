@@ -11,7 +11,7 @@ const STEPS = [
   {
     icon: BookmarkCheck,
     title: "Lưu",
-    desc: "Lưu từ để được nhắc ôn tập qua email theo lịch trình học của bạn.",
+    desc: "Lưu từ để ôn bằng quiz và được nhắc trên app iPhone.",
   },
   {
     icon: Sparkles,
