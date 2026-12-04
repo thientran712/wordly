@@ -39,3 +39,8 @@ test("InlineTranslate: dùng canSaveText, câu lỗi, và ổ khoá ảnh/giọn
   assert.match(s, /openPaywall\(/);
   assert.match(s, /Câu dài chỉ lưu trong lịch sử/);
 });
+
+test("hộp giới thiệu lần đầu không nhắc Alex / Hỏi AI (Alex đang ẩn như iOS)", () => {
+  const s = src("components/home/TranslateOnboarding.js");
+  assert.doesNotMatch(s, /Hỏi AI|Alex/);
+});
