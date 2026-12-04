@@ -6,6 +6,24 @@ bản đó được phát hành trên App Store.
 
 ## [Unreleased]
 
+### Added
+- Website mở lại, đủ tính năng như app iOS: Dịch · Từ vựng · Ôn tập · Luyện nói · Cá nhân
+  <details><summary>Chi tiết</summary>
+
+  Paywall chung khi hết lượt, đăng ký bằng mã 6 số + đồng ý điều khoản, quên mật khẩu bằng mã,
+  nhắc ôn, nguồn từ, xoá tài khoản. Spec `docs/superpowers/specs/2026-12-03-web-parity-design.md`.
+  </details>
+- Mua Wordly Pro trên web (gói 1 tháng / 12 tháng trả trước) bằng VietQR, tự xác nhận qua SePay
+  <details><summary>Chi tiết</summary>
+
+  Migration `20261203000100_web_pro` (bảng `web_pro`, `web_pro_orders`, `sepay_transactions`;
+  `is_pro` gồm cả Pro web) đã chạy production 04/12/2026. Webhook `/api/billing/sepay`.
+  Pro mua trên web cũng là Pro trên app iOS.
+  </details>
+
+### Fixed
+- Web không còn bị server trả 426 "cập nhật app" khi thu phí đang bật (header `X-Wordly-Client: web`)
+
 ## [1.0.2] — 2026-11-16
 
 ### Added
