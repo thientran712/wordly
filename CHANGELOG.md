@@ -22,6 +22,12 @@ bản đó được phát hành trên App Store.
   </details>
 
 ### Fixed
+- Mua Pro trên web: nội dung chuyển khoản thêm tiền tố SEVQR để SePay nhận giao dịch VietinBank
+  <details><summary>Chi tiết</summary>
+
+  VietinBank qua SePay chỉ báo giao dịch có nội dung bắt đầu bằng `SEVQR`; thiếu tiền tố thì
+  webhook không bao giờ được gọi. Đổi được qua env `SEPAY_CONTENT_PREFIX` (rỗng = tắt).
+  </details>
 - Web không còn bị server trả 426 "cập nhật app" khi thu phí đang bật (header `X-Wordly-Client: web`)
 
 ## [1.0.2] — 2026-11-16

@@ -40,7 +40,7 @@ test("orderBody: đơn + QR + hạn giữ mã 30 phút", () => {
   assert.equal(b.order.user_id, undefined, "không lộ user_id");
   assert.equal(b.qr.account_number, "0123456789");
   assert.equal(b.qr.account_name, "NGUYEN VAN A");
-  assert.match(b.qr.url, /des=WDL7KQ3MZ9P/);
+  assert.match(b.qr.url, /des=SEVQR\+WDL7KQ3MZ9P/, "VietinBank cần SEVQR ở đầu nội dung");
 });
 
 const body = (o = {}) => JSON.stringify({ id: 5, transactionDate: "2026-12-03 14:02:37", accountNumber: "0123456789", content: "WDL7KQ3MZ9P", transferType: "in", transferAmount: 249000, ...o });
@@ -163,4 +163,29 @@ test("routes: webhook công khai + được phép dùng service role; đơn đ�
   const one = src("app/api/billing/web-orders/[id]/route.js");
   assert.match(one, /await params/);
   assert.doesNotMatch(one, /supabase\/admin/);
+});
+
+// ── VietinBank qua SePay: nội dung phải BẮT ĐẦU bằng "SEVQR" (04/12/2026) ──
+import { transferContent } from "../../src/lib/billing/web-pro.js";
+import { extractRefCodes } from "../../src/lib/billing/sepay.js";
+
+test("transferContent: SEVQR + mã WDL, đủ ngắn cho VietQR (≤ 25 ký tự)", () => {
+  assert.equal(transferContent("WDL7KQ3MZ9P"), "SEVQR WDL7KQ3MZ9P");
+  assert.equal(transferContent("WDL7KQ3MZ9P", ""), "WDL7KQ3MZ9P", "tắt tiền tố khi ngân hàng không cần");
+  assert.ok(transferContent("WDL7KQ3MZ9P").length <= 25);
+});
+
+test("orderBody: QR và nội dung hiển thị đều có tiền tố SEVQR", () => {
+  const order = { id: "o1", plan: "month", amount: 29000, ref_code: "WDL7KQ3MZ9P", status: "pending", created_at: "2026-12-04T07:00:00Z" };
+  const b = orderBody(order, webProConfig(ENV));
+  assert.equal(b.order.transfer_content, "SEVQR WDL7KQ3MZ9P");
+  assert.equal(new URL(b.qr.url).searchParams.get("des"), "SEVQR WDL7KQ3MZ9P");
+  const custom = orderBody(order, webProConfig({ ...ENV, SEPAY_CONTENT_PREFIX: "" }));
+  assert.equal(custom.order.transfer_content, "WDL7KQ3MZ9P");
+});
+
+test("mã WDL vẫn tìm được khi ngân hàng dính liền / đổi hoa thường với SEVQR", () => {
+  assert.deepEqual(extractRefCodes("SEVQR WDL7KQ3MZ9P"), ["WDL7KQ3MZ9P"]);
+  assert.deepEqual(extractRefCodes("sevqrwdl7kq3mz9p"), ["WDL7KQ3MZ9P"]);
+  assert.deepEqual(extractRefCodes("142332995931-0765392822-SEVQR WDL7KQ3MZ9P CT tu VCB"), ["WDL7KQ3MZ9P"]);
 });
