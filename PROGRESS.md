@@ -3,6 +3,16 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 04/12/2026 (tối) — KẾT PHIÊN. Việc mở đầu phiên 05/12
+
+1. **Kiểm VPS sau khi khởi động lại** (hẹn `shutdown -r` 17:00 UTC 04/12 = 00:00 05/12 giờ VN): `uptime`, mọi container lên (`docker ps`), `https://app.wordly.skillproof.work/api/health` đúng `b5e7f12`, `/` 200, app iOS gọi API bình thường, log web 0 lỗi.
+2. **Audit UI toàn bộ web (chủ dự án yêu cầu, dùng uxpeak + Mobbin) — đang dở, chủ dự án bấm dừng:**
+   - Đã có kịch bản chụp: `/private/tmp/claude-501/s/691683091806/scratchpad/scripts/audit.cjs` (Playwright-core + Chrome headless, Supabase local, tài khoản test). Thư mục scratchpad có thể bị dọn — nếu mất thì viết lại: khách (home + onboarding, login, signup, forgot, speak), tài khoản miễn phí (home + dịch, 3 tab Từ vựng + chi tiết + lọc, quiz setup/câu/đã trả lời/kết quả, sổ tay, Luyện nói, Cá nhân + sửa hồ sơ + xoá tài khoản, nhắc ôn, nguồn từ, /pro, paywall), máy tính 1280×800 + iPhone 13, thêm vài màn giao diện sáng.
+   - Đã chụp ~20 màn máy tính; chưa chụp điện thoại / giao diện sáng; chưa đối chiếu uxpeak/Mobbin; chưa viết báo cáo.
+   - **Phát hiện sẵn:** `components/ui/Modal.js` không đóng bằng phím Escape, nút X không có `aria-label`; `EditProfileModal` không đóng khi bấm ra ngoài → cách đóng hộp thoại không thống nhất.
+   - Bước tiếp: chụp nốt → mỗi nhóm màn hỏi `get_design_guidance` (uxpeak, đọc ≤ 2 module) + `search_screens`/`search_flows` (Mobbin, platform web) → báo cáo xếp ưu tiên (artifact, có ảnh minh hoạ + link Mobbin) → hỏi chủ dự án làm điểm nào.
+3. Môi trường dev đã tắt: chạy lại `web/scripts/dev-local.sh` (Docker Desktop phải đang chạy; `supabase start` giữ dữ liệu test).
+
 ### 04/12/2026 (chiều) — Thanh toán thử thật: Pro không tự mở → sửa SEVQR, deploy `937a97b`
 
 - **Triệu chứng:** chủ dự án mua gói tháng (đơn `WDLZ3MATKDA`), tiền ĐÃ vào VietinBank nhưng trang không tự cập nhật. DB: đơn `pending`, `sepay_transactions` trống. my.sepay.vn: chỉ có 1 giao dịch từ trước tới giờ (15/09, 2.000đ, nội dung có "SEVQR"); webhook "Wordly Pro" bật nhưng "Chưa gửi".
