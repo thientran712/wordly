@@ -8,6 +8,8 @@ import { checkRateLimitDb, buildBucketKey, windowStartFor } from "../security/ra
 import { mergeWebPro } from "./plan.js";
 
 const DAY_MS = 86_400_000;
+// PostgREST: bảng không có trong schema cache; Postgres: undefined_table
+const MISSING_TABLE = new Set(["PGRST205", "42P01"]);
 const KEY_CALLS = 40; // = giới hạn lượt gọi mỗi quota_key trong consume_quota
 // Bộ đếm rate limit chia khung theo mốc UTC; dịch +7h để khung trùng ngày giờ
 // VN (lượt về 0 lúc 0:00 Asia/Ho_Chi_Minh, spec §3 — VN không có giờ mùa hè).
@@ -30,7 +32,10 @@ export function createBillingDeps({ supabase, sharedSupabase, userId, now = () =
             .eq("user_id", userId).maybeSingle(),
           supabase.from("web_pro").select("expires_at").eq("user_id", userId).maybeSingle(),
         ]);
-        entitlement = mergeWebPro(must(r, "entitlements") ?? null, must(w, "web_pro"), new Date(now()));
+        // Bảng web_pro chưa có (code deploy trước migration 20261203000100) →
+        // coi như không có Pro web, KHÔNG làm hỏng trạng thái Pro Apple của app iOS.
+        const webPro = MISSING_TABLE.has(w?.error?.code) ? null : must(w, "web_pro");
+        entitlement = mergeWebPro(must(r, "entitlements") ?? null, webPro, new Date(now()));
       }
       return entitlement;
     },

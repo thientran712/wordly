@@ -96,3 +96,27 @@ test("bumpProCap có quota_key: chỉ tính trần khi key mới (lượt gọi 
   assert.equal(capBumps, 2, "lượt gọi 1 và 41");
   assert.equal(sb.log[0][2].p_bucket_key, "pro-key:u1:k1");
 });
+
+test("getEntitlement: chưa chạy migration web_pro (bảng chưa có) → vẫn trả Apple, không lỗi", async () => {
+  const sb = fakeSb({ rows: { entitlements: { source: "gift", expires_at: null } } });
+  const realFrom = sb.from.bind(sb);
+  sb.from = (table) => {
+    if (table !== "web_pro") return realFrom(table);
+    const api = { select: () => api, eq: () => api, maybeSingle: () => Promise.resolve({ data: null, error: { code: "PGRST205", message: "Could not find the table 'public.web_pro'" } }) };
+    return api;
+  };
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  assert.deepEqual(await deps.getEntitlement(), { source: "gift", expires_at: null });
+});
+
+test("getEntitlement: lỗi khác ở web_pro vẫn ném (không nuốt lỗi thật)", async () => {
+  const sb = fakeSb();
+  const realFrom = sb.from.bind(sb);
+  sb.from = (table) => {
+    if (table !== "web_pro") return realFrom(table);
+    const api = { select: () => api, eq: () => api, maybeSingle: () => Promise.resolve({ data: null, error: { code: "08006", message: "connection failure" } }) };
+    return api;
+  };
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  await assert.rejects(deps.getEntitlement(), /web_pro/);
+});
