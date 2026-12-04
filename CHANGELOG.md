@@ -21,6 +21,9 @@ bản đó được phát hành trên App Store.
   Pro mua trên web cũng là Pro trên app iOS.
   </details>
 
+### Changed
+- Webhook SePay ghi log mọi lần bị từ chối / bỏ qua (lý do, id, tên trường; không lộ nội dung CK)
+
 ### Fixed
 - Mua Pro trên web: nội dung chuyển khoản thêm tiền tố SEVQR để SePay nhận giao dịch VietinBank
   <details><summary>Chi tiết</summary>

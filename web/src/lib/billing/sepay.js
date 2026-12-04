@@ -22,21 +22,30 @@ function vnDate(s) {
   return t;
 }
 
+// Kiểm từng trường bắt buộc — dùng chung cho parseSepay và log lý do từ chối.
+const FIELD_CHECKS = {
+  id: (b) => toId(b.id) !== null,
+  transactionDate: (b) => vnDate(b.transactionDate) !== null,
+  transferAmount: (b) => Number.isInteger(b.transferAmount) && b.transferAmount >= 1,
+  transferType: (b) => b.transferType === "in" || b.transferType === "out",
+};
+
+/** Tên các trường sai (chữ cái), để log — KHÔNG kèm giá trị. Body không phải object → ["(body)"]. */
+export function sepayRejectFields(body) {
+  if (!body || typeof body !== "object") return ["(body)"];
+  return Object.keys(FIELD_CHECKS).filter((k) => !FIELD_CHECKS[k](body)).sort();
+}
+
 /** Giao dịch hợp lệ hoặc null (webhook trả 400). Trường lạ bỏ qua. */
 export function parseSepay(body) {
-  if (!body || typeof body !== "object") return null;
-  const id = toId(body.id);
-  const amount = body.transferAmount;
-  const transactedAt = vnDate(body.transactionDate);
-  if (id === null || !Number.isInteger(amount) || amount < 1 || !transactedAt) return null;
-  if (body.transferType !== "in" && body.transferType !== "out") return null;
+  if (sepayRejectFields(body).length) return null;
   return {
-    id,
-    amount,
+    id: toId(body.id),
+    amount: body.transferAmount,
     direction: body.transferType,
     content: String(body.content ?? "").slice(0, 1000),
     accountNumber: body.accountNumber == null ? null : String(body.accountNumber).slice(0, 40),
-    transactedAt,
+    transactedAt: vnDate(body.transactionDate),
   };
 }
 

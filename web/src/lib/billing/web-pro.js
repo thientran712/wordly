@@ -1,6 +1,6 @@
 // Wordly Pro mua trên website, trả bằng VietQR, xác nhận qua webhook SePay
 // (spec 2026-12-03 §2). Logic thuần — route chỉ nối DB vào đây.
-import { parseSepay, extractRefCodes, apikeyMatches, newRefCode } from "./sepay.js";
+import { parseSepay, extractRefCodes, apikeyMatches, newRefCode, sepayRejectFields } from "./sepay.js";
 import { hasActiveSubscription } from "./plan.js";
 
 export const PLAN_MONTHS = Object.freeze({ month: 1, year: 12 });
@@ -80,27 +80,33 @@ const answer = (status) => ({ status, body: { success: status === 200 } });
  * Classora: không ghi gì) → `apply` (hàm SQL apply_sepay_transfer). Lỗi DB ném
  * ra: route trả 500 để SePay gửi lại; sepay_id UNIQUE chặn tính hai lần.
  */
-export async function handleSepayWebhook({ authorization, rawBody }, { key, accountNumber, apply }) {
-  if (!apikeyMatches(authorization, key)) return answer(401);
-  if (Buffer.byteLength(rawBody ?? "", "utf8") > SEPAY_MAX_BODY) return answer(413);
+export async function handleSepayWebhook({ authorization, rawBody }, { key, accountNumber, apply, log = (m) => console.log(m) }) {
+  // Log chỉ ghi lý do + id SePay + tên trường: không nội dung CK, số TK, khoá.
+  if (!apikeyMatches(authorization, key)) { log("[sepay] rejected 401 bad_apikey"); return answer(401); }
+  const bytes = Buffer.byteLength(rawBody ?? "", "utf8");
+  if (bytes > SEPAY_MAX_BODY) { log(`[sepay] rejected 413 bytes=${bytes}`); return answer(413); }
   let json;
   try {
     json = JSON.parse(rawBody);
   } catch {
+    log("[sepay] rejected 400 invalid_json");
     return answer(400);
   }
   const t = parseSepay(json);
-  if (!t) return answer(400);
-  if (t.direction !== "in") return answer(200);
+  if (!t) {
+    const id = json && typeof json === "object" && /^\d{1,15}$/.test(String(json.id ?? "")) ? ` id=${json.id}` : "";
+    log(`[sepay] rejected 400 fields=${sepayRejectFields(json).join(",")}${id}`);
+    return answer(400);
+  }
+  if (t.direction !== "in") { log(`[sepay] ignored ${t.id} outgoing`); return answer(200); }
   const [ref] = extractRefCodes(t.content);
-  if (!ref) return answer(200);
+  if (!ref) { log(`[sepay] ignored ${t.id} no_wdl_code`); return answer(200); }
 
   const accountOk = !(accountNumber && t.accountNumber && t.accountNumber !== accountNumber);
   const result = await apply({
     p_sepay_id: t.id, p_ref: ref, p_amount: t.amount, p_account_ok: accountOk, p_transacted_at: t.transactedAt.toISOString(),
   });
-  // Chỉ id + kết quả: không log nội dung chuyển khoản / số tài khoản
-  console.log(`[sepay] ${t.id} ${result}`);
+  log(`[sepay] ${t.id} ${result}`);
   return answer(200);
 }
 

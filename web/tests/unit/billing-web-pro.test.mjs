@@ -189,3 +189,46 @@ test("mã WDL vẫn tìm được khi ngân hàng dính liền / đổi hoa thư
   assert.deepEqual(extractRefCodes("sevqrwdl7kq3mz9p"), ["WDL7KQ3MZ9P"]);
   assert.deepEqual(extractRefCodes("142332995931-0765392822-SEVQR WDL7KQ3MZ9P CT tu VCB"), ["WDL7KQ3MZ9P"]);
 });
+
+// ── Log mọi lần webhook bị từ chối / bỏ qua, không lộ nội dung CK / số TK / khoá ──
+import { sepayRejectFields } from "../../src/lib/billing/sepay.js";
+
+function logDeps() {
+  const logs = [];
+  return { logs, deps: { ...deps(), log: (m) => logs.push(m) } };
+}
+
+test("log webhook: sai khoá, quá lớn, JSON hỏng, thiếu trường — có lý do, không có dữ liệu nhạy cảm", async () => {
+  const { logs, deps: d } = logDeps();
+  await handleSepayWebhook({ authorization: "Apikey sai-khoa-bi-mat", rawBody: body() }, d);
+  await handleSepayWebhook({ authorization: auth, rawBody: "x".repeat(SEPAY_MAX_BODY + 1) }, d);
+  await handleSepayWebhook({ authorization: auth, rawBody: "{oops" }, d);
+  await handleSepayWebhook({ authorization: auth, rawBody: body({ transferAmount: "29000", transactionDate: "hôm nay" }) }, d);
+  assert.deepEqual(logs, [
+    "[sepay] rejected 401 bad_apikey",
+    `[sepay] rejected 413 bytes=${SEPAY_MAX_BODY + 1}`,
+    "[sepay] rejected 400 invalid_json",
+    "[sepay] rejected 400 fields=transactionDate,transferAmount id=5",
+  ]);
+  const all = logs.join("\n");
+  assert.doesNotMatch(all, /sai-khoa-bi-mat|0123456789|WDL7KQ3MZ9P/);
+});
+
+test("log webhook: bỏ qua tiền ra / không có mã WDL — chỉ ghi id", async () => {
+  const { logs, deps: d } = logDeps();
+  await handleSepayWebhook({ authorization: auth, rawBody: body({ transferType: "out" }) }, d);
+  await handleSepayWebhook({ authorization: auth, rawBody: body({ content: "hoc phi CLSABCDEFGH" }) }, d);
+  assert.deepEqual(logs, ["[sepay] ignored 5 outgoing", "[sepay] ignored 5 no_wdl_code"]);
+});
+
+test("log webhook: xử lý xong ghi id + kết quả", async () => {
+  const { logs, deps: d } = logDeps();
+  await handleSepayWebhook({ authorization: auth, rawBody: body() }, d);
+  assert.deepEqual(logs, ["[sepay] 5 paid"]);
+});
+
+test("sepayRejectFields: tên trường sai, theo thứ tự chữ cái", () => {
+  assert.deepEqual(sepayRejectFields({ id: "x", transferType: "in", transferAmount: 1, transactionDate: "2026-12-04 10:00:00" }), ["id"]);
+  assert.deepEqual(sepayRejectFields(null), ["(body)"]);
+  assert.deepEqual(sepayRejectFields({ id: 1, transferType: "in", transferAmount: 0, transactionDate: "2026-02-30 10:00:00" }), ["transactionDate", "transferAmount"]);
+});
