@@ -19,7 +19,7 @@
   - `/api/billing/sepay` (công khai, `Authorization: Apikey`), `POST /api/billing/web-orders`, `GET /api/billing/web-orders/[id]`. Đang có gói Apple tự gia hạn → 409, không bán thêm.
   - `getEntitlement` gộp `web_pro` → `/api/billing/status` trả `source:"web"`; iOS đọc `source` là `String?` nên không vỡ.
   - Trang `/pro`, `/pro/checkout/[id]`; `Badge tone="pro"`, component mới `components/pro/PlanCard.js`.
-  - **SePay đã cấu hình (03/12):** webhook "Wordly Pro" → `https://app.wordly.skillproof.work/api/billing/sepay`, Tiền vào, JSON, tự gửi lại khi lỗi, tài khoản VietinBank `0123456789` (dùng chung với Classora), không lọc mã, xác thực API Key. Khoá chỉ nằm trong `web/.env.local` (`SEPAY_WEBHOOK_KEY`) + SePay. Env đã có: `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`.
+  - **SePay đã cấu hình (03/12):** webhook "Wordly Pro" → `https://app.wordly.skillproof.work/api/billing/sepay`, Tiền vào, JSON, tự gửi lại khi lỗi, tài khoản VietinBank đuôi 1871 (số đầy đủ chỉ trong file env, không đưa vào repo public) (dùng chung với Classora), không lọc mã, xác thực API Key. Khoá chỉ nằm trong `web/.env.local` (`SEPAY_WEBHOOK_KEY`) + SePay. Env đã có: `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`.
   - **Bằng chứng:** `npm test` 660 pass, 0 fail (53 RLS cancelled). `next build` sạch. eslint sạch trên mọi file mới. Migration chạy thử trên Postgres 16 tạm: 10/10 ca (`web/tests/sql/run-web-pro.sh`).
   - **Chưa kiểm:** migration CHƯA chạy production; chưa mua thử thật; chưa chụp màn hình `/pro` (file env ở máy trỏ thẳng Supabase production → không thử ở máy).
   - Tác dụng phụ đã báo chủ dự án: mỗi giao dịch mua Pro sẽ hiện ở "Chuyển khoản cần kiểm tra" của Classora (tài khoản dùng chung). Muốn tách → tạo VA riêng trong SePay.
