@@ -23,7 +23,17 @@
   - **Bằng chứng:** `npm test` 660 pass, 0 fail (53 RLS cancelled). `next build` sạch. eslint sạch trên mọi file mới. Migration chạy thử trên Postgres 16 tạm: 10/10 ca (`web/tests/sql/run-web-pro.sh`).
   - **Chưa kiểm:** migration CHƯA chạy production; chưa mua thử thật; chưa chụp màn hình `/pro` (file env ở máy trỏ thẳng Supabase production → không thử ở máy).
   - Tác dụng phụ đã báo chủ dự án: mỗi giao dịch mua Pro sẽ hiện ở "Chuyển khoản cần kiểm tra" của Classora (tài khoản dùng chung). Muốn tách → tạo VA riêng trong SePay.
-- **Tiếp theo:** phần 3 — giao diện 5 mục như iOS (paywall dùng chung khi hết lượt, Từ vựng, Ôn tập, Cá nhân, điều khoản, OTP…).
+- **Phần 3 xong — giao diện 5 mục như iOS** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase3-ui.md`; Task C–F làm song song bằng 4 agent trong worktree rồi merge):
+  - Nền: menu Dịch · Từ vựng · Ôn tập · Luyện nói · Cá nhân (Alex ẩn như iOS); `HubTabs`; mọi 402 → sự kiện `wordly:limit` → `PaywallModal` ở layout (tiêu đề theo mã như iOS; Pro chạm trần có `abuse:true` thì không mời mua); redirect `/quiz`, `/journal`, `/vocabulary-chat`, `/profile/email`.
+  - Dịch: câu lỗi rõ, "Còn n lượt dịch câu" khi ≤ 2, ổ khoá ảnh/giọng nói khi hết, chỉ lưu ≤ 6 từ/60 ký tự; bỏ streak, chữ "email", nút Hỏi AI.
+  - Từ vựng `/vocabulary`: Đã nhắc (7 ngày, nhóm theo ngày VN) / Đã lưu (thanh hạn mức, "Ôn n từ này") / Từ mới (kho từ, lọc trong Modal, "Lưu từ này").
+  - Ôn tập `/review`: quiz báo đúng/sai từng câu (`/api/quiz/check`), ôn lại câu sai; sổ tay có hoàn tác (`/api/journal/restore`).
+  - Cá nhân `/profile` + `/profile/reminders` + `/profile/word-source`: thẻ Pro, khung giờ nhắc (khoá khi vượt hạn mức), nguồn từ + ghim, Sáng/Tối, đổi mật khẩu, xoá tài khoản (Apple → hướng dẫn xoá trong app).
+  - Đăng ký: ô đồng ý điều khoản bắt buộc + nhập mã 6 số (`verifyOtp type signup`, gửi lại sau 60 s); `TermsGate` chặn khi điều khoản đổi.
+  - Component dùng chung mới: `ui/HubTabs`, `ui/Switch`, `ui/SettingRow`, `ui/ListState`, `pro/PlanCard`, `pro/PaywallModal`; `Badge tone="pro"`.
+  - **Bằng chứng (04/12):** `npm test` 749 pass, 0 fail (53 RLS cancelled). `next build` (Turbopack) Compiled successfully. eslint: không lỗi mới (còn 5 lỗi `set-state-in-effect` + 2 cảnh báo `<img>` có từ trước trong file trang chủ / logo). Dev server `WEB_UI_ENABLED=1`: khách vào `/vocabulary`, `/review`, `/profile`, `/pro` → 307 `/login`; `/quiz` → `/review?tab=quiz`. Ảnh chụp headless: `/signup` (ô điều khoản, nút mờ khi chưa tích), trang chủ khổ điện thoại.
+  - **Chưa kiểm:** các trang cần đăng nhập chưa xem trên trình duyệt (file env ở máy trỏ Supabase production); chưa thử đăng ký thật / mã email thật.
+  - Worktree agent còn trong `.claude/worktrees/agent-*` (đã merge, chưa xoá).
 - **Chờ chủ dự án:** đồng ý chạy migration `20261203000100_web_pro` lên production + deploy (và thêm 4 biến `SEPAY_*` vào file env production).
 
 ### 25/11/2026 — AdMob: nguyên nhân tài khoản bị "trùng lặp" lặp lại
