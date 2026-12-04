@@ -107,7 +107,7 @@ export default function SavedWords() {
         </Card>
       )}
 
-      {selected && <SavedWordDetail key={selected.id} entry={selected} onClose={() => setSelected(null)} />}
+      {selected && <SavedWordDetail key={selected.id} entry={selected} pinnable onClose={() => setSelected(null)} />}
     </div>
   );
 }

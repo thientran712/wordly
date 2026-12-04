@@ -62,3 +62,8 @@ export function filterPinnable(words, query, pinnedIds) {
   const pinned = new Set(pinnedIds || []);
   return [...list.filter((w) => pinned.has(w.id)), ...list.filter((w) => !pinned.has(w.id))];
 }
+
+/** Nhãn nút ghim trong popup chi tiết từ (như iOS "Ghim" / "Đã ghim"). */
+export function pinLabel(s, id) {
+  return (s?.pinned_ids || []).includes(id) ? "Đã ghim" : "Ghim";
+}
