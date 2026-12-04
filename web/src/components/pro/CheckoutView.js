@@ -133,7 +133,7 @@ export default function CheckoutView({ id }) {
             <CopyRow label="Số tài khoản" value={qr.account_number} />
             <CopyRow label="Chủ tài khoản" value={qr.account_name} copyValue={false} />
             <CopyRow label="Số tiền" value={formatVnd(order.amount)} copyValue={String(order.amount)} />
-            <CopyRow label="Nội dung" value={order.ref_code} mono />
+            <CopyRow label="Nội dung" value={order.transfer_content ?? order.ref_code} mono />
           </Card>
           <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
             Chuyển tay thì giữ đúng nội dung để Pro tự mở. Mã giữ trong 30 phút.

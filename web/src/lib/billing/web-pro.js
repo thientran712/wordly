@@ -21,6 +21,9 @@ export function webProConfig(env = process.env) {
     bank: env.SEPAY_BANK || "",
     accountNumber: env.SEPAY_ACCOUNT_NUMBER || "",
     accountName: env.SEPAY_ACCOUNT_NAME || "",
+    // VietinBank qua SePay chỉ báo giao dịch có nội dung BẮT ĐẦU bằng "SEVQR"
+    // (ghi trên trang tài khoản my.sepay.vn). Ngân hàng khác: đặt chuỗi rỗng.
+    contentPrefix: env.SEPAY_CONTENT_PREFIX ?? "SEVQR",
   };
   return { ...c, ready: Boolean(c.key && c.bank && c.accountNumber && c.accountName) };
 }
@@ -34,6 +37,11 @@ export function extendWebPro(currentExpiresAt, plan, now = new Date()) {
   return d;
 }
 
+/** Nội dung chuyển khoản: "SEVQR WDLxxxxxxxx" (≤ 25 ký tự — giới hạn VietQR). */
+export function transferContent(ref, prefix = "SEVQR") {
+  return prefix ? `${prefix} ${ref}` : ref;
+}
+
 /** Ảnh VietQR do SePay tạo (số tiền + nội dung điền sẵn). */
 export function sepayQrUrl({ bank, accountNumber, amount, ref }) {
   const q = new URLSearchParams({ acc: accountNumber, bank, amount: String(amount), des: ref });
@@ -42,19 +50,21 @@ export function sepayQrUrl({ bank, accountNumber, amount, ref }) {
 
 /** Hình trả về của POST /api/billing/web-orders và GET .../[id]. */
 export function orderBody(order, config) {
+  const content = transferContent(order.ref_code, config.contentPrefix);
   return {
     order: {
       id: order.id,
       plan: order.plan,
       amount: order.amount,
       ref_code: order.ref_code,
+      transfer_content: content,
       status: order.status,
       created_at: order.created_at,
       paid_at: order.paid_at ?? null,
       expires_at: new Date(new Date(order.created_at).getTime() + ORDER_TTL_MS).toISOString(),
     },
     qr: {
-      url: sepayQrUrl({ bank: config.bank, accountNumber: config.accountNumber, amount: order.amount, ref: order.ref_code }),
+      url: sepayQrUrl({ bank: config.bank, accountNumber: config.accountNumber, amount: order.amount, ref: content }),
       bank: config.bank,
       account_number: config.accountNumber,
       account_name: config.accountName,
