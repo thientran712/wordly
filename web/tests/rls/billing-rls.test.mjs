@@ -108,6 +108,7 @@ describe("Wordly Pro: RLS + hàm hạn mức", { skip: skip ? `Bỏ qua: ${skip}
   });
 
   test("consume_quota dictionary: từ mới tính lượt, tra lại / từ đã lưu / kho từ / đã gợi ý không tính", async () => {
+    // "quizzify": không có trong kho Oxford/GRE — kho từ đã nạp thì "serendipity" là từ đã biết (miễn phí)
     const { data: saved } = await admin.from("translate_history")
       .insert({ user_id: a.id, source_text: "Resilient", translated_text: "kiên cường", direction: "EN→VI", is_saved: true })
       .select("id").single();
@@ -118,9 +119,9 @@ describe("Wordly Pro: RLS + hàm hạn mức", { skip: skip ? `Bỏ qua: ${skip}
     assert.ok(saved.id);
 
     const c = (w) => a.client.rpc("consume_quota", { p_kind: "dictionary", p_limit: 2, p_word_key: w });
-    const r1 = (await c("serendipity")).data;
+    const r1 = (await c("quizzify")).data;
     assert.deepEqual([r1.allowed, r1.used, r1.free], [true, 1, false]);
-    const again = (await c("serendipity")).data;
+    const again = (await c("quizzify")).data;
     assert.deepEqual([again.allowed, again.used, again.free], [true, 1, true], "tra lại không tính");
     for (const w of ["resilient", bankWord, "ephemeral"]) {
       const r = (await c(w)).data;
@@ -129,12 +130,12 @@ describe("Wordly Pro: RLS + hàm hạn mức", { skip: skip ? `Bỏ qua: ${skip}
     assert.equal((await c("ubiquitous")).data.used, 2);
     const blocked = (await c("quintessential")).data;
     assert.deepEqual([blocked.allowed, blocked.used, blocked.remaining], [false, 2, 0]);
-    const { data: known } = await a.client.rpc("usage_today", { p_word_key: "serendipity" });
+    const { data: known } = await a.client.rpc("usage_today", { p_word_key: "quizzify" });
     assert.equal(known.known_word, true);
     assert.equal((await a.client.rpc("usage_today", { p_word_key: "quintessential" })).data.known_word, false);
     // B không thấy từ A đã tra, và từ của A không miễn phí cho B
     assert.deepEqual((await b.client.from("dictionary_lookups").select("word_key").eq("user_id", a.id)).data, []);
-    assert.equal((await b.client.rpc("usage_today", { p_word_key: "serendipity" })).data.known_word, false);
+    assert.equal((await b.client.rpc("usage_today", { p_word_key: "quizzify" })).data.known_word, false);
     assert.equal((await b.client.rpc("usage_today", { p_word_key: "resilient" })).data.known_word, false);
   });
 
