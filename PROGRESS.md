@@ -10,7 +10,9 @@
 - **Xử lý:** (1) mở Pro tay cho đơn đó trong 1 transaction (đơn → `paid`, `web_pro` +1 tháng tới 2027-01-04). (2) PR #81: nội dung = `SEVQR WDLxxxxxxxx` (QR + dòng "Nội dung"), đổi được bằng env `SEPAY_CONTENT_PREFIX` (rỗng = tắt). 812/812 test. (3) Deploy lần 1 lỗi build trên VPS (`docker build -q` ẩn log; build lại có log thì qua → nghi thiếu RAM lúc build, swap 1,4/2 GB); deploy lần 2 run 47289836084 success, `/api/health` = `937a97b`, 0 lỗi log.
 - **Chưa kiểm:** chuyển khoản thật với nội dung mới để thấy SePay → webhook → Pro tự mở.
 - **Khởi động lại VPS:** đã hẹn `shutdown -r 17:00` UTC (00:00 05/12 giờ VN) theo chủ dự án; mọi container `unless-stopped`, docker + nginx enabled. Sáng 05/12 cần kiểm web + app chạy lại.
-- **Nợ nhỏ:** webhook SePay bị từ chối (401/400) không ghi log → khó chẩn đoán; `deploy-wordly` không đọc được log nginx (nhóm `adm`).
+- **Thanh toán thật lần 2 (nội dung SEVQR) — THÀNH CÔNG:** đơn `WDL9W46J448` tạo 07:41:48 UTC, SePay báo 07:42:31 → `sepay_transactions` 29.000đ `paid`, Pro tự mở tới 04/02/2027 (ảnh chụp của chủ dự án).
+- **Log webhook (PR #83, deploy `b5e7f12`):** mọi lần webhook bị từ chối/bỏ qua đều ghi `[sepay] rejected 401 bad_apikey` / `rejected 413 bytes=` / `rejected 400 invalid_json|fields=…` / `ignored <id> outgoing|no_wdl_code`; xử lý xong `[sepay] <id> <kết quả>`. Không ghi nội dung CK/số TK/khoá. Đã thử trên production: gửi sai khoá → dòng `rejected 401 bad_apikey`. Đọc: `docker logs <wordly-*-web> 2>&1 | grep '\[sepay\]' | hf-log-redact`.
+- `deploy-wordly` vẫn không đọc được log nginx (nhóm `adm`) — chưa cần.
 
 ### 04/12/2026 — WEBSITE ĐÃ MỞ LẠI TRÊN PRODUCTION + Pro web qua SePay (chủ dự án đồng ý "cả 2")
 
