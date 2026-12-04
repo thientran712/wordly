@@ -3,6 +3,15 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 04/12/2026 (chiều) — Thanh toán thử thật: Pro không tự mở → sửa SEVQR, deploy `937a97b`
+
+- **Triệu chứng:** chủ dự án mua gói tháng (đơn `WDLZ3MATKDA`), tiền ĐÃ vào VietinBank nhưng trang không tự cập nhật. DB: đơn `pending`, `sepay_transactions` trống. my.sepay.vn: chỉ có 1 giao dịch từ trước tới giờ (15/09, 2.000đ, nội dung có "SEVQR"); webhook "Wordly Pro" bật nhưng "Chưa gửi".
+- **Nguyên nhân:** trang tài khoản VietinBank trên SePay ghi: mọi giao dịch phải có nội dung **bắt đầu bằng `SEVQR`** thì SePay mới nhận biến động số dư. Nội dung cũ chỉ là mã WDL.
+- **Xử lý:** (1) mở Pro tay cho đơn đó trong 1 transaction (đơn → `paid`, `web_pro` +1 tháng tới 2027-01-04). (2) PR #81: nội dung = `SEVQR WDLxxxxxxxx` (QR + dòng "Nội dung"), đổi được bằng env `SEPAY_CONTENT_PREFIX` (rỗng = tắt). 812/812 test. (3) Deploy lần 1 lỗi build trên VPS (`docker build -q` ẩn log; build lại có log thì qua → nghi thiếu RAM lúc build, swap 1,4/2 GB); deploy lần 2 run 47289836084 success, `/api/health` = `937a97b`, 0 lỗi log.
+- **Chưa kiểm:** chuyển khoản thật với nội dung mới để thấy SePay → webhook → Pro tự mở.
+- **Khởi động lại VPS:** đã hẹn `shutdown -r 17:00` UTC (00:00 05/12 giờ VN) theo chủ dự án; mọi container `unless-stopped`, docker + nginx enabled. Sáng 05/12 cần kiểm web + app chạy lại.
+- **Nợ nhỏ:** webhook SePay bị từ chối (401/400) không ghi log → khó chẩn đoán; `deploy-wordly` không đọc được log nginx (nhóm `adm`).
+
 ### 04/12/2026 — WEBSITE ĐÃ MỞ LẠI TRÊN PRODUCTION + Pro web qua SePay (chủ dự án đồng ý "cả 2")
 
 - **Truy cập VPS:** máy Mac không có khoá vào `deploy-wordly` → vào DigitalOcean (phiên Google có sẵn của chủ dự án) → Web Console (root) → thêm `~/.ssh/id_ed25519.pub` ("david-vps-mac-claude") vào `/home/deploy-wordly/.ssh/authorized_keys` (bản cũ: `authorized_keys.bak-20261204`). Giờ `ssh -i ~/.ssh/id_ed25519 deploy-wordly@167.99.74.215` vào được.
