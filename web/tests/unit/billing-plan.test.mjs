@@ -165,3 +165,53 @@ test("limitBody: ảnh / giọng nói có câu riêng (chủ dự án chốt 11/
   assert.match(limitBody("limit_advanced_translate", 5).error, /dịch câu/);
   assert.doesNotMatch(limitBody("limit_advanced_translate", 5).error, /ảnh/, "câu dài giờ không còn chung lượt với ảnh");
 });
+
+// ── Web (spec 2026-12-03 §1): header X-Wordly-Client: web = build đủ mới ──
+import { WEB_CLIENT_BUILD, effectiveBuild } from "../../src/lib/billing/plan.js";
+
+test("effectiveBuild: iOS gửi build thật → giữ nguyên", () => {
+  assert.equal(effectiveBuild("27", null), "27");
+  assert.equal(effectiveBuild(null, "ios"), null);
+  assert.equal(effectiveBuild(null, null), null);
+});
+
+test("effectiveBuild: web (mọi kiểu viết) → WEB_CLIENT_BUILD, không bao giờ 426", () => {
+  assert.equal(WEB_CLIENT_BUILD, "999999");
+  assert.equal(effectiveBuild(null, "web"), "999999");
+  assert.equal(effectiveBuild(null, " Web "), "999999");
+  assert.equal(effectiveBuild("20", "web"), "999999");
+  assert.equal(requiresUpdate(effectiveBuild(null, "web"), 26, true), false);
+  assert.equal(requiresUpdate(effectiveBuild(null, null), 26, true), true, "app iOS cũ không header vẫn 426");
+});
+
+// ── Pro mua trên web (spec 2026-12-03 §2): gộp web_pro vào entitlement ──
+import { mergeWebPro } from "../../src/lib/billing/plan.js";
+
+test("mergeWebPro: không có / hết hạn web → giữ nguyên Apple", () => {
+  const apple = { source: "app_store", expires_at: iso(DAY), auto_renew: false };
+  assert.equal(mergeWebPro(apple, null, NOW), apple);
+  assert.equal(mergeWebPro(apple, { expires_at: iso(-1) }, NOW), apple);
+  assert.equal(mergeWebPro(null, { expires_at: iso(-1) }, NOW), null);
+});
+
+test("mergeWebPro: Apple hết hạn, web còn → Pro nguồn web", () => {
+  const m = mergeWebPro({ source: "app_store", expires_at: iso(-DAY), auto_renew: false }, { expires_at: iso(30 * DAY) }, NOW);
+  assert.equal(m.source, "web");
+  assert.equal(m.expires_at, iso(30 * DAY));
+  assert.equal(isPro(m, NOW), true);
+  assert.equal(hasActiveSubscription(m, NOW), false, "web không tự gia hạn");
+  assert.equal(mergeWebPro(null, { expires_at: iso(DAY) }, NOW).source, "web");
+});
+
+test("mergeWebPro: mốc nào xa hơn thắng; Apple đang tự gia hạn luôn giữ Apple; gift giữ gift", () => {
+  const web = { expires_at: iso(60 * DAY) };
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(DAY), auto_renew: false }, web, NOW).source, "web");
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(90 * DAY), auto_renew: false }, web, NOW).source, "app_store");
+  assert.equal(mergeWebPro({ source: "app_store", expires_at: iso(DAY), auto_renew: true }, web, NOW).source, "app_store");
+  assert.equal(mergeWebPro({ source: "gift", expires_at: null }, web, NOW).source, "gift");
+});
+
+test("limitBody: Pro chạm trần chống lạm dụng có abuse:true để web không mời nâng cấp", () => {
+  assert.equal(limitBody("limit_advanced_translate", 200, { abuse: true }).abuse, true);
+  assert.equal(limitBody("limit_advanced_translate", 5).abuse, undefined, "hình cũ giữ nguyên cho iOS");
+});

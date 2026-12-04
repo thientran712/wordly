@@ -27,8 +27,18 @@ test("getEntitlement: đọc đúng người, nhớ kết quả trong một requ
   const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
   assert.deepEqual(await deps.getEntitlement(), { source: "gift", expires_at: null });
   await deps.getEntitlement();
-  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle").length, 1);
+  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle" && l[1] === "entitlements").length, 1);
+  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle" && l[1] === "web_pro").length, 1);
   assert.deepEqual(sb.log[0][2], [["eq", "user_id", "u1"]]);
+});
+
+test("getEntitlement: Pro mua trên web (Apple không có) → source web", async () => {
+  const exp = new Date(Date.now() + 86_400_000).toISOString();
+  const sb = fakeSb({ rows: { web_pro: { expires_at: exp } } });
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  const e = await deps.getEntitlement();
+  assert.equal(e.source, "web");
+  assert.equal(e.expires_at, exp);
 });
 
 test("usageToday / consume gọi đúng RPC + tham số", async () => {
@@ -85,4 +95,28 @@ test("bumpProCap có quota_key: chỉ tính trần khi key mới (lượt gọi 
   const capBumps = sb.log.filter((l) => l[2].p_bucket_key === "pro-sentence:u1").length;
   assert.equal(capBumps, 2, "lượt gọi 1 và 41");
   assert.equal(sb.log[0][2].p_bucket_key, "pro-key:u1:k1");
+});
+
+test("getEntitlement: chưa chạy migration web_pro (bảng chưa có) → vẫn trả Apple, không lỗi", async () => {
+  const sb = fakeSb({ rows: { entitlements: { source: "gift", expires_at: null } } });
+  const realFrom = sb.from.bind(sb);
+  sb.from = (table) => {
+    if (table !== "web_pro") return realFrom(table);
+    const api = { select: () => api, eq: () => api, maybeSingle: () => Promise.resolve({ data: null, error: { code: "PGRST205", message: "Could not find the table 'public.web_pro'" } }) };
+    return api;
+  };
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  assert.deepEqual(await deps.getEntitlement(), { source: "gift", expires_at: null });
+});
+
+test("getEntitlement: lỗi khác ở web_pro vẫn ném (không nuốt lỗi thật)", async () => {
+  const sb = fakeSb();
+  const realFrom = sb.from.bind(sb);
+  sb.from = (table) => {
+    if (table !== "web_pro") return realFrom(table);
+    const api = { select: () => api, eq: () => api, maybeSingle: () => Promise.resolve({ data: null, error: { code: "08006", message: "connection failure" } }) };
+    return api;
+  };
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  await assert.rejects(deps.getEntitlement(), /web_pro/);
 });

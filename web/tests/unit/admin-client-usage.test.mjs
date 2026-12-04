@@ -18,6 +18,7 @@ const ADMIN_ALLOWED = {
   "cron/daily-report/route.js": "cron email báo cáo sáng cho chủ dự án (CRON_SECRET), đọc admin_stats",
   "billing/sync/route.js": "ghi entitlements qua apply_entitlement — người dùng không được tự cấp Pro (RLS chặn ghi); chỉ ghi SAU khi JWS Apple đã xác thực và appAccountToken = chính người gọi",
   "billing/notifications/route.js": "webhook App Store Server Notifications: không có người dùng đăng nhập, ghi entitlements sau khi xác thực JWS Apple",
+  "billing/sepay/route.js": "webhook SePay: không có người dùng đăng nhập, ghi web_pro qua apply_sepay_transfer sau khi kiểm Apikey",
   "cron/send-emails/route.js": "cron hệ thống (email + push), không có người dùng đăng nhập",
   "widget/log-shown/route.js": "suggestion_log chỉ service role được ghi (spec 2026-10-10)",
 };

@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Languages, Mic, MessageCircle, NotebookPen, UserCog, Sparkles,
-  Sun, Moon, LogOut, LogIn, Plus, Loader2, X, Menu, Zap,
+  Languages, Mic, NotebookPen, UserRound, BookOpen, RotateCcw,
+  Sun, Moon, LogOut, LogIn, Plus, Loader2, X, Menu,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useTheme, setTheme } from "@/lib/ui/theme";
 
 // Menu chia NHÓM có tiêu đề — quy ước quen thuộc của mọi ứng dụng quản lý
 // (Gmail, Notion, Linear đều làm vậy). Trước đây tất cả nằm phẳng một danh
@@ -14,20 +15,22 @@ import { createClient } from "@/lib/supabase/client";
 //
 // Tên mục dùng TIẾNG VIỆT nhất quán — trước đây "Translation" đứng lẫn giữa
 // các mục tiếng Việt, gây cảm giác chắp vá.
+// 5 mục giống thanh tab app iOS (spec 2026-12-03 §3). Alex (/practice) ẩn như
+// iOS (AppRouter.alexPracticeEnabled = false) — trang vẫn còn, chỉ không có lối vào.
 const NAV_GROUPS = [
   {
     title: "Học tập",
     items: [
-      { href: "/", label: "Dịch & tra từ", icon: Languages },
-      { href: "/practice", label: "Luyện nói với Alex", icon: Mic },
-      { href: "/quiz", label: "Quiz từ vựng", icon: Zap },
-      { href: "/journal", label: "Sổ tay câu hay", icon: NotebookPen },
+      { href: "/", label: "Dịch", icon: Languages },
+      { href: "/vocabulary", label: "Từ vựng", icon: BookOpen },
+      { href: "/review", label: "Ôn tập", icon: RotateCcw },
+      { href: "/speak", label: "Luyện nói", icon: Mic },
     ],
   },
 ];
 
 // Mục tài khoản luôn nằm cuối, tách khỏi các nhóm nội dung — quy ước chuẩn.
-const ACCOUNT_ITEM = { href: "/profile", label: "Hồ sơ", icon: UserCog };
+const ACCOUNT_ITEM = { href: "/profile", label: "Cá nhân", icon: UserRound };
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -36,23 +39,12 @@ export default function AppSidebar() {
 
   const [isGuest, setIsGuest] = useState(false);
   const [userName, setUserName] = useState("");
-  // Khởi tạo LAZY từ localStorage thay vì setState trong effect. Phải trả
-  // "dark" khi render trên server (không có window) để HTML server và client
-  // khớp nhau — lệch sẽ gây hydration mismatch.
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "dark";
-    try {
-      return localStorage.getItem("wordly-theme") || "dark";
-    } catch {
-      // Trình duyệt chặn localStorage (chế độ riêng tư, thiết lập bảo mật)
-      return "dark";
-    }
-  });
+  // Sáng/Tối dùng chung với trang Cá nhân (lib/ui/theme.js) — đổi một chỗ, chỗ kia theo.
+  const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
 
-  // Chỉ ĐỒNG BỘ ra DOM, không setState — state đã có giá trị đúng từ lúc
-  // khởi tạo. Chạy lại khi theme đổi để nút toggle có tác dụng.
+  // Chỉ ĐỒNG BỘ ra DOM (lần đầu tải trang), không setState.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
@@ -71,20 +63,11 @@ export default function AppSidebar() {
   }, []);
 
   // Skip auth pages entirely — no sidebar on login/signup/forgot/reset
-  const isAuthPage = ["/login", "/signup", "/forgot-password", "/reset-password", "/privacy", "/support"].includes(pathname);
+  const isAuthPage = ["/login", "/signup", "/forgot-password", "/reset-password", "/privacy", "/support", "/terms", "/mobile-only"].includes(pathname);
   // On /practice, collapse to a slim rail so it doesn't fight the page's own session sidebar
   const isPractice = pathname.startsWith("/practice");
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next); // effect ở trên tự đồng bộ data-theme ra DOM
-    try {
-      localStorage.setItem("wordly-theme", next);
-    } catch {
-      // Trình duyệt chặn ghi (chế độ riêng tư) — đổi giao diện vẫn có tác
-      // dụng trong phiên này, chỉ không nhớ được cho lần sau.
-    }
-  };
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -195,7 +178,7 @@ export default function AppSidebar() {
             onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
           >
             {theme === "dark" ? <Sun size={20} className="flex-shrink-0" /> : <Moon size={20} className="flex-shrink-0" />}
-            {!isPractice && <span className="truncate">{theme === "dark" ? "Light mode" : "Dark mode"}</span>}
+            {!isPractice && <span className="truncate">{theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}</span>}
           </button>
 
           {isGuest ? (
@@ -327,13 +310,12 @@ function JournalSheet({ isOpen, onClose }) {
 // Một mục điều hướng. Tách riêng để logic "đang ở trang nào" không lặp lại
 // và để nhóm nav ở trên đọc gọn.
 function NavButton({ item, pathname, isPractice, onNavigate }) {
-  // Trang chủ "/" và "/profile" phải so KHỚP CHÍNH XÁC — nếu dùng
-  // startsWith thì "/" khớp mọi trang, và "/profile" sẽ sáng cả khi đang
-  // ở một trang con của "/profile".
+  // "/" phải so KHỚP CHÍNH XÁC (startsWith thì khớp mọi trang). Trang con của
+  // Cá nhân (nhắc ôn, nguồn từ) và /pro vẫn sáng mục Cá nhân như tab iOS.
   const active =
-    item.href === "/" || item.href === "/profile"
-      ? pathname === item.href
-      : pathname.startsWith(item.href);
+    item.href === "/"
+      ? pathname === "/"
+      : pathname.startsWith(item.href) || (item.href === "/profile" && pathname.startsWith("/pro"));
 
   const Icon = item.icon;
 

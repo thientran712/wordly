@@ -26,6 +26,28 @@ export function isPro(entitlement, now = new Date()) {
     && new Date(entitlement.grace_expires_at).getTime() > t);
 }
 
+/**
+ * Gộp Pro mua trên web (bảng web_pro) vào entitlement Apple/gift (spec
+ * 2026-12-03 §2) để isPro / buildStatus / enforce dùng nguyên như cũ. Bản SQL:
+ * nhánh web_pro trong is_pro (migration 20261203000100) — sửa cả hai.
+ *  - web hết hạn / không có → giữ nguyên
+ *  - Apple đang chạy và tự gia hạn, hoặc gift vĩnh viễn → giữ (mốc thật do Apple)
+ *  - còn lại: mốc nào xa hơn thắng
+ */
+export function mergeWebPro(entitlement, webPro, now = new Date()) {
+  if (!webPro?.expires_at || new Date(webPro.expires_at).getTime() <= now.getTime()) return entitlement ?? null;
+  if (entitlement && isPro(entitlement, now)) {
+    if (entitlement.source === "gift" && entitlement.expires_at == null) return entitlement;
+    if (hasActiveSubscription(entitlement, now)) return entitlement;
+    const own = effectiveExpiry(entitlement);
+    if (own && new Date(own).getTime() >= new Date(webPro.expires_at).getTime()) return entitlement;
+  }
+  return {
+    source: "web", product_id: null, expires_at: webPro.expires_at,
+    in_grace: false, grace_expires_at: null, auto_renew: false, environment: null,
+  };
+}
+
 /** Mốc hết quyền thật sự hiển thị cho app: trong ân hạn là mốc hết ân hạn. */
 export function effectiveExpiry(entitlement) {
   if (!entitlement) return null;
@@ -52,6 +74,18 @@ export function requiresUpdate(buildHeader, minBuild, enforce) {
   const s = String(buildHeader ?? "").trim();
   if (!/^\d+$/.test(s)) return true;
   return Number(s) < (minBuild || 0);
+}
+
+/**
+ * Website gửi `X-Wordly-Client: web` (spec 2026-12-03 §1). Web luôn là bản mới
+ * nhất nên đổi thành một build ảo đủ lớn: không bao giờ 426, nhận mã giới hạn
+ * mới như build iOS ≥ 25. App iOS không gửi header này → build thật như cũ.
+ * Giả mạo header chỉ né màn "cập nhật app"; hạn mức vẫn tính đủ.
+ */
+export const WEB_CLIENT_BUILD = "999999";
+export function effectiveBuild(buildHeader, clientHeader) {
+  if (String(clientHeader ?? "").trim().toLowerCase() === "web") return WEB_CLIENT_BUILD;
+  return buildHeader ?? null;
 }
 
 /** BILLING_ENFORCE mặc định TẮT: deploy server trước, bật khi bản app có paywall lên store.
@@ -116,7 +150,9 @@ const ABUSE_MESSAGE = (n) => `Bạn đã dùng ${n} lượt hôm nay — mức t
 /** Body 402 (§8): { error, code, limit }. */
 export function limitBody(code, limit, { abuse = false } = {}) {
   const msg = abuse ? ABUSE_MESSAGE(limit) : (LIMIT_MESSAGES[code] || LIMIT_MESSAGES.limit_advanced_translate)(limit);
-  return { error: msg, code, limit };
+  // abuse: Pro chạm trần chống lạm dụng — web không mời nâng cấp (đã là Pro).
+  // Trường thêm; app iOS bỏ qua trường lạ.
+  return abuse ? { error: msg, code, limit, abuse: true } : { error: msg, code, limit };
 }
 
 /** Body 426 (§8) — app cũ hiện nguyên câu lỗi của server. */

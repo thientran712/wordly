@@ -64,13 +64,18 @@ jobs:
       # qua nó — một CI luôn đỏ còn tệ hơn không có CI.
       #
       # Code B2B (org, lớp, học phí…) đã xoá 10/10/2026 — bỏ các đường dẫn đó,
-      # eslint báo lỗi khi đường dẫn không tồn tại.
+      # eslint báo lỗi khi đường dẫn không tồn tại. Quiz dời sang /review
+      # (03/12/2026, web ngang iOS) — lint cả các trang/component mới.
       # Việc dọn lỗi cũ nằm trong nợ kỹ thuật (PROGRESS.md).
       - name: Lint
         run: |
           npx eslint \
             src/lib \
-            "src/app/(learner)/quiz" src/app/api/quiz \
+            "src/app/(learner)/review" "src/app/(learner)/vocabulary" \
+            "src/app/(learner)/profile" "src/app/(learner)/pro" \
+            src/components/review src/components/vocabulary \
+            src/components/profile src/components/pro \
+            src/app/api/quiz src/app/api/billing \
             src/middleware.js
 
       # Build cần biến môi trường Supabase để Next.js prerender được.

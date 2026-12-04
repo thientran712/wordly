@@ -5,6 +5,8 @@ const TONE_STYLES = {
   accent: { background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" },
   error: { background: "var(--error-soft)", color: "var(--error)", border: "1px solid var(--error-border)" },
   warning: { background: "var(--sunshine-soft)", color: "var(--sunshine-text)", border: "1px solid var(--sunshine-border)" },
+  // Wordly Pro: cam → vàng như ProBadge iOS; chỉ dùng cho Pro
+  pro: { background: "linear-gradient(90deg, var(--duo-orange), var(--duo-yellow))", color: "#FFFFFF", border: "1px solid transparent" },
 };
 
 export default function Badge({ tone = "neutral", className = "", style = {}, children, ...props }) {

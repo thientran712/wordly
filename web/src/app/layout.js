@@ -3,6 +3,9 @@ import Script from "next/script";
 import "./globals.css";
 import AppSidebar from "@/components/layout/AppSidebar";
 import MainContent from "@/components/layout/MainContent";
+import WebClientHeader from "@/components/layout/WebClientHeader";
+import PaywallModal from "@/components/pro/PaywallModal";
+import TermsGate from "@/components/auth/TermsGate";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
@@ -49,10 +52,13 @@ export default function RootLayout({ children }) {
             </Script>
           </>
         )}
+        <WebClientHeader />
         <div className="flex min-h-screen">
           <AppSidebar />
           <MainContent>{children}</MainContent>
         </div>
+        <PaywallModal />
+        <TermsGate />
       </body>
     </html>
   );

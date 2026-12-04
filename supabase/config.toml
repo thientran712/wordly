@@ -51,8 +51,19 @@ minimum_password_length = 6
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-# Local: tắt xác minh email để test nhanh, không phải mở Inbucket mỗi lần.
-enable_confirmations = false
+# Local giống production (04/12/2026): đăng ký phải nhập mã 6 số. Mã xem ở
+# Mailpit http://127.0.0.1:54324. Test RLS tạo user qua admin API (email_confirm)
+# nên không bị ảnh hưởng.
+enable_confirmations = true
+
+# Cùng mẫu email tiếng Việt chỉ có mã như production (GOTRUE_MAILER_TEMPLATES_*)
+[auth.email.template.confirmation]
+subject = "Mã xác nhận Wordly"
+content_path = "./web/public/email-templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Mã đặt lại mật khẩu Wordly"
+content_path = "./web/public/email-templates/recovery.html"
 
 # Custom Access Token Hook đã tắt — tính năng B2B (multi-tenancy, claim
 # `user_orgs`) đã bị xóa khỏi hệ thống, xem

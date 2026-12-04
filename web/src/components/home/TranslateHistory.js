@@ -303,7 +303,7 @@ export default function TranslateHistory({ refreshToken, onPick, isLoggedIn = fa
           <h3 className="font-bold text-lg mb-2" style={{ color: "var(--ink)" }}>Xoá lịch sử dịch?</h3>
           <p className="text-sm mb-5" style={{ color: "var(--ink-soft)" }}>
             Xoá {unsavedCount} mục chưa lưu. Các từ bạn đã bấm <b>Lưu</b> sẽ được giữ lại
-            (vẫn có trong quiz, email và widget). Bạn có thể hoàn tác ngay sau khi xoá.
+            (vẫn có trong quiz và widget). Bạn có thể hoàn tác ngay sau khi xoá.
           </p>
           <div className="flex gap-2 justify-end">
             <Button variant="secondary" onClick={() => setConfirmClear(false)}>Huỷ</Button>
@@ -345,7 +345,7 @@ function HistoryEntry({ entry, onDelete, onPick }) {
             <span
               className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0"
               style={{ background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" }}
-              title="Đã lưu — sẽ được nhắc ôn tập qua email"
+              title="Đã lưu — sẽ có trong quiz và widget"
             >
               <BookmarkCheck size={9} /> Đã lưu
             </span>

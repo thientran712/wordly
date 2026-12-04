@@ -6,6 +6,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { Mail, Lock, User, Loader2 } from "lucide-react";
+import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
+import { authErrorKind, authErrorMessage, signupOutcome } from "@/lib/auth/signup-code";
+import LegalSentence from "./LegalSentence";
+import SignupCodeStep from "./SignupCodeStep";
 
 const inputStyle = {
   background: "var(--input-bg)",
@@ -20,34 +24,63 @@ export default function AuthForm({ mode = "login" }) {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  // Đã đăng ký (hoặc đăng nhập bằng email chưa xác nhận) → bước nhập mã 6 số
+  const [codeStep, setCodeStep] = useState(null); // { email, sentAt }
   const router = useRouter();
+
+  // Tick ô đồng ý = đồng ý bản điều khoản hiện tại → ghi lên server. Lỗi thì
+  // TermsGate ghi lại lúc vào app (đăng nhập là đồng ý), không chặn người dùng.
+  const finishSignup = async () => {
+    await fetch("/api/consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version: CURRENT_TERMS_VERSION }),
+    }).catch(() => {});
+    trackEvent("sign_up", { method: "email" });
+    router.push("/");
+    router.refresh();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    setSuccess(null);
     setIsLoading(true);
     const supabase = createClient();
+    const cleanEmail = email.trim();
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email, password,
+        if (!agreed) return;
+        // emailRedirectTo giữ cho người bấm link trong email cũ (mẫu email hiện chỉ có mã)
+        const result = await supabase.auth.signUp({
+          email: cleanEmail, password,
           options: { data: { name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
-        if (error) throw error;
-        if (data.user && !data.session) setSuccess("Kiểm tra email để xác minh tài khoản của bạn!");
-        else { trackEvent("sign_up", { method: "email" }); router.push("/"); router.refresh(); }
+        const outcome = signupOutcome(result);
+        if (outcome === "signed_in") await finishSignup();
+        else if (outcome === "code_sent" || outcome === "code_recently_sent") setCodeStep({ email: cleanEmail, sentAt: Date.now() });
+        else if (outcome === "already_registered") setError(authErrorMessage("userExists"));
+        else setError(authErrorMessage(authErrorKind(result.error)));
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        if (error) {
+          if (authErrorKind(error) === "emailNotConfirmed") {
+            // Đăng ký từ trước nhưng chưa nhập mã: gửi mã mới rồi mở bước nhập mã.
+            // Gửi lỗi vì vừa gửi gần đây thì mã cũ vẫn dùng được — bỏ qua.
+            await supabase.auth.resend({ type: "signup", email: cleanEmail }).catch(() => {});
+            setCodeStep({ email: cleanEmail, sentAt: Date.now() });
+            return;
+          }
+          setError(authErrorMessage(authErrorKind(error)));
+          return;
+        }
         trackEvent("login", { method: "email" });
         router.push("/"); router.refresh();
       }
     } catch (err) {
-      setError(err.message);
+      setError(authErrorMessage(authErrorKind(err)));
     } finally {
       setIsLoading(false);
     }
@@ -61,18 +94,30 @@ export default function AuthForm({ mode = "login" }) {
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    if (error) { setError(error.message); setIsGoogleLoading(false); }
+    if (error) { setError(authErrorMessage(authErrorKind(error))); setIsGoogleLoading(false); }
   };
 
+  const cardStyle = {
+    background: "var(--card-bg)",
+    border: "1px solid var(--green-subtle-border)",
+    boxShadow: "0 24px 64px rgba(0,0,0,0.3), 0 0 0 1px var(--green-subtle-border)",
+  };
+
+  if (codeStep) {
+    return (
+      <div className="rounded-[28px] p-8 sm:p-10 w-full max-w-md animate-fade-in" style={cardStyle}>
+        <SignupCodeStep
+          email={codeStep.email}
+          initialLastSent={codeStep.sentAt}
+          onVerified={finishSignup}
+          onUseAnotherEmail={() => { setCodeStep(null); setError(null); }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div
-      className="rounded-[28px] p-8 sm:p-10 w-full max-w-md animate-fade-in"
-      style={{
-        background: "var(--card-bg)",
-        border: "1px solid var(--green-subtle-border)",
-        boxShadow: "0 24px 64px rgba(0,0,0,0.3), 0 0 0 1px var(--green-subtle-border)",
-      }}
-    >
+    <div className="rounded-[28px] p-8 sm:p-10 w-full max-w-md animate-fade-in" style={cardStyle}>
       {/* Logo */}
       <div className="text-center mb-8">
         <div className="w-16 h-16 mx-auto mb-3 rounded-2xl overflow-hidden">
@@ -109,6 +154,9 @@ export default function AuthForm({ mode = "login" }) {
         )}
         <span>Tiếp tục với Google</span>
       </button>
+      <p className="text-xs text-center -mt-1 mb-2" style={{ color: "var(--ink-soft)" }}>
+        <LegalSentence prefix="Bằng việc tiếp tục, bạn đồng ý với" suffix=" của Wordly." />
+      </p>
 
       {/* Divider */}
       <div className="flex items-center gap-3 my-4">
@@ -163,19 +211,24 @@ export default function AuthForm({ mode = "login" }) {
           )}
         </div>
 
-        {error && (
-          <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", color: "var(--error)" }}>
-            {error}
-          </div>
+        {mode === "signup" && (
+          <label className="flex items-start gap-2.5 text-sm cursor-pointer" style={{ color: "var(--ink-soft)" }}>
+            <input
+              type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 w-4 h-4 shrink-0 cursor-pointer" style={{ accentColor: "var(--electric)" }}
+            />
+            <span><LegalSentence prefix="Tôi đồng ý với" /></span>
+          </label>
         )}
-        {success && (
-          <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(var(--electric-rgb),0.1)", border: "1px solid rgba(var(--electric-rgb),0.25)", color: "var(--electric)" }}>
-            {success}
+
+        {error && (
+          <div role="alert" className="p-3 rounded-xl text-sm" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", color: "var(--error)" }}>
+            {error}
           </div>
         )}
 
         <button
-          type="submit" disabled={isLoading}
+          type="submit" disabled={isLoading || (mode === "signup" && !agreed)}
           className="w-full py-4 rounded-2xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 hover:-translate-y-0.5 transition-all"
           style={{ background: "var(--electric)", color: "var(--on-electric)", boxShadow: "0 8px 24px rgba(var(--electric-rgb),0.3)" }}
         >

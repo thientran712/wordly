@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import InlineTranslate from "@/components/home/InlineTranslate";
 import TranslateHistory from "@/components/home/TranslateHistory";
 import GuestBanner from "@/components/home/GuestBanner";
-import HomeRightRail from "@/components/home/HomeRightRail";
 import TranslateOnboarding from "@/components/home/TranslateOnboarding";
 
 export default function Home() {
@@ -58,10 +57,6 @@ export default function Home() {
 
         </div>
 
-        {/* Right rail — desktop only, Duolingo-style stats + CTA */}
-        <div className="hidden lg:block w-72 flex-shrink-0 sticky top-6">
-          <HomeRightRail isGuest={isGuest} />
-        </div>
       </main>
     </>
   );

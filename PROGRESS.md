@@ -3,6 +3,49 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 03/12/2026 — Mở lại website ngang iOS: spec + phần 1 xong (nhánh `feat/web-parity`)
+
+- **Chủ dự án yêu cầu:** mở lại web, đủ tính năng như iOS, có thanh toán Pro. Cổng: **SePay** (dùng lại cách làm của Classora).
+- **Spec đã duyệt:** `docs/superpowers/specs/2026-12-03-web-parity-design.md`. Design system: https://claude.ai/artifact/JyJskGWi44UJkh6NP5zzSE. Mockup 6 màn: https://claude.ai/artifact/FaaybcYzShXuQJm54s6Dgu.
+- **Kiểm kê:** khi `BILLING_ENFORCE=1`, web bị 426 ở dịch câu/ảnh/giọng nói, lưu từ, tra từ mới (không gửi `X-Wordly-Build`). Thiếu Pro, Đã lưu/Đã nhắc, nhắc ôn, nguồn từ, xoá tài khoản, điều khoản, OTP, quiz báo từng câu. Còn chữ "email", streak, class Tailwind `text-[--x]` hỏng.
+- **Phần 1 xong** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase1-web-client.md`):
+  - Server: `X-Wordly-Client: web` → `effectiveBuild()` = build ảo `999999` → web không bao giờ 426; app iOS cũ không header vẫn 426.
+  - Web: bọc `window.fetch` một chỗ (`lib/web-client.js`), chỉ gắn header cho `/api/*` cùng origin.
+  - Ô dịch gửi `quota_key` (UUID mỗi lần soạn, đổi khi xoá/đổi chiều).
+  - **Bằng chứng:** `npm test` 629 pass, 0 fail (53 RLS cancelled — cần Supabase local, như trước). `next build` Compiled successfully. eslint sạch trên file mới; `InlineTranslate.js` có 2 lỗi `set-state-in-effect` từ trước.
+  - **Chưa kiểm:** gọi thật với `BILLING_ENFORCE=1` + tài khoản đăng nhập (mới có test đơn vị).
+- **Phần 2 xong — Pro trên web qua SePay** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase2-sepay.md`):
+  - Migration `20261203000100_web_pro.sql`: bảng `web_pro` (hạn Pro web, tách khỏi `entitlements` của Apple), `web_pro_orders` (mã `WDL` + 8 ký tự), `sepay_transactions` (chỉ giao dịch có mã WDL, không lưu nội dung CK); hàm `create_web_pro_order`, `apply_sepay_transfer` (nguyên tử, `sepay_id` UNIQUE); `is_pro` thêm nhánh web → Pro web cũng được 10 khung giờ push.
+  - `/api/billing/sepay` (công khai, `Authorization: Apikey`), `POST /api/billing/web-orders`, `GET /api/billing/web-orders/[id]`. Đang có gói Apple tự gia hạn → 409, không bán thêm.
+  - `getEntitlement` gộp `web_pro` → `/api/billing/status` trả `source:"web"`; iOS đọc `source` là `String?` nên không vỡ.
+  - Trang `/pro`, `/pro/checkout/[id]`; `Badge tone="pro"`, component mới `components/pro/PlanCard.js`.
+  - **SePay đã cấu hình (03/12):** webhook "Wordly Pro" → `https://app.wordly.skillproof.work/api/billing/sepay`, Tiền vào, JSON, tự gửi lại khi lỗi, tài khoản VietinBank đuôi 1871 (số đầy đủ chỉ trong file env, không đưa vào repo public) (dùng chung với Classora), không lọc mã, xác thực API Key. Khoá chỉ nằm trong `web/.env.local` (`SEPAY_WEBHOOK_KEY`) + SePay. Env đã có: `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_ACCOUNT_NAME`.
+  - **Bằng chứng:** `npm test` 660 pass, 0 fail (53 RLS cancelled). `next build` sạch. eslint sạch trên mọi file mới. Migration chạy thử trên Postgres 16 tạm: 10/10 ca (`web/tests/sql/run-web-pro.sh`).
+  - **Chưa kiểm:** migration CHƯA chạy production; chưa mua thử thật; chưa chụp màn hình `/pro` (file env ở máy trỏ thẳng Supabase production → không thử ở máy).
+  - Tác dụng phụ đã báo chủ dự án: mỗi giao dịch mua Pro sẽ hiện ở "Chuyển khoản cần kiểm tra" của Classora (tài khoản dùng chung). Muốn tách → tạo VA riêng trong SePay.
+- **Phần 3 xong — giao diện 5 mục như iOS** (plan `docs/superpowers/plans/2026-12-03-web-parity-phase3-ui.md`; Task C–F làm song song bằng 4 agent trong worktree rồi merge):
+  - Nền: menu Dịch · Từ vựng · Ôn tập · Luyện nói · Cá nhân (Alex ẩn như iOS); `HubTabs`; mọi 402 → sự kiện `wordly:limit` → `PaywallModal` ở layout (tiêu đề theo mã như iOS; Pro chạm trần có `abuse:true` thì không mời mua); redirect `/quiz`, `/journal`, `/vocabulary-chat`, `/profile/email`.
+  - Dịch: câu lỗi rõ, "Còn n lượt dịch câu" khi ≤ 2, ổ khoá ảnh/giọng nói khi hết, chỉ lưu ≤ 6 từ/60 ký tự; bỏ streak, chữ "email", nút Hỏi AI.
+  - Từ vựng `/vocabulary`: Đã nhắc (7 ngày, nhóm theo ngày VN) / Đã lưu (thanh hạn mức, "Ôn n từ này") / Từ mới (kho từ, lọc trong Modal, "Lưu từ này").
+  - Ôn tập `/review`: quiz báo đúng/sai từng câu (`/api/quiz/check`), ôn lại câu sai; sổ tay có hoàn tác (`/api/journal/restore`).
+  - Cá nhân `/profile` + `/profile/reminders` + `/profile/word-source`: thẻ Pro, khung giờ nhắc (khoá khi vượt hạn mức), nguồn từ + ghim, Sáng/Tối, đổi mật khẩu, xoá tài khoản (Apple → hướng dẫn xoá trong app).
+  - Đăng ký: ô đồng ý điều khoản bắt buộc + nhập mã 6 số (`verifyOtp type signup`, gửi lại sau 60 s); `TermsGate` chặn khi điều khoản đổi.
+  - Component dùng chung mới: `ui/HubTabs`, `ui/Switch`, `ui/SettingRow`, `ui/ListState`, `pro/PlanCard`, `pro/PaywallModal`; `Badge tone="pro"`.
+  - **Bằng chứng (04/12):** `npm test` 749 pass, 0 fail (53 RLS cancelled). `next build` (Turbopack) Compiled successfully. eslint: không lỗi mới (còn 5 lỗi `set-state-in-effect` + 2 cảnh báo `<img>` có từ trước trong file trang chủ / logo). Dev server `WEB_UI_ENABLED=1`: khách vào `/vocabulary`, `/review`, `/profile`, `/pro` → 307 `/login`; `/quiz` → `/review?tab=quiz`. Ảnh chụp headless: `/signup` (ô điều khoản, nút mờ khi chưa tích), trang chủ khổ điện thoại.
+  - **Chưa kiểm:** các trang cần đăng nhập chưa xem trên trình duyệt (file env ở máy trỏ Supabase production); chưa thử đăng ký thật / mã email thật.
+  - Worktree agent đã gỡ (04/12) sau khi merge.
+
+### 04/12/2026 — Môi trường dev trên máy (database riêng), đã thử trọn web + mua Pro
+
+- **Vì sao trên máy, không phải staging VPS:** máy này không có khoá SSH vào `deploy-wordly`/`root` của VPS (khoá `~/.ssh/id_ed25519` "david-vps" bị từ chối; Downloads không có khoá SSH nào; chỉ `deploy-classora` vào được và không được dùng cho Wordly). Chủ dự án cho phép dùng phương án trên máy.
+- **Cách chạy:** `web/scripts/dev-local.sh` → http://localhost:49697 (Supabase local qua Docker + `next dev`). File `web/.env.development.local` (gitignored) ghi đè 3 khoá Supabase sang `http://127.0.0.1:54321`, bật `WEB_UI_ENABLED=1`, `BILLING_ENFORCE=1`; các khoá khác (DeepL, Groq, SePay…) vẫn lấy từ `.env.local`. Email mã 6 số xem ở Mailpit http://127.0.0.1:54324.
+- **Database local:** `supabase db reset` chạy sạch cả 37 migration (gồm `20261203000100_web_pro`). Nạp kho Oxford + GRE từ `web/scripts/*.sql` (7.400 từ) — các file này còn cột `def_vi`/`ex_vi` đã bỏ khỏi bảng `words`, nên phải thêm tạm 2 cột rồi xoá. Tài khoản test chỉ có ở local: `dev-free@wordly.test` (28 từ đã lưu, lịch sử nhắc, sổ tay), `dev-pro@wordly.test`; mật khẩu `DEV_TEST_PASSWORD` trong `web/.env.development.local`.
+- **Bằng chứng:** `npm run test:rls` **53/53 pass** (lần đầu chạy đủ; sửa 1 test dùng từ "serendipity" nay đã có trong kho). Đi qua bằng Chrome headless (Playwright-core, script ngoài repo): mọi trang sau đăng nhập lên đúng, không lỗi trang / 5xx; lưu từ thứ 31 → 402 → paywall "Bạn đã lưu đủ 30 từ"; mua gói năm → QR VietinBank thật của SePay → webhook giả lập đúng định dạng SePay: khoá sai 401, đúng → Pro tới 04/12/2027, gửi lặp chỉ ghi 1 lần, giao dịch không mã WDL (học phí Classora) không ghi gì; trang tự sang "Đã mở Wordly Pro", Cá nhân hiện "Đang dùng Pro đến 04/12/2027".
+- **Sửa thêm sau khi đối chiếu lại với iOS (04/12):** (1) quên mật khẩu trên web hỏng — email khôi phục chỉ có mã 6 số nhưng trang chờ bấm link → đổi sang nhập mã + mật khẩu mới (`verifyOtp type recovery` → `updateUser`); (2) popup từ đã lưu thêm nút "Ghim / Đã ghim". `supabase/config.toml` local giờ bật xác nhận email + dùng cùng mẫu `web/public/email-templates/*` như production. Đã chạy thật qua Mailpit: quên mật khẩu (nhận mã → đổi → đăng nhập lại bằng mật khẩu mới) và đăng ký (nút khoá tới khi tích điều khoản → mã → vào app, `terms_version` đã ghi). `npm test` **807/807 pass** (cả RLS).
+- **Còn khác iOS (cố ý, theo spec):** widget + theme widget, quảng cáo, 4 màn giới thiệu + 3 bước thiết lập bắt buộc, "Có gì mới", paywall mềm ngày 1/7, mời bật thông báo sau lần lưu đầu, đăng nhập Apple (cần cấu hình Apple Services ID), Alex (iOS cũng ẩn), thông báo đẩy trên trình duyệt.
+- **Sự cố Docker:** đĩa ảo Docker (`/Volumes/SanDisk/DockerDesktop/Docker.raw`, ổ ngoài) tự chuyển chỉ-đọc từ 23:13 03/12 → đã khởi động lại Docker Desktop. Container `seve-demo-api` (dự án khác) chạy với `--rm` nên mất khi Docker tắt, không tạo lại được vì không biết cấu hình chạy; `postgres-db`, `redis` đã bật lại, `lexbook-surrealdb-1` tự lên.
+- **Chờ chủ dự án:** đồng ý chạy migration `20261203000100_web_pro` lên production + deploy (và thêm 4 biến `SEPAY_*` vào file env production).
+
 ### 25/11/2026 — AdMob: nguyên nhân tài khoản bị "trùng lặp" lặp lại
 
 - **Hai tài khoản Google, hai tài khoản AdMob:**

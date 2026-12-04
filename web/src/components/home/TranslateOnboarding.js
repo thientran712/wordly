@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Languages, BookmarkCheck, Sparkles, Search } from "lucide-react";
+import { Languages, BookmarkCheck, Camera, Search } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
@@ -11,12 +11,12 @@ const STEPS = [
   {
     icon: BookmarkCheck,
     title: "Lưu",
-    desc: "Lưu từ để được nhắc ôn tập qua email theo lịch trình học của bạn.",
+    desc: "Lưu từ để ôn bằng quiz và được nhắc trên app iPhone.",
   },
   {
-    icon: Sparkles,
-    title: "Hỏi AI",
-    desc: "Hỏi AI để trò chuyện và luyện dùng từ đó trong ngữ cảnh thực tế cùng Alex.",
+    icon: Camera,
+    title: "Dịch bằng ảnh, giọng nói",
+    desc: "Chụp ảnh chữ hoặc bấm mic khi ô dịch đang trống.",
   },
   {
     icon: Search,

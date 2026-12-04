@@ -68,7 +68,7 @@ export default function SuggestionHistoryTab({ isLoggedIn = false }) {
   if (!isLoading && items.length === 0) {
     return (
       <p className="px-4 py-6 text-center text-xs" style={{ color: "var(--ink-soft)" }}>
-        Chưa có từ nào được gợi ý qua email hoặc widget.
+        Chưa có từ nào được nhắc qua thông báo hoặc widget.
       </p>
     );
   }
