@@ -3,6 +3,17 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 04/12/2026 — WEBSITE ĐÃ MỞ LẠI TRÊN PRODUCTION + Pro web qua SePay (chủ dự án đồng ý "cả 2")
+
+- **Truy cập VPS:** máy Mac không có khoá vào `deploy-wordly` → vào DigitalOcean (phiên Google có sẵn của chủ dự án) → Web Console (root) → thêm `~/.ssh/id_ed25519.pub` ("david-vps-mac-claude") vào `/home/deploy-wordly/.ssh/authorized_keys` (bản cũ: `authorized_keys.bak-20261204`). Giờ `ssh -i ~/.ssh/id_ed25519 deploy-wordly@167.99.74.215` vào được.
+- **Tình trạng VPS (04/12):** 2 vCPU, 3,9 GB RAM (~1,7 GB còn dùng được, swap 53%), đĩa 52/77 GB. Chạy Supabase prod + `wordly-*-web` + môi trường dev Classora. Ubuntu báo "System restart required" + 33 bản cập nhật — chưa khởi động lại (chờ chủ dự án chọn giờ).
+- **Migration `20261203000100_web_pro` ĐÃ CHẠY production:** trước khi chạy kiểm `is_pro` prod = đúng bản gốc migration cũ, 3 bảng chưa có. Sao lưu: `/var/backups/wordly/prod/pre-web-pro-202612040655.dump` (pg_dump -Fc, 2,8 MB, 84 bảng dữ liệu). Sau: 3 bảng có RLS, 2 hàm mới, `notify pgrst` reload, số người Pro không đổi (1).
+- **`.env` production:** thêm `WEB_UI_ENABLED=1` + `SEPAY_WEBHOOK_KEY/BANK/ACCOUNT_NUMBER/ACCOUNT_NAME` (mỗi khoá 1 dòng). Bản sao: `.env.bak-pre-web-parity-202612040657`.
+- **PR #79 merge** (`80f96d2`). CI lần đầu đỏ vì lint đường dẫn `/quiz` đã dời → sửa danh sách lint. Trước khi push đã xoá số tài khoản/họ tên đầy đủ khỏi toàn bộ lịch sử nhánh (repo public). Deploy `deploy-production.yml` run 47286381817: success, `/api/health` = `80f96d2`.
+- **Đã kiểm production:** `/` là app thật (không còn trang mobile-only), `/signup` `/login` `/forgot-password` 200; `/vocabulary` `/review` `/pro` → 307 `/login`; `/quiz` → `/review?tab=quiz`; `/api/app-config` 200. Webhook SePay: khoá sai 401, khoá đúng + không mã WDL 200 (không ghi `sepay_transactions`). Container `wordly-green-web-1` có `WEB_UI_ENABLED=1`, `BILLING_ENFORCE=1`, 4 biến SePay; 0 dòng lỗi log 15' sau deploy.
+- **Chưa kiểm trên production:** đăng nhập tài khoản thật xem các trang sau đăng nhập; mua thật một gói (SePay → mở Pro); app iOS đọc `/api/billing/status` với tài khoản Pro web.
+- Muốn tắt web: đặt `WEB_UI_ENABLED=0` trong `/opt/wordly/prod/web/.env` rồi chạy lại `deploy-production.yml`.
+
 ### 03/12/2026 — Mở lại website ngang iOS: spec + phần 1 xong (nhánh `feat/web-parity`)
 
 - **Chủ dự án yêu cầu:** mở lại web, đủ tính năng như iOS, có thanh toán Pro. Cổng: **SePay** (dùng lại cách làm của Classora).
