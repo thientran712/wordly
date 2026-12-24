@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { createSharedClient } from "@/lib/supabase/shared";
-import { callGroq, parseJsonResponse } from "@/lib/ai/ai-models";
+import { callGroq } from "@/lib/ai/ai-models";
+import { isUsableDictionaryResponse } from "@/lib/ai/dictionary-parse";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { clientKeyFromRequest, rateLimitResponse } from "@/lib/security/rate-limit";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
@@ -116,7 +117,7 @@ export async function POST(request) {
         temperature: 0.3,
         max_tokens: 600,
         response_format: { type: "json_object" },
-      }));
+      }, { validate: isUsableDictionaryResponse }));
     } catch (e) {
       console.error("[api/dictionary] Groq lỗi:", e.message);
       return Response.json({ error: "Từ điển AI tạm thời không khả dụng" }, { status: 502 });

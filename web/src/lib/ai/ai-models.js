@@ -54,19 +54,20 @@ const q = (model) => ({ provider: "groq", model });
  *     model "thinking"; thẻ từ vựng là chỗ người dùng ngồi chờ
  *   • gemini-2.5-pro trả 404 (không còn mở cho user mới) → LOẠI
  *   • gemini-pro-latest trả 429 (hết quota trên key hiện tại) → LOẠI
+ *   • gemini-2.5-flash trả 404 từ 24/12/2026 (Google gỡ) → LOẠI
+ *   • gemini-3.1-flash-lite ~1.4s, 6/6 JSON hợp lệ (đo 24/12/2026) → bậc 2 của fast
  */
 export const MODELS = {
   // Việc nhanh, khối lượng lớn, cần JSON: từ điển, nghĩa từ, gợi ý từ, đặt tiêu đề
   fast: [
     g("gemini-flash-lite-latest"),
-    g("gemini-2.5-flash"),
+    g("gemini-3.1-flash-lite"),
     q("qwen/qwen3.8-27b"),
     q("groq/compound-mini"),
   ],
 
   // Việc cần chất lượng cao: hội thoại với Alex, chấm bài, soạn đề
   quality: [
-    g("gemini-2.5-flash"),
     g("gemini-3.5-flash"),
     q("openai/gpt-oss-120b"),
     q("qwen/qwen3.8-27b"),
@@ -79,7 +80,7 @@ export const MODELS = {
   // Đọc ảnh (chụp chữ để dịch). CHỈ Gemini — các model Groq đang dùng ở
   // "fast"/"quality" (qwen, gpt-oss) không nhận input ảnh, nên không có
   // bậc dự phòng nhà cung cấp khác cho vai trò này (khác với fast/quality).
-  vision: [g("gemini-2.5-flash"), g("gemini-flash-lite-latest")],
+  vision: [g("gemini-flash-lite-latest"), g("gemini-3.1-flash-lite")],
 
   // Dịch CÂU/ĐOẠN thay DeepL (~$25/1 triệu ký tự). Đánh giá mù 75 mục 10/2026:
   // với câu, model này ngang DeepL. Id cố định, KHÔNG dùng "-latest" — chất
@@ -118,9 +119,14 @@ async function postOnce({ provider, model }, body, signal) {
  * @param role      'fast' | 'quality'
  * @param body      phần thân request (messages, temperature, ...)
  * @param signal    AbortSignal (tuỳ chọn)
+ * @param validate  (data) => boolean (tuỳ chọn): kiểm tra phản hồi 200. Trả
+ *                  false thì coi như model đó hỏng và thử bậc kế. Cần vì
+ *                  gemini-flash-lite-latest thỉnh thoảng trả 200 kèm JSON hỏng
+ *                  (24/12/2026). Body đọc trên bản clone nên caller vẫn dùng
+ *                  được `res.json()`. Không truyền → không đọc body (cũ).
  * @returns { res, model, provider }
  */
-export async function callAI(role, body, { signal } = {}) {
+export async function callAI(role, body, { signal, validate } = {}) {
   const ladder = (MODELS[role] || MODELS.fast).map(normalize);
   let lastError = null;
 
@@ -142,7 +148,15 @@ export async function callAI(role, body, { signal } = {}) {
 
     try {
       const res = await postOnce(entry, body, signal);
-      if (res.ok) return { res, model, provider };
+      if (res.ok) {
+        if (!validate) return { res, model, provider };
+        let valid = false;
+        try { valid = !!validate(await res.clone().json()); } catch { valid = false; }
+        if (valid) return { res, model, provider };
+        lastError = new Error(`${provider} (${model}) trả nội dung không hợp lệ`);
+        console.warn(`[ai-models] ${provider}/${model} trả nội dung hỏng, thử bậc tiếp theo`);
+        continue;
+      }
 
       // 429 = quá tải/hết hạn mức. Nếu KHÔNG còn đường lui thì mới chờ rồi
       // thử lại cùng model; còn đường lui thì tụt xuống ngay.
