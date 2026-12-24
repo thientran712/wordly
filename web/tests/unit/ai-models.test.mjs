@@ -140,6 +140,44 @@ describe("callAI — thứ tự dự phòng", () => {
   });
 });
 
+describe("callAI — nội dung trả về không dùng được", () => {
+  // Sự cố 24/12/2026: gemini-flash-lite-latest thỉnh thoảng trả HTTP 200 nhưng
+  // JSON hỏng (`"example":oon "..."`). Chỉ chuyển model khi HTTP lỗi thì không
+  // bắt được → /api/dictionary trả 502 cho người dùng.
+  const validJson = (data) => {
+    try { JSON.parse(data.choices[0].message.content); return true; } catch { return false; }
+  };
+
+  test("HTTP 200 nhưng validate trả false → thử model kế tiếp", async () => {
+    const calls = mockFetch((model) =>
+      model === MODELS.fast[0].model ? ok('{"a":oon "x"}') : ok('{"good":true}'));
+    const { res, model } = await callAI("fast", { messages: [] }, { validate: validJson });
+    assert.equal(model, MODELS.fast[1].model);
+    assert.equal(calls.length, 2);
+    // Body vẫn đọc được sau khi validate (đã clone)
+    assert.deepEqual(JSON.parse((await res.json()).choices[0].message.content), { good: true });
+  });
+
+  test("mọi model đều trả nội dung hỏng → throw", async () => {
+    mockFetch(() => ok("not json"));
+    await assert.rejects(callAI("fast", { messages: [] }, { validate: validJson }));
+  });
+
+  test("không truyền validate → hành vi cũ, không đọc body", async () => {
+    const calls = mockFetch(() => ok("not json"));
+    await callAI("fast", { messages: [] });
+    assert.equal(calls.length, 1);
+  });
+});
+
+describe("không còn model đã bị Google gỡ", () => {
+  test("gemini-2.5-flash trả 404 (24/12/2026) → không nằm trong ladder nào", () => {
+    for (const [role, ladder] of Object.entries(MODELS)) {
+      for (const m of ladder) assert.notEqual(m.model, "gemini-2.5-flash", `${role} còn dùng model đã gỡ`);
+    }
+  });
+});
+
 describe("tương thích ngược", () => {
   test("callGroq vẫn dùng được — 9 chỗ gọi cũ không phải sửa", async () => {
     mockFetch(() => ok());
