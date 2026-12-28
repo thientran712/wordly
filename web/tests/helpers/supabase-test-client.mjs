@@ -53,6 +53,7 @@ function pickEnvOverrides() {
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "ALLOW_REMOTE_RLS_TESTS",
+    "REQUIRE_RLS_TESTS",
   ];
   const out = {};
   for (const k of keys) if (process.env[k]) out[k] = process.env[k];
@@ -86,20 +87,36 @@ function isLocalSupabase(url) {
  * CHẶN AN TOÀN: từ chối chạy nếu URL không phải local. Test sẽ tạo org, user
  * và lớp thật rồi xoá đi — chạy trên production là phá dữ liệu khách hàng.
  * Muốn cố tình chạy lên remote thì đặt ALLOW_REMOTE_RLS_TESTS=1.
+ *
+ * REQUIRE_RLS_TESTS=1 (CI có `supabase start`): không được bỏ qua — thiếu điều
+ * kiện thì ném lỗi để CI đỏ, thay vì xanh mà test RLS không hề chạy.
  */
-export function skipReason() {
-  if (!SUPABASE_URL) return "thiếu NEXT_PUBLIC_SUPABASE_URL";
-  if (!ANON_KEY) return "thiếu NEXT_PUBLIC_SUPABASE_ANON_KEY";
-  if (!SERVICE_KEY) return "thiếu SUPABASE_SERVICE_ROLE_KEY";
+export function rlsSkipReason(e) {
+  const reason = baseSkipReason(e);
+  if (reason && e.REQUIRE_RLS_TESTS === "1") {
+    throw new Error(`REQUIRE_RLS_TESTS=1 nhưng test RLS không chạy được: ${reason}`);
+  }
+  return reason;
+}
 
-  if (!isLocalSupabase(SUPABASE_URL) && env.ALLOW_REMOTE_RLS_TESTS !== "1") {
+function baseSkipReason(e) {
+  const url = e.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url) return "thiếu NEXT_PUBLIC_SUPABASE_URL";
+  if (!e.NEXT_PUBLIC_SUPABASE_ANON_KEY) return "thiếu NEXT_PUBLIC_SUPABASE_ANON_KEY";
+  if (!e.SUPABASE_SERVICE_ROLE_KEY) return "thiếu SUPABASE_SERVICE_ROLE_KEY";
+
+  if (!isLocalSupabase(url) && e.ALLOW_REMOTE_RLS_TESTS !== "1") {
     return (
       `NEXT_PUBLIC_SUPABASE_URL trỏ tới môi trường KHÔNG phải local ` +
-      `(${safeHost(SUPABASE_URL)}). Test RLS tạo/xoá dữ liệu thật nên chỉ chạy local.\n` +
+      `(${safeHost(url)}). Test RLS tạo/xoá dữ liệu thật nên chỉ chạy local.\n` +
       `    Chạy: npx supabase start  →  rồi dùng .env.test.local với URL 127.0.0.1`
     );
   }
   return null;
+}
+
+export function skipReason() {
+  return rlsSkipReason(env);
 }
 
 function safeHost(url) {

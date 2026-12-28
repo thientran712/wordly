@@ -5,9 +5,10 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+# Debug trỏ Supabase/web LOCAL, Release trỏ production — xem README "Môi trường"
 configFiles:
-  Debug: Config/Base.xcconfig
-  Release: Config/Base.xcconfig
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -47,9 +48,11 @@ targets:
         CFBundleDevelopmentRegion: vi
         CFBundleLocalizations: [vi]
         # Cấu hình từ Config/*.xcconfig — đọc qua WordlyConfig
-        WordlyWebBaseURL: $(WORDLY_WEB_BASE_URL)
-        WordlySupabaseURL: $(WORDLY_SUPABASE_URL)
-        WordlySupabaseAnonKey: $(WORDLY_SUPABASE_ANON_KEY)
+        WordlyWebBaseURL: $(WORDLY_APP_WEB_BASE_URL)
+        WordlySupabaseURL: $(WORDLY_APP_SUPABASE_URL)
+        WordlySupabaseAnonKey: $(WORDLY_APP_SUPABASE_ANON_KEY)
+        # "local" / "prod" ở Debug, rỗng ở Release — test kiểm Debug trỏ local
+        WordlyDebugBackend: $(WORDLY_DEBUG_BACKEND)
         WordlyAppGroup: $(WORDLY_APP_GROUP)
         # Plus Jakarta Sans — font của web (Resources/Fonts, giấy phép OFL)
         UIAppFonts:

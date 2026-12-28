@@ -11,3 +11,9 @@ WORDLY_AD_UNIT_APP_OPEN = ca-app-pub-3940256099942544/5575463023
 // Phải đăng ký trong team Apple Developer phát hành app (Identifiers → App IDs / App Groups)
 WORDLY_BUNDLE_ID = com.thientran.wordly
 WORDLY_APP_GROUP = group.com.thientran.wordly
+
+// Giá trị app thật sự dùng (Info.plist đọc 3 biến này). Release = production
+// (Secrets.xcconfig); Debug.xcconfig đổi sang local.
+WORDLY_APP_WEB_BASE_URL = $(WORDLY_WEB_BASE_URL)
+WORDLY_APP_SUPABASE_URL = $(WORDLY_SUPABASE_URL)
+WORDLY_APP_SUPABASE_ANON_KEY = $(WORDLY_SUPABASE_ANON_KEY)
