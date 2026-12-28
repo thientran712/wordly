@@ -13,7 +13,11 @@ const price = (v, fallback) => {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 };
 
-/** Giá mặc định = giá App Store (29.000đ / 249.000đ). ready = đủ cấu hình để bán. */
+/**
+ * Giá mặc định = giá App Store (29.000đ / 249.000đ). ready = đủ cấu hình để bán.
+ * `prices` CHỈ để hiển thị trên /pro; giá thật của đơn nằm ở bảng
+ * web_pro_prices (migration 20261228000200) — đổi giá thì sửa cả hai.
+ */
 export function webProConfig(env = process.env) {
   const c = {
     prices: { month: price(env.WEB_PRO_PRICE_MONTH, 29000), year: price(env.WEB_PRO_PRICE_YEAR, 249000) },
@@ -131,8 +135,8 @@ export async function readBodyCapped(stream, max) {
 
 /**
  * POST /api/billing/web-orders. `create(args)` = rpc create_web_pro_order bằng
- * client NGƯỜI DÙNG (đơn gắn auth.uid()). Giá lấy từ cấu hình server, không
- * bao giờ từ client. Đang có gói Apple tự gia hạn → không bán thêm (trả tiền hai lần).
+ * client NGƯỜI DÙNG (đơn gắn auth.uid()). Giá do hàm SQL tra bảng
+ * web_pro_prices — người gọi không truyền được số tiền. Đang có gói Apple tự gia hạn → không bán thêm (trả tiền hai lần).
  */
 export async function startWebOrder({ plan, config, entitlement, create }) {
   if (!config.ready) return { status: 503, body: { error: "Thanh toán trên web chưa mở. Thử lại sau nhé." } };
@@ -145,7 +149,8 @@ export async function startWebOrder({ plan, config, entitlement, create }) {
   }
   for (let attempt = 0; ; attempt++) {
     try {
-      const order = await create({ p_plan: plan, p_amount: config.prices[plan], p_ref: newRefCode() });
+      // Giá do hàm SQL tự tra bảng web_pro_prices (NFR A1) — không gửi số tiền.
+      const order = await create({ p_plan: plan, p_ref: newRefCode() });
       return { status: 201, body: orderBody(order, config) };
     } catch (e) {
       if (e?.code === "23505" && attempt === 0) continue; // trùng mã WDL (rất hiếm) → mã mới

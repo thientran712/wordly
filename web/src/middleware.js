@@ -120,7 +120,6 @@ export async function middleware(request) {
   const isPublicApi = PUBLIC_API_PATHS.has(path);
 
   const isCronApi = path.startsWith("/api/cron") || path.startsWith("/api/admin");
-  const isInngestApi = path.startsWith("/api/inngest");
   const isAuthCallback = path.startsWith("/auth/callback") || path === "/auth/confirm";
   // Public pages: homepage (guest can use translate), auth pages, speaking-practice spinner (guest can try it)
   // /privacy, /support, /terms: App Store bắt buộc URL công khai, không cần đăng nhập.
@@ -148,7 +147,7 @@ export async function middleware(request) {
   // Re-create response so the mutated request headers propagate to the route.
   response = NextResponse.next({ request });
 
-  if (isCronApi || isAuthCallback || isInngestApi) return response;
+  if (isCronApi || isAuthCallback) return response;
 
   // Homepage — guests allowed
   if (path === "/") {

@@ -122,14 +122,21 @@ test("startWebOrder: đang có gói Apple tự gia hạn → 409, không tạo �
   assert.equal(c.calls.length, 0);
 });
 
-test("startWebOrder: giá lấy từ server, không từ client; trả đơn + QR", async () => {
+test("startWebOrder: giá do hàm SQL tự tra (NFR A1) — không gửi p_amount; trả đơn + QR", async () => {
   const c = creator([ORDER]);
   const r = await startWebOrder({ plan: "year", config: webProConfig(ENV), entitlement: null, create: c.create });
   assert.equal(r.status, 201);
   assert.equal(c.calls[0].p_plan, "year");
-  assert.equal(c.calls[0].p_amount, 249000);
+  assert.deepEqual(Object.keys(c.calls[0]).sort(), ["p_plan", "p_ref"]);
   assert.match(c.calls[0].p_ref, /^WDL[2-9A-HJ-NP-Z]{8}$/);
   assert.equal(r.body.order.ref_code, "WDL7KQ3MZ9P");
+  assert.match(r.body.qr.url, /amount=249000/);
+});
+
+test("startWebOrder: QR + số tiền theo đơn DB, không theo env", async () => {
+  const c = creator([{ ...ORDER, amount: 249000 }]);
+  const r = await startWebOrder({ plan: "year", config: webProConfig({ ...ENV, WEB_PRO_PRICE_YEAR: "1000" }), entitlement: null, create: c.create });
+  assert.equal(r.body.order.amount, 249000);
   assert.match(r.body.qr.url, /amount=249000/);
 });
 

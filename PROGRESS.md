@@ -3,6 +3,22 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 28/12/2026 — Rà soát phi chức năng (NFR) toàn hệ thống — CHƯA SỬA GÌ, việc tiếp theo
+
+- Báo cáo đầy đủ (16 mảng, ưu tiên, bằng chứng): `docs/reviews/2026-12-28-nfr-review.md`. Chủ dự án chốt: **việc tốn tiền để sau**.
+- **Khẩn (đã kiểm trên prod):** (A1) `create_web_pro_order` cho người dùng tự truyền giá → mua Pro 1.000đ được; chưa bị khai thác (3 đơn đều 29.000đ). (A2) Next 16.2.6 có CVE critical RCE, `/_next/image` đang mở. (A3) 30 dump DB **không mã hoá** còn trên R2 `wordly-backups/db/` (từ droplet cũ). (A4) `/api/ai/word-content` cho client ghi đè cache AI dùng chung, không rate limit.
+- Tiếp theo: tách test/prod (iOS Debug → local, đảo env, seed, CI chạy RLS, diễn tập khôi phục backup thay staging).
+- **Chờ quyết định:** migration + deploy cho A1/A4; xoá prefix R2 `db/`.
+
+### 28/12/2026 — NFR nhóm 1 `fix/security-urgent` (A1, A2, A4) — PR mở, CHỜ DUYỆT migration + deploy
+
+- **A1 (giá Pro web do người dùng truyền):** migration `20261228000200_web_pro_server_price` — bảng `web_pro_prices` (month 29.000 / year 249.000, RLS đọc công khai, REVOKE ghi khỏi anon/authenticated), hàm mới `create_web_pro_order(p_plan, p_ref)` tự tra giá; bản cũ 3 tham số giữ lại nhưng **bỏ qua `p_amount`** (web đang chạy không vỡ trong lúc chờ deploy — xoá ở migration sau). Đơn `pending` giá thấp hơn bảng → `review`. Route không gửi số tiền nữa. Đổi giá: sửa bảng + `WEB_PRO_PRICE_*` (chỉ hiển thị).
+- **A2:** Next 16.2.6 → **16.5.3** (+ `eslint-config-next`), nodemailer 8 → 11, **gỡ Inngest** (chỉ còn job dọn `rate_limit_counters` mà VPS không chạy Inngest → chuyển sang cron VPS ở nhóm reliability), `npm audit fix`. `npm audit --omit=dev`: còn 5 high (domutils qua `@react-email/render` — chỉ parse template email của mình, không nhận input người dùng), 0 critical. Next 16.5.3 cảnh báo `middleware` → `proxy` (chưa bắt buộc).
+- **A4:** `/api/ai/word-content` là **code chết** (web xoá caller ở `e1198ee`, iOS chưa từng gọi) → xoá route + `lib/ai/generate-ai-content.js` thay vì vá. Test chặn file nào trong `src` ghi `word_ai_content`.
+- **Kiểm chứng:** `npm test` 852/852 (gồm 56 RLS trên Supabase local — Docker chạy lại được sau khi khởi động lại Docker Desktop), `next build` Compiled successfully, eslint sạch file sửa. Migration: Postgres 16 tạm (`web/tests/sql/run-web-pro.sh` — RED khi chưa có migration, GREEN sau) + `supabase migration up --local` + test RLS qua PostgREST (`p_amount=1000` → đơn 249.000).
+- **Lưu ý build ở máy:** `.next` cũ (cache Turbopack) làm 16.5.3 báo `Cannot find module '@tailwindcss/postcss'` → `rm -rf web/.next` là hết.
+- **Thứ tự lên production:** chạy migration `20261228000200` → deploy. (Migration trước deploy là an toàn: bản web cũ vẫn gọi hàm 3 tham số.)
+
 ### 28/12/2026 — iOS 1.0.3 (27) ĐÃ UPLOAD TestFlight
 
 - Archive từ main `ec1f5c0` + nâng phiên bản (PR #89; 1.0.2 đã phát hành nên phải lên 1.0.3). Upload 14:26, Apple xử lý xong → nhóm nội bộ "Team" (1 lời mời), như các build trước; nhóm ngoài "Team Thiện" không thêm.
