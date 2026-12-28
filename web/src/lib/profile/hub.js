@@ -1,5 +1,6 @@
 // Logic thuần trang Cá nhân trên web (bản web của ProfileView.swift).
 import { formatDateVn } from "../billing/pro-ui.js";
+import { renewalNotice, renewalNoticeText } from "../billing/renewal-reminder.js";
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -27,9 +28,10 @@ export function profileSubtitle(profile, provider) {
 }
 
 /** Thẻ Pro: { kind: "free" } | { kind: "pro", until: "dd/MM/yyyy" | "", renew } — renew khi Pro mua trên web (gia hạn bằng VietQR). */
-export function proCardState(status) {
+export function proCardState(status, now = new Date()) {
   if (!status?.pro) return { kind: "free" };
-  return { kind: "pro", until: formatDateVn(status.expires_at), renew: status.source === "web" };
+  const soon = renewalNoticeText(renewalNotice(status, now));
+  return { kind: "pro", until: formatDateVn(status.expires_at), renew: status.source === "web", ...(soon && { soon }) };
 }
 
 /**

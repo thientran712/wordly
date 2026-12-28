@@ -235,3 +235,37 @@ enum ReminderAccess {
     static func isLocked(index: Int, limit: Int) -> Bool { index >= limit }
     static func canAdd(count: Int, limit: Int) -> Bool { count < limit }
 }
+
+/// Nhắc gia hạn Pro mua trên website (chuyển khoản — không tự gia hạn). Cùng
+/// quy tắc với web/src/lib/billing/renewal-reminder.js: chỉ khi nguồn Pro là
+/// "web" và hết hạn trong 3 ngày tới. Chữ KHÔNG nhắc web/chuyển khoản (App
+/// Store 3.1.1 — trong app chỉ được dẫn tới mua qua Apple).
+enum ProRenewal {
+    static let windowDays = 3
+    private static let vietnam = TimeZone(identifier: "Asia/Ho_Chi_Minh")!
+
+    /// Link push nhắc gia hạn của server → mở tab Cá nhân.
+    static func isProLink(_ url: URL) -> Bool {
+        url.scheme == "wordly" && url.host == "pro"
+    }
+
+    static func subtitle(_ status: BillingStatus, now: Date = Date()) -> String? {
+        guard status.pro, status.source == "web", let expires = parse(status.expiresAt) else { return nil }
+        guard expires > now, expires.timeIntervalSince(now) <= Double(windowDays) * 86_400 else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = vietnam
+        let days = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: expires)).day ?? 0)
+        let when = days == 0 ? "hôm nay" : days == 1 ? "ngày mai" : "sau \(days) ngày"
+        let f = DateFormatter()
+        f.dateFormat = "dd/MM"
+        f.timeZone = vietnam
+        return "Pro hết hạn \(when) (\(f.string(from: expires)))"
+    }
+
+    private static func parse(_ iso: String?) -> Date? {
+        guard let iso else { return nil }
+        let p = ISO8601DateFormatter()
+        p.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return p.date(from: iso) ?? ISO8601DateFormatter().date(from: iso)
+    }
+}

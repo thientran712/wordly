@@ -141,6 +141,9 @@ export default function ProfilePage() {
                   ? (pro.until ? `Đang dùng Pro đến ${pro.until}` : "Đang dùng Pro")
                   : "Dịch ảnh, giọng nói không giới hạn"}
               </p>
+              {pro.soon && (
+                <p className="text-[13px] font-semibold" style={{ color: "var(--duo-orange)" }}>{pro.soon}</p>
+              )}
             </div>
             {pro.kind === "pro" && pro.renew && (
               <Link href="/pro" className="text-sm font-bold shrink-0" style={{ color: "var(--electric)" }}>Gia hạn</Link>

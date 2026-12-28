@@ -5,6 +5,7 @@ import { createQuotaKeySession } from "@/lib/translate/quota-key";
 import { canSaveText, translateErrorMessage } from "@/lib/translate/save-rules";
 import { showsLimits, remainingOf } from "@/lib/billing/pro-ui";
 import { openPaywall } from "@/components/pro/PaywallModal";
+import RenewalBanner from "@/components/pro/RenewalBanner";
 import { ArrowLeftRight, Volume2, X, Loader2, Search, Camera, Mic, Lock } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { lookupWord, normalizeWordKey } from "@/lib/ai/dictionary-client";
@@ -468,6 +469,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
 
   return (
     <div className="w-full">
+      <RenewalBanner status={billing} />
 
       {/* ── Mobile keyboard toolbar — fixed above keyboard when focused ── */}
       {isFocused && (
