@@ -4,10 +4,9 @@ Monorepo cho Wordly — web app và app di động dùng chung một backend Sup
 
 | Thư mục | Nội dung | Deploy |
 |---|---|---|
-| `web/` | Web app Next.js 16 (UI + API cho cả web lẫn mobile) | Vercel, Root Directory = `web` |
+| `web/` | Web app Next.js 16 (UI + API cho cả web lẫn mobile) | Docker trên VPS (`infra/vps/`) |
 | `mobile/` | App native — iOS (SwiftUI) ở `mobile/ios/` | App Store |
 | `supabase/` | Cấu hình Supabase CLI + migration (dùng chung web + mobile) | Chạy tay, xem `CLAUDE.md` |
-| `migrations/` | Migration SQL cũ, chạy tay trên SQL Editor | Chạy tay |
 | `docs/` | Tài liệu, spec | — |
 
 ## Web — chạy local

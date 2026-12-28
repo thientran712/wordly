@@ -12,7 +12,7 @@ const transporter = nodemailer.createTransport({
 
 export async function sendDailyWordEmail({ to, userName, words = [], journal = null }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+    || "http://localhost:3000";
 
   const html = await render(
     DailyWordEmail({ userName, words, journal, appUrl })

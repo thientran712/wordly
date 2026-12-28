@@ -504,6 +504,8 @@ Codebase thể hiện sự chú trọng rõ rệt vào tốc độ:
 ## 5. Mô hình dữ liệu
 
 > ⚠️ **Cảnh báo quan trọng:** Repo **không chứa schema đầy đủ**. Thư mục
+> *(Lỗi thời — từ 10/2026 `supabase/migrations/00000000000000_baseline.sql` chứa
+> schema đầy đủ; thư mục `migrations/` cũ ở gốc đã xoá 28/12/2026.)*
 > `migrations/` và `supabase/` chỉ là các script vá tăng dần, dán tay vào
 > Supabase SQL Editor. Các bảng lõi — `words`, `profiles`, `translate_history`,
 > `journal_entries`, `email_slots`, `email_preferences`, `practice_sessions`,
@@ -659,7 +661,8 @@ phiên người dùng — đây là cách dùng hợp lý.
 
 ### 5.4. Quy ước migration
 
-Toàn bộ SQL trong `migrations/` tuân thủ nguyên tắc **idempotent** — dùng
+*(Thư mục `migrations/` cũ đã xoá 28/12/2026 — mọi thay đổi schema giờ là file
+trong `supabase/migrations/`.)* Toàn bộ SQL trong `migrations/` cũ tuân thủ nguyên tắc **idempotent** — dùng
 `IF NOT EXISTS` / `IF EXISTS` ở mọi câu lệnh, an toàn khi chạy lại nhiều lần.
 Migration được áp dụng thủ công qua Supabase SQL Editor (không có migration
 runner tự động).
@@ -1143,15 +1146,7 @@ npm install
 
 # 2. Tạo web/.env.local với các biến ở mục 7.2
 
-# 3. Chạy migrations trên Supabase SQL Editor theo thứ tự (file ở gốc repo):
-#    supabase/word_ai_content*.sql
-#    migrations/email-core-upgrade.sql
-#    migrations/unified-review-queue.sql
-#    migrations/word-layers.sql
-#    migrations/vocabulary-chat.sql
-#    migrations/spinner.sql
-#    migrations/word-dictionary-cache.sql → v2.sql
-#    migrations/translate-history-auto-save.sql
+# 3. Schema: từ gốc repo `npx supabase start` (áp supabase/migrations/, gồm baseline)
 
 # 4. Seed từ vựng (tuỳ chọn)
 #    Chạy web/scripts/oxford-*.sql và web/scripts/gre-*.sql
