@@ -197,7 +197,7 @@ struct TranslateView: View {
                         .monospacedDigit()
                     if !vm.inputText.isEmpty {
                         Button { vm.clear() } label: {
-                            Image(systemName: "xmark.circle.fill").font(.system(size: 20)).foregroundStyle(WordlyColors.inkGhost)
+                            Image(systemName: "xmark.circle.fill").scaledSystemFont(size: 20).foregroundStyle(WordlyColors.inkGhost)
                         }
                         .accessibilityLabel("Xoá")
                     }
@@ -497,7 +497,7 @@ struct DictionaryCard: View {
                 HStack(spacing: 6) {
                     Text(flag)
                     Text(ipa).font(WordlyFonts.body(13, weight: .medium))
-                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 11))
+                    Image(systemName: "speaker.wave.2.fill").scaledSystemFont(size: 11)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)

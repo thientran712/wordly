@@ -193,7 +193,7 @@ struct SavedWordsView: View {
                 withAnimation(.snappy) { widgetExpanded.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "lock.iphone").font(.system(size: 13, weight: .bold))
+                    Image(systemName: "lock.iphone").scaledSystemFont(size: 13, weight: .bold)
                     if let next = vm.upcoming.first {
                         (Text("Tiếp theo trên widget: ").font(WordlyFonts.body(13, weight: .semibold))
                          + Text(next.word).font(WordlyFonts.body(15, weight: .bold)))
@@ -203,7 +203,7 @@ struct SavedWordsView: View {
                     }
                     Spacer(minLength: 4)
                     Image(systemName: widgetExpanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .bold))
+                        .scaledSystemFont(size: 12, weight: .bold)
                 }
                 .foregroundStyle(.white)
                 .contentShape(Rectangle())
@@ -269,7 +269,7 @@ struct SavedWordsView: View {
                 tts.toggle(entry.sourceText, lang: entry.speakLang)
             } label: {
                 Image(systemName: "speaker.wave.2.fill")
-                    .font(.system(size: 13))
+                    .scaledSystemFont(size: 13)
                     .frame(width: 32, height: 32)
                     .background(WordlyColors.electricSubtle)
                     .foregroundStyle(WordlyColors.electric)

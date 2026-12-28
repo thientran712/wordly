@@ -48,12 +48,13 @@ enum APIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL:          return "URL không hợp lệ"
-        case .noData:              return "Không có dữ liệu"
-        case .unauthorized:        return "Phiên đăng nhập hết hạn"
-        case .serverError(let m):  return m
-        case .decodingError(let e): return "Lỗi parse: \(e.localizedDescription)"
-        case .networkError(let e): return "Lỗi mạng: \(e.localizedDescription)"
+        // Câu thân thiện tiếng Việt — xem UserFacingError (có test).
+        case .invalidURL:          return UserFacingError.generic
+        case .noData:              return UserFacingError.generic
+        case .unauthorized:        return UserFacingError.sessionExpired
+        case .serverError(let m):  return UserFacingError.server(raw: m)
+        case .decodingError:       return UserFacingError.badData
+        case .networkError(let e): return UserFacingError.network(e)
         case .limitReached(_, let m, _): return m
         case .updateRequired(let m): return m
         }
@@ -201,11 +202,17 @@ final class APIClient: ObservableObject {
         }
         if let body { req.httpBody = try encoder.encode(body) }
 
-        let (data, response) = try await session.data(for: req)
+        let data: Data, response: URLResponse
+        do {
+            (data, response) = try await session.data(for: req)
+        } catch {
+            // Như send(): lỗi URLSession → networkError để hiện câu tiếng Việt
+            throw APIError.networkError(error)
+        }
         guard let http = response as? HTTPURLResponse else { throw APIError.noData }
         if http.statusCode == 401 { throw APIError.unauthorized }
         if http.statusCode >= 400 {
-            let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
+            let msg = String(data: data, encoding: .utf8) ?? ""
             throw APIError.serverError("HTTP \(http.statusCode): \(msg)")
         }
         return data
@@ -460,7 +467,7 @@ final class APIClient: ObservableObject {
             body: PracticeRequest(messages: messages, vocabularyContext: vocabularyContext, word: word)
         )
         let reply = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !reply.isEmpty else { throw APIError.serverError("No reply") }
+        guard !reply.isEmpty else { throw APIError.serverError("Không nhận được câu trả lời, thử lại nhé.") }
         return reply
     }
 

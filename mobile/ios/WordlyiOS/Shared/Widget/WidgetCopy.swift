@@ -104,3 +104,27 @@ enum WidgetCopy {
                : word.count <= 14 && meaning.count <= 35
     }
 }
+
+/// Nhãn VoiceOver cho widget — gộp từ/phiên âm/nghĩa thành một câu, bỏ emoji trang trí.
+enum WidgetAccessibility {
+    static func wordLabel(word: String, phonetic: String?, meaning: String, showMeaning: Bool) -> String {
+        var parts = ["Từ \(word)"]
+        if let phonetic, !phonetic.isEmpty { parts.append("phiên âm \(phonetic)") }
+        let m = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !showMeaning { return parts.joined(separator: ", ") + ". Mở Wordly để xem nghĩa" }
+        if !m.isEmpty { parts.append("nghĩa: \(m)") }
+        return parts.joined(separator: ", ")
+    }
+
+    static func statusLabel(title: String, subtitle: String) -> String {
+        (["Wordly"] + [stripEmoji(title), stripEmoji(subtitle)].filter { !$0.isEmpty }).joined(separator: ". ")
+    }
+
+    /// Bỏ emoji (VoiceOver đọc thành "trăng lưỡi liềm"…) + khoảng trắng thừa.
+    static func stripEmoji(_ s: String) -> String {
+        let kept = s.unicodeScalars.filter {
+            !($0.properties.isEmojiPresentation || ($0.properties.isEmoji && $0.value > 0x2000) || $0.value == 0xFE0F || $0.value == 0x200D)
+        }
+        return String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespaces)
+    }
+}
