@@ -24,6 +24,8 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 | `supabase/docker-compose.mem.yml` | `/opt/wordly/prod/supabase/` (chỉ trên VPS) | Giới hạn RAM từng container Supabase (tổng ~2,5 GB); bật bằng `COMPOSE_FILE=docker-compose.yml:docker-compose.mem.yml` trong `.env` |
 | `web/docker-compose.yml` | `/opt/wordly/prod/web/docker-compose.yml` | Container Next.js |
 | `web/send-emails-cron.sh` | `/opt/wordly/prod/web/send-emails-cron.sh` | Cron `*/5 * * * *` (`deploy-wordly`) gọi `POST /api/cron/send-emails` — thay Inngest sleepUntil, xem `web/src/lib/email/cron-send-emails.js`; chạy cả email và push (`web/src/lib/push/cron-send-push.js`), phản hồi `{ email, push }` |
+| `supabase/migrate.sh` | `/opt/wordly/prod/supabase/migrate.sh` | Chạy MỘT migration (lấy từ `origin/main` trong `src.git`) lên DB prod rồi ghi version vào `public.schema_versions`. Chỉ chạy khi chủ dự án đồng ý |
+| `web/check-migrations.sh` | `/opt/wordly/prod/web/check-migrations.sh` | `deploy-sha.sh` gọi trước khi build: commit có migration chưa ghi trong `public.schema_versions` → dừng deploy (exit 4) |
 | `web/cron-log-check.sh` | `/opt/wordly/prod/web/cron-log-check.sh` | watchdog gọi để đọc log cron nhắc ôn: fatal → báo ngay; failed/budget_exhausted/job lỗi → khi 3 lượt liên tiếp |
 | `logrotate/wordly` | `/etc/logrotate.d/wordly` | Xoay log cron (`/opt/wordly/prod/web/*.log`, `backup.log`) hằng tuần, giữ 8, nén. Cài bằng root: `install -m 644 wordly /etc/logrotate.d/wordly && logrotate -d /etc/logrotate.d/wordly` |
 | `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` | **Contabo**: 2 vhost app + api trong một file, 1 cert 2 tên (certbot), `server_tokens off` cả khối 443 lẫn 80, upstream `wordly_web` ở `/etc/nginx/conf.d/wordly-upstream.conf` |
@@ -98,6 +100,17 @@ Droplet cũ dùng `backup.sh` + `backup-offsite.sh` (gzip KHÔNG mã hoá) — �
 - Cắt chuyển 23/12 từng 502 vì resolver VPS còn cache A cũ của `api.wordly` (web tự gọi API qua tên miền công khai); tạm ghim `/etc/hosts`, cloud-init xóa dòng này khi reboot và không cần nữa vì DNS đã đúng. Lần chuyển sau: `resolvectl flush-caches` sau khi đổi A.
 - Chuyển máy lần sau: dump data-only `-n public -n auth -n storage -T auth.schema_migrations -T storage.migrations`
   (user `supabase_admin`, `--disable-triggers`) rồi `pg_restore --data-only` vào DB đã có schema; `push_log` UNIQUE chống gửi lại push.
+
+## Migration lên prod (từ 28/12/2026)
+
+Prod không có `supabase_migrations.schema_migrations` (migration chạy tay). Bảng `public.schema_versions`
+(migration `20261228040000_schema_versions.sql`, backfill mọi migration tới `20261228000200`) ghi những gì đã chạy:
+
+1. Merge PR có migration vào `main`.
+2. Trên VPS: `/opt/wordly/prod/supabase/migrate.sh <tên file>.sql` (theo thứ tự tên file) — chạy file, ghi version.
+3. Deploy. `deploy-sha.sh` → `check-migrations.sh` từ chối deploy nếu còn migration của commit chưa ghi.
+
+Lỡ chạy migration bằng psql tay: `INSERT INTO public.schema_versions (version) VALUES ('<14 chữ số>')`.
 
 ## Rủi ro đã biết
 
