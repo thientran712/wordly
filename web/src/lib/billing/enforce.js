@@ -5,10 +5,20 @@
 //
 // Nguyên tắc (chủ dự án chốt):
 //  - BILLING_ENFORCE tắt → chạy Y NHƯ HÔM NAY, không đọc gì thêm từ DB.
-//  - Chỉ trừ lượt khi tính năng THÀNH CÔNG (2xx); AI lỗi/timeout không trừ.
-//  - Pro → không gọi hàm hạn mức (usage_today/consume_quota) nào.
-//  - DB billing lỗi → CHO QUA và ghi log: không chặn người dùng thật (nhất là
-//    người đã trả tiền) vì sự cố của mình; chi phí vẫn có rate limit chặn thô.
+//  - Chỉ tính lượt khi tính năng THÀNH CÔNG (2xx); AI lỗi/timeout/app huỷ thì
+//    lượt đã giữ được HOÀN lại.
+//  - Lượt miễn phí được GIỮ NGUYÊN TỬ TRƯỚC khi gọi AI (reserve_quota) — kiểm
+//    rồi mới trừ sau khi chạy thì N request song song lúc còn 1 lượt đều qua
+//    kiểm và cùng đốt tiền AI (NFR C8, 28/12/2026).
+//  - Pro → không gọi hàm hạn mức (usage_today/reserve_quota) nào.
+//  - DB billing lỗi (NFR C8, 28/12/2026 — trước đây cho qua tất cả):
+//      · đường TỐN TIỀN AI (dịch câu/ảnh/giọng nói, thẻ từ điển mới) → ĐÓNG:
+//        503 thân thiện (từ điển: vẫn trả từ cache, chỉ không gọi AI). DB lỗi
+//        không được đồng nghĩa AI không giới hạn.
+//      · Pro đã xác nhận mà trần chống lạm dụng lỗi → cho qua (người trả tiền,
+//        rate limit thô vẫn chặn).
+//      · đường RẺ (lưu từ, khung giờ nhắc) → cho qua và ghi log: không tốn
+//        tiền, không chặn người dùng thật vì sự cố của mình.
 import {
   FREE_LIMITS, PRO_LIMITS, PRO_ABUSE_CAPS, isPro, requiresUpdate, billingEnforced, appMinBuild,
   limitBody, UPDATE_REQUIRED_BODY,
@@ -20,12 +30,28 @@ export function billingConfig(env = process.env, userId) {
 
 const updateRequired = () => Response.json(UPDATE_REQUIRED_BODY, { status: 426 });
 const limitReached = (code, limit, opts) => Response.json(limitBody(code, limit, opts), { status: 402 });
+// DB billing lỗi trên đường tốn tiền AI. App iOS hiện trường `error` (mọi bản).
+export const BILLING_UNAVAILABLE_BODY = Object.freeze({
+  error: "Wordly đang bận một chút, bạn thử lại sau ít phút nhé.",
+  code: "billing_unavailable",
+});
+const billingUnavailable = () => Response.json(BILLING_UNAVAILABLE_BODY, { status: 503 });
 // Thành công VÀ app chưa huỷ request: app huỷ (người dùng bấm huỷ / thoát màn)
 // thì không nhận được kết quả → không trừ lượt (spec §3).
 const isSuccess = (res, signal) => res && res.status >= 200 && res.status < 300 && !signal?.aborted;
 
-function logFail(where, e) {
-  console.error(`[billing] ${where} lỗi, cho qua:`, e?.message || e);
+function logFail(where, e, outcome = "cho qua") {
+  console.error(`[billing] ${where} lỗi, ${outcome}:`, e?.message || e);
+}
+
+/** Hoàn lượt đã giữ (AI lỗi / app huỷ / không ra kết quả). Lỗi hoàn chỉ log. */
+async function refundQuietly(deps, reservation) {
+  if (!reservation?.charge_id) return;
+  try {
+    await deps.refund(reservation.charge_id);
+  } catch (e) {
+    logFail("refund", e, "giữ lượt");
+  }
 }
 
 /** Pro không? Lỗi đọc → null (không biết) để chỗ gọi cho qua. */
@@ -40,8 +66,9 @@ async function proOrNull(deps, now) {
 
 /**
  * Dịch nâng cao: câu (> 3 chữ, Gemini), ảnh, giọng nói. `kind` ∈ sentence|image|voice.
- * Miễn phí: câu 5 lượt/ngày, ảnh 1, giọng nói 1 (mỗi loại riêng) — kiểm TRƯỚC (hết lượt thì không đốt tiền
- * AI), trừ SAU khi thành công. Pro: chỉ trần chống lạm dụng theo từng loại.
+ * Miễn phí: câu 5 lượt/ngày, ảnh 1, giọng nói 1 (mỗi loại riêng) — GIỮ lượt
+ * nguyên tử TRƯỚC khi gọi AI, không thành công thì hoàn. Pro: chỉ trần chống
+ * lạm dụng theo từng loại.
  */
 // quota_key: UUID app tạo cho mỗi lần soạn (dịch trực tiếp khi gõ/nói gửi
 // nhiều request cho một câu). Câu/giọng nói: tối đa 1 lượt mỗi key mỗi ngày
@@ -70,7 +97,8 @@ export async function withAdvancedQuota({ config, user, build, kind, quotaKey: r
 
   const quotaKey = normalizeQuotaKey(kind, rawKey);
   const pro = await proOrNull(deps, now);
-  if (pro === null) return run();
+  // Không biết Pro hay không → không gọi AI tốn tiền
+  if (pro === null) return billingUnavailable();
 
   if (pro) {
     const cap = PRO_ABUSE_CAPS[kind];
@@ -86,26 +114,37 @@ export async function withAdvancedQuota({ config, user, build, kind, quotaKey: r
   // Ảnh / giọng nói: bộ đếm riêng mỗi loại; câu dài: bộ đếm advanced_translate
   const counter = kind === "image" || kind === "voice" ? kind : "advanced_translate";
   const limit = FREE_LIMITS[counter];
+  // Giữ lượt nguyên tử. Câu đang soạn / đang nói đã trừ lượt hôm nay → hàm cho
+  // qua không trừ thêm (charge_id null) — không chặn giữa câu dù đã hết lượt.
+  let reservation;
   try {
-    const usage = await deps.usageToday(undefined, quotaKey);
-    // Câu đang soạn / đang nói đã trừ lượt hôm nay → không chặn giữa câu dù đã hết lượt
-    if ((usage?.[counter] || 0) >= limit && !usage?.key_active) {
-      return imageVoiceLimit(counter, limit, build);
-    }
+    reservation = await deps.reserve(counter, limit, undefined, quotaKey);
   } catch (e) {
-    logFail("usageToday", e);
-    return run();
+    logFail("reserve", e, "trả 503");
+    return billingUnavailable();
   }
+  if (!reservation?.allowed) return imageVoiceLimit(counter, limit, build);
 
-  const res = await run();
-  if (isSuccess(res, signal)) {
-    try {
-      await deps.consume(counter, limit, undefined, quotaKey);
-    } catch (e) {
-      logFail("consume", e);
-    }
+  let res;
+  try {
+    res = await run();
+  } catch (e) {
+    await refundQuietly(deps, reservation);
+    throw e;
   }
+  if (!isSuccess(res, signal)) await refundQuietly(deps, reservation);
   return res;
+}
+
+/** DB billing lỗi khi tra từ: chỉ trả cache (không tốn AI); cache không có → 503. */
+async function dictionaryCacheOnly(run) {
+  const res = await run({ cacheOnly: true });
+  try {
+    if (res.ok && (await res.clone().json())?.detail) return res;
+  } catch {
+    // body lạ → coi như không có cache
+  }
+  return billingUnavailable();
 }
 
 /**
@@ -119,52 +158,66 @@ export async function withDictionaryQuota({ config, user, build, wordKey, purpos
   if (!user) return run({ cacheOnly: true });
 
   const pro = await proOrNull(deps, now);
-  if (pro !== false) return run({ cacheOnly: false });
+  if (pro === true) return run({ cacheOnly: false });
+  if (pro === null) return dictionaryCacheOnly(run);
 
   const limit = FREE_LIMITS.dictionary;
   let usage;
   try {
     usage = await deps.usageToday(wordKey);
   } catch (e) {
-    logFail("usageToday", e);
-    return run({ cacheOnly: false });
+    logFail("usageToday", e, "chỉ trả cache");
+    return dictionaryCacheOnly(run);
   }
   if (usage?.known_word) return run({ cacheOnly: false });
   if (purpose === "widget") return run({ cacheOnly: true });
   if (requiresUpdate(build, config.minBuild, true)) return updateRequired();
-  if ((usage?.dictionary || 0) >= limit) return limitReached("limit_dictionary", limit);
 
-  const res = await run({ cacheOnly: false });
-  if (isSuccess(res, signal)) {
+  let reservation;
+  try {
+    reservation = await deps.reserve("dictionary", limit, wordKey);
+  } catch (e) {
+    logFail("reserve", e, "chỉ trả cache");
+    return dictionaryCacheOnly(run);
+  }
+  if (!reservation?.allowed) return limitReached("limit_dictionary", limit);
+
+  let res;
+  try {
+    res = await run({ cacheOnly: false });
+  } catch (e) {
+    await refundQuietly(deps, reservation);
+    throw e;
+  }
+  let keep = isSuccess(res, signal);
+  if (keep) {
     try {
-      const body = await res.clone().json();
       // Không phải từ thật (detail null) → không mất lượt
-      if (body?.detail) await deps.consume("dictionary", limit, wordKey);
-    } catch (e) {
-      logFail("consume", e);
+      keep = Boolean((await res.clone().json())?.detail);
+    } catch {
+      keep = false;
     }
   }
+  if (!keep) await refundQuietly(deps, reservation);
   return res;
 }
 
 /**
- * Lưu thêm một từ (POST is_saved, PATCH "Lưu", khôi phục từ đã lưu).
- * Trả Response chặn, hoặc null nếu được lưu. Người đã có > 30 từ giữ nguyên
- * hết, chỉ không lưu thêm (spec §3).
+ * Lưu thêm một từ: route quyết GIỚI HẠN áp cho người này, hàm SQL
+ * save_translation / restore_translations khoá theo người rồi mới đếm + ghi
+ * (đếm ở JS rồi chèn thì request song song vượt 30 từ — NFR C8).
+ * → { limit: number|null } (null = không giới hạn) hoặc { blocked: Response }.
+ * Đọc quyền Pro lỗi → không giới hạn (đường rẻ, không tốn tiền AI).
  */
-export async function checkSaveAllowed({ config, user, build, deps, now = new Date() }) {
-  if (!config.enforced || !user) return null;
-  if (requiresUpdate(build, config.minBuild, true)) return updateRequired();
+export async function resolveSaveLimit({ config, user, build, deps, now = new Date() }) {
+  if (!config.enforced || !user) return { limit: null };
+  if (requiresUpdate(build, config.minBuild, true)) return { blocked: updateRequired() };
   const pro = await proOrNull(deps, now);
-  if (pro !== false) return null;
-  const limit = FREE_LIMITS.saved_words;
-  try {
-    if ((await deps.countSaved()) >= limit) return limitReached("limit_saved_words", limit);
-  } catch (e) {
-    logFail("countSaved", e);
-  }
-  return null;
+  return { limit: pro === false ? FREE_LIMITS.saved_words : null };
 }
+
+/** 402 khi hàm SQL báo đã đủ từ (hợp đồng iOS như checkSaveAllowed). */
+export const saveLimitResponse = (limit = FREE_LIMITS.saved_words) => limitReached("limit_saved_words", limit);
 
 /** Thêm / bật thêm một khung giờ nhắc ôn. Trả Response chặn hoặc null. */
 export async function checkPushSlotAllowed({ config, user, build, deps, now = new Date() }) {
