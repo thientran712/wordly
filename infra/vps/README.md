@@ -17,6 +17,7 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 | `supabase/backup.sh` | `/opt/wordly/prod/supabase/backup.sh` | Cron backup hàng ngày (`deploy-wordly`, 20:00 UTC) |
 | `web/docker-compose.yml` | `/opt/wordly/prod/web/docker-compose.yml` | Container Next.js |
 | `web/send-emails-cron.sh` | `/opt/wordly/prod/web/send-emails-cron.sh` | Cron `*/5 * * * *` (`deploy-wordly`) gọi `POST /api/cron/send-emails` — thay Inngest sleepUntil, xem `web/src/lib/email/cron-send-emails.js`; chạy cả email và push (`web/src/lib/push/cron-send-push.js`), phản hồi `{ email, push }` |
+| `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` (VPS Contabo, đang chạy từ 23/12/2026) | 2 vhost `app.` + `api.` — xem mục "nginx Contabo" |
 | `nginx/wordly.prod.webapp.conf` | `/etc/nginx/sites-available/wordly.prod.webapp.conf` | vhost `app.wordly.skillproof.work`, SSL do certbot tự quản |
 | `nginx/wordly.prod.api.conf` | `/etc/nginx/sites-available/wordly.prod.api.conf` | vhost `api.wordly.skillproof.work` |
 
@@ -49,6 +50,42 @@ SITE_URL=https://app.wordly.skillproof.work
 proxy_busy_buffers_size 32k;` — buffer mặc định nginx quá nhỏ cho cookie
 session Supabase (chứa JWT, có thể dài). Thiếu thì gặp lỗi
 `upstream sent too big header`.
+
+## nginx Contabo (`nginx/wordly.contabo.conf`)
+
+Thay đổi 28/12/2026 (rà soát NFR A6/C1/C6) so với bản đang chạy:
+
+- `api.`: chỉ proxy `/auth/v1/`, `/rest/v1/`, `/storage/v1/`, `/realtime/v1/`
+  (realtime có Upgrade header, timeout 300s). Mọi đường khác — Studio `/`,
+  `/functions/v1` (edge functions không dùng), `/pg`, `/graphql/v1` (web/iOS
+  không dùng) — trả **404**.
+- `app.`: header bảo mật (`always`): HSTS 1 năm (KHÔNG `preload`), `nosniff`,
+  `Referrer-Policy strict-origin-when-cross-origin`, `X-Frame-Options DENY` +
+  CSP `frame-ancestors 'none'`, `Permissions-Policy` (micro + camera chỉ
+  `self`). `api.` có HSTS + nosniff + Referrer-Policy.
+- gzip kiểu văn bản (đặt trong `server`, không ở `http` — `nginx.conf` Ubuntu đã
+  `gzip on;` và VPS dùng chung site Classora); `/_next/static/` cache 1 năm
+  `immutable` (không `always` để lỗi 404/502 lúc đổi blue/green không bị cache).
+- `add_header` trong `location` xoá header của `server` → location
+  `/_next/static/` lặp lại khối header bảo mật. Thêm header mới thì sửa cả 2 chỗ.
+
+**Áp lên VPS (cần root — user `deploy` không có sudo):**
+
+```bash
+sudo cp wordly.contabo.conf /etc/nginx/sites-available/wordly.conf
+sudo nginx -t && sudo systemctl reload nginx     # nginx -t lỗi thì KHÔNG reload
+curl -sI https://app.wordly.skillproof.work | grep -i strict-transport  # có HSTS
+curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/      # 404
+curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/auth/v1/health  # 200 (hoặc 401 thiếu apikey)
+```
+
+**Vào Supabase Studio** (sau khi chặn `/` ở `api.`): Studio vẫn đi qua Envoy
+(`127.0.0.1:8000`, basic auth `DASHBOARD_*`), chỉ không ra internet nữa:
+
+```bash
+ssh -N -L 8000:127.0.0.1:8000 wordly-new
+# mở http://localhost:8000/ — đăng nhập basic auth như trước
+```
 
 ## SMTP của GoTrue (email xác nhận / đặt lại mật khẩu)
 
