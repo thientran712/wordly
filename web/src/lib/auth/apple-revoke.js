@@ -8,6 +8,8 @@
 // Mọi phụ thuộc (fetch, now, config) được truyền vào để test được. Hàm không
 // bao giờ throw và không bao giờ trả/log code, token hay secret.
 import { SignJWT, importPKCS8 } from "jose";
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
+
 
 const APPLE_AUDIENCE = "https://appleid.apple.com";
 const TOKEN_URL = "https://appleid.apple.com/auth/token";
@@ -32,6 +34,7 @@ async function postForm(fetch, url, params) {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(params).toString(),
+    signal: withTimeout(TIMEOUTS.external),
   });
   let json = {};
   try {

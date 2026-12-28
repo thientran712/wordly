@@ -2,6 +2,8 @@
 // Token sống 1 giờ; cache tới 5 phút trước khi hết hạn. Dùng jose (đã có),
 // không thêm google-auth-library / firebase-admin.
 import { SignJWT, importPKCS8 } from "jose";
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
+
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
@@ -27,6 +29,7 @@ export function createGoogleTokenProvider({ serviceAccount, fetchImpl = fetch, c
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }).toString(),
+        signal: withTimeout(TIMEOUTS.external),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.access_token) throw new Error(`google token: ${res.status} ${data.error || ""}`.trim());

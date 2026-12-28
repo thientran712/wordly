@@ -8,6 +8,11 @@ const transporter = nodemailer.createTransport({
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
   },
+  // Mặc định nodemailer chờ tới 2 phút kết nối / 10 phút socket — một lượt
+  // cron email dừng vì Gmail treo (NFR C4)
+  connectionTimeout: 10_000,
+  greetingTimeout: 10_000,
+  socketTimeout: 20_000,
 });
 
 export async function sendDailyWordEmail({ to, userName, words = [], journal = null }) {

@@ -1,4 +1,5 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
+import { TIMEOUTS, withTimeout } from "@/lib/net/fetch-timeout";
 import { createSign } from "crypto";
 import { ttsCacheKey, getOrCreateAudio, limitedSynthesize, TtsRateLimitedError } from "@/lib/storage/tts-cache";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
@@ -55,6 +56,7 @@ async function getAccessToken() {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
+    signal: withTimeout(TIMEOUTS.external),
   });
 
   const data = await res.json();
@@ -98,6 +100,7 @@ async function synthesize(text, lang, voiceName) {
       voice: { languageCode: lang, name: voiceName },
       audioConfig: { audioEncoding: "MP3", speakingRate: 0.9 },
     }),
+    signal: withTimeout(TIMEOUTS.external),
   });
   if (!ttsRes.ok) {
     const err = await ttsRes.json().catch(() => ({}));
