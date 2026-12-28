@@ -15,7 +15,7 @@ const transporter = nodemailer.createTransport({
 // → không gắn List-Unsubscribe (link /profile cũ cần đăng nhập, sai RFC 8058).
 export async function sendDailyWordEmail({ to, userId = null, userName, words = [], journal = null }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+    || "http://localhost:3000";
 
   const html = await render(
     DailyWordEmail({ userName, words, journal, appUrl })

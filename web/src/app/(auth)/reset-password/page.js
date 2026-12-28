@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lock, Loader2, Check, Eye, EyeOff } from "lucide-react";
+import { MIN_PASSWORD, newPasswordError } from "@/lib/auth/password-reset";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -17,12 +18,9 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    if (password !== confirm) {
-      setError("Mật khẩu xác nhận không khớp");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Mật khẩu phải có ít nhất 6 ký tự");
+    const pwErr = newPasswordError(password, confirm);
+    if (pwErr) {
+      setError(pwErr);
       return;
     }
     setIsLoading(true);
@@ -82,9 +80,9 @@ export default function ResetPasswordPage() {
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Tối thiểu 6 ký tự"
+                      placeholder={`Tối thiểu ${MIN_PASSWORD} ký tự`}
                       required
-                      minLength={6}
+                      minLength={MIN_PASSWORD}
                       className="w-full px-4 py-3.5 pr-12 bg-(--whisper) border-2 border-(--line) rounded-2xl focus:outline-none focus:border-(--electric) focus:bg-[var(--card-bg)] focus:ring-4 focus:ring-green-100 transition-all"
                     />
                     <button

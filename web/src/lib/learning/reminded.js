@@ -1,6 +1,6 @@
 // Tab "Đã nhắc" (/vocabulary?tab=reminded) — logic thuần, bản web của
 // RemindedLogic.swift. Gom /api/suggestion-log theo ngày GIỜ VIỆT NAM (server
-// Vercel chạy UTC, trình duyệt có thể ở múi khác — người dùng là người Việt),
+// chạy UTC, trình duyệt có thể ở múi khác — người dùng là người Việt),
 // 7 ngày gần nhất, mỗi từ một hàng mỗi ngày kèm các kênh đã nhắc.
 import { normalizeVocabWord } from "./vocabulary.js";
 

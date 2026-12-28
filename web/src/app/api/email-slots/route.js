@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { guardSlotTime } from "@/lib/reminders/slot-guard";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET() {
   const user = await getUserFast();
@@ -41,7 +42,7 @@ export async function POST(request) {
     .select()
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/email-slots");
 
   return Response.json({ slot: data });
 }
@@ -68,7 +69,7 @@ export async function PUT(request) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "PUT /api/email-slots");
 
   // Không cần báo lịch nữa — cron /api/cron/send-emails tự quét email_slots
   // mỗi 5 phút, thay đổi giờ/bật-tắt tự được nhận trong lần quét kế tiếp.

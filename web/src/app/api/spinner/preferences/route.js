@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Guests get null (client falls back to in-memory defaults) instead of 401,
 // so the same fetch call works whether logged in or not.
@@ -31,7 +32,7 @@ export async function POST(request) {
     difficulty,
     updated_at: new Date().toISOString(),
   });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/spinner/preferences");
 
   return Response.json({ ok: true });
 }

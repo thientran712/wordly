@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
 # Cài deploy production qua CI — chạy MỘT LẦN từ máy dev, ở gốc repo:
-#   bash infra/vps/web/setup-ci-deploy.sh
+#   bash infra/vps/web/setup-ci-deploy.sh <host>      (hoặc DEPLOY_HOST=<host> bash ...)
+# <host>: IP/tên máy VPS hiện tại — KHÔNG cứng trong repo (repo public; droplet cũ đã xoá).
+# Lưu ý: viết cho droplet DigitalOcean cũ (vhost wordly.prod.webapp.conf, user
+# deploy-wordly). Trên Contabo vhost là sites-available/wordly.conf — đọc lại từng
+# bước trước khi chạy.
 # Chạy lại được (idempotent). Không đổi gì với người dùng: nginx vẫn trỏ
 # container đang chạy (cổng 13500) cho tới lần bấm "Deploy — production" đầu tiên.
 set -euo pipefail
 
-HOST=167.99.74.215
+HOST="${1:-${DEPLOY_HOST:-}}"
+if [ -z "$HOST" ]; then
+  echo "Cách dùng: bash infra/vps/web/setup-ci-deploy.sh <host>  (hoặc đặt DEPLOY_HOST)" >&2
+  exit 2
+fi
 REPO=thientran712/wordly
 KEYOPT=(-o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519")
 cd "$(git rev-parse --show-toplevel)"

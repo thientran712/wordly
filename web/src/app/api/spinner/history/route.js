@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createSharedClient } from "@/lib/supabase/shared";
 import { getUserFast } from "@/lib/auth/get-user-fast";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 const CONTENT_TABLE = {
   topic: { table: "spinner_topics", label: "text" },
@@ -30,7 +31,7 @@ export async function GET(request) {
     .eq("item_type", itemType)
     .order("spun_at", { ascending: false });
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/spinner/history");
   if (!historyRows?.length) return Response.json({ items: [] });
 
   const ids = historyRows.map((r) => r.item_id);
@@ -58,7 +59,7 @@ export async function POST(request) {
 
   const supabase = await createClient();
   const { error } = await supabase.from("spinner_history").insert({ user_id: user.id, item_id, item_type });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/spinner/history");
 
   return Response.json({ ok: true });
 }
@@ -79,6 +80,6 @@ export async function DELETE(request) {
     .eq("item_type", item_type)
     .eq("item_id", item_id);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "DELETE /api/spinner/history");
   return Response.json({ ok: true });
 }

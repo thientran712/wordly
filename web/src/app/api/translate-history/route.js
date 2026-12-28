@@ -4,6 +4,7 @@ import { clearAllTargets } from "@/lib/learning/history-delete";
 import { parseHistoryQuery } from "@/lib/learning/history-query";
 import { resolveSaveLimit, saveLimitResponse } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function POST(request) {
   const user = await getUserFast();
@@ -26,7 +27,7 @@ export async function POST(request) {
       p_source: source_text.trim(), p_translated: translated_text.trim(), p_direction: direction,
       p_limit: gate.limit, p_mark_existing: false,
     });
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "/api/translate-history");
     if (data?.limited) return saveLimitResponse(gate.limit);
     return Response.json({ success: true, id: data.id });
   }
@@ -47,7 +48,7 @@ export async function POST(request) {
     .select("id")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "/api/translate-history");
   return Response.json({ success: true, id: data.id });
 }
 
@@ -76,7 +77,7 @@ export async function PATCH(request) {
     p_source: trimmedSource, p_translated: translated_text.trim(), p_direction: direction,
     p_limit: gate.limit, p_mark_existing: true,
   });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "/api/translate-history");
   if (data?.limited) return saveLimitResponse(gate.limit);
   return Response.json({ success: true, id: data.id });
 }
@@ -126,7 +127,7 @@ export async function DELETE(request) {
       .eq("user_id", user.id)
       .eq("is_saved", false)
       .is("deleted_at", null);
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "/api/translate-history");
     ids = clearAllTargets(data);
   }
 
@@ -136,7 +137,7 @@ export async function DELETE(request) {
       .update({ deleted_at: now })
       .eq("user_id", user.id)
       .in("id", ids.slice(i, i + 500));
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "/api/translate-history");
   }
   return Response.json({ success: true, ids });
 }

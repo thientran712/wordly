@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { parseRestoreIds } from "@/lib/learning/history-delete";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Hoàn tác xoá mềm một mục sổ tay (anon + RLS như các route journal khác).
 export async function POST(request) {
@@ -17,6 +18,6 @@ export async function POST(request) {
     .eq("user_id", user.id)
     .in("id", parsed.ids)
     .select("id");
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/journal/restore");
   return Response.json({ success: true, restored: (data || []).length });
 }

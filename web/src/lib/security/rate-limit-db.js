@@ -1,7 +1,8 @@
 // Rate limit dùng Postgres làm bộ đếm CHUNG.
 //
 // ═══ VÌ SAO CÓ FILE NÀY ═══
-// rate-limit.js đếm trong bộ nhớ tiến trình và KHÔNG hoạt động trên Vercel.
+// rate-limit.js đếm trong bộ nhớ tiến trình — không chặn được khi có nhiều tiến
+// trình (Vercel trước đây; nay 2 container blue/green trên VPS).
 // Đã kiểm chứng trên production ngày 4/9/2026: gọi /api/dictionary 18 lần,
 // 0 lần bị chặn dù giới hạn là 15/phút. Nguyên nhân: 6 lần gọi liên tiếp
 // được 6 instance khác nhau phục vụ (x-vercel-id: cr6hw, l56tv, vwn2r,

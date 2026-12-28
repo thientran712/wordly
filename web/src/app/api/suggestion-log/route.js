@@ -1,6 +1,7 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createClient } from "@/lib/supabase/server";
 import { buildSuggestionItems } from "@/lib/learning/build-suggestion-items";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 const PAGE_SIZE_MAX = 50;
 
@@ -21,7 +22,7 @@ export async function GET(request) {
     .order("shown_at", { ascending: false })
     .range(offset, offset + limit);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/suggestion-log");
 
   const hasMore = (logs || []).length > limit;
   const page = (logs || []).slice(0, limit);
@@ -50,9 +51,9 @@ export async function GET(request) {
       : Promise.resolve({ data: [] }),
   ]);
 
-  if (tErr) return Response.json({ error: tErr.message }, { status: 500 });
-  if (jErr) return Response.json({ error: jErr.message }, { status: 500 });
-  if (bErr) return Response.json({ error: bErr.message }, { status: 500 });
+  if (tErr) return dbErrorResponse(tErr, "GET /api/suggestion-log");
+  if (jErr) return dbErrorResponse(jErr, "GET /api/suggestion-log");
+  if (bErr) return dbErrorResponse(bErr, "GET /api/suggestion-log");
 
   const items = buildSuggestionItems(page, { translateRows, journalRows, bankRows });
 

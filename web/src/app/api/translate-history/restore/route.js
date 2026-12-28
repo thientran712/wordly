@@ -3,6 +3,7 @@ import { getUserFast } from "@/lib/auth/get-user-fast";
 import { parseRestoreIds } from "@/lib/learning/history-delete";
 import { resolveSaveLimit, saveLimitResponse } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Hoàn tác xoá mềm: { ids } là danh sách DELETE /api/translate-history trả về.
 export async function POST(request) {
@@ -35,7 +36,7 @@ export async function POST(request) {
   }
 
   const { data, error } = await supabase.rpc("restore_translations", { p_ids: parsed.ids, p_limit: limit });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "/api/translate-history/restore");
   if (data?.limited) return saveLimitResponse(limit);
   return Response.json({ success: true, restored: data?.restored ?? 0 });
 }

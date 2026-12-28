@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET() {
   const user = await getUserFast();
@@ -19,7 +20,7 @@ export async function GET() {
     .maybeSingle();
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return dbErrorResponse(error, "GET /api/profile");
   }
 
   return Response.json({

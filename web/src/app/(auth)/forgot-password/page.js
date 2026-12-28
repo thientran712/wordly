@@ -13,7 +13,7 @@ import {
   CODE_FORMAT_ERROR, CODE_VALIDITY_NOTE, RESENT_NOTE,
   authErrorKind, authErrorMessage, isValidCode, normalizeCode, resendLabel, secondsUntilResend,
 } from "@/lib/auth/signup-code";
-import { newPasswordError } from "@/lib/auth/password-reset";
+import { MIN_PASSWORD, newPasswordError } from "@/lib/auth/password-reset";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -138,7 +138,7 @@ export default function ForgotPasswordPage() {
                 aria-label="Mã xác nhận 6 số" className="text-center"
                 style={{ fontSize: "1.75rem", fontWeight: 800, letterSpacing: "0.5em", paddingLeft: "0.5em" }} />
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" autoComplete="new-password" aria-label="Mật khẩu mới" />
+                placeholder={`Mật khẩu mới (tối thiểu ${MIN_PASSWORD} ký tự)`} autoComplete="new-password" aria-label="Mật khẩu mới" />
               <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới" autoComplete="new-password" aria-label="Nhập lại mật khẩu mới" />
               {error && <p role="alert" className="text-sm font-medium" style={{ color: "var(--error)" }}>{error}</p>}

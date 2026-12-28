@@ -368,7 +368,7 @@ struct SignupView: View {
                             WordlyTextField(label: "Email", placeholder: "example@gmail.com", text: $email,
                                            keyboardType: .emailAddress, autocap: .never)
                             // Không có ô nhập lại: nút con mắt để xem lại mật khẩu đã gõ (A3)
-                            WordlySecureField(label: "Mật khẩu", placeholder: "Tối thiểu 6 ký tự",
+                            WordlySecureField(label: "Mật khẩu", placeholder: "Tối thiểu \(ResetPasswordLogic.minPasswordLength) ký tự",
                                              text: $password, show: $showPassword)
                         }
                         .padding(.horizontal, 24)
@@ -446,7 +446,7 @@ struct SignupView: View {
 
     private func signup() async {
         errorBanner.clear()
-        guard password.count >= 6 else { errorBanner.show("Mật khẩu phải có ít nhất 6 ký tự"); return }
+        guard password.count >= ResetPasswordLogic.minPasswordLength else { errorBanner.show("Mật khẩu phải có ít nhất \(ResetPasswordLogic.minPasswordLength) ký tự"); return }
         isLoading = true
         defer { isLoading = false }
         guard let outcome = try? await authManager.signUp(email: email, password: password, name: name.isEmpty ? nil : name) else { return }
@@ -501,7 +501,7 @@ struct ForgotPasswordView: View {
                                 WordlyTextField(label: "Mã xác nhận", placeholder: "123456", text: $code,
                                                keyboardType: .numberPad, autocap: .never)
                                     .textContentType(.oneTimeCode)
-                                WordlySecureField(label: "Mật khẩu mới", placeholder: "Ít nhất 6 ký tự",
+                                WordlySecureField(label: "Mật khẩu mới", placeholder: "Ít nhất \(ResetPasswordLogic.minPasswordLength) ký tự",
                                                   text: $password, show: $showPassword)
                                 WordlySecureField(label: "Nhập lại mật khẩu", placeholder: "Nhập lại mật khẩu mới",
                                                   text: $confirm, show: $showPassword)

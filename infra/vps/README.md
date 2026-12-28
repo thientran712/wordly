@@ -17,6 +17,7 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 | `supabase/backup.sh` | `/opt/wordly/prod/supabase/backup.sh` | Cron backup hàng ngày (`deploy-wordly`, 20:00 UTC) |
 | `web/docker-compose.yml` | `/opt/wordly/prod/web/docker-compose.yml` | Container Next.js |
 | `web/send-emails-cron.sh` | `/opt/wordly/prod/web/send-emails-cron.sh` | Cron `*/5 * * * *` (`deploy-wordly`) gọi `POST /api/cron/send-emails` — thay Inngest sleepUntil, xem `web/src/lib/email/cron-send-emails.js`; chạy cả email và push (`web/src/lib/push/cron-send-push.js`), phản hồi `{ email, push }` |
+| `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` (VPS Contabo, đang chạy từ 23/12/2026) | 2 vhost `app.` + `api.` — xem mục "nginx Contabo" |
 | `nginx/wordly.prod.webapp.conf` | `/etc/nginx/sites-available/wordly.prod.webapp.conf` | vhost `app.wordly.skillproof.work`, SSL do certbot tự quản |
 | `nginx/wordly.prod.api.conf` | `/etc/nginx/sites-available/wordly.prod.api.conf` | vhost `api.wordly.skillproof.work` |
 
@@ -50,6 +51,42 @@ proxy_busy_buffers_size 32k;` — buffer mặc định nginx quá nhỏ cho cook
 session Supabase (chứa JWT, có thể dài). Thiếu thì gặp lỗi
 `upstream sent too big header`.
 
+## nginx Contabo (`nginx/wordly.contabo.conf`)
+
+Thay đổi 28/12/2026 (rà soát NFR A6/C1/C6) so với bản đang chạy:
+
+- `api.`: chỉ proxy `/auth/v1/`, `/rest/v1/`, `/storage/v1/`, `/realtime/v1/`
+  (realtime có Upgrade header, timeout 300s). Mọi đường khác — Studio `/`,
+  `/functions/v1` (edge functions không dùng), `/pg`, `/graphql/v1` (web/iOS
+  không dùng) — trả **404**.
+- `app.`: header bảo mật (`always`): HSTS 1 năm (KHÔNG `preload`), `nosniff`,
+  `Referrer-Policy strict-origin-when-cross-origin`, `X-Frame-Options DENY` +
+  CSP `frame-ancestors 'none'`, `Permissions-Policy` (micro + camera chỉ
+  `self`). `api.` có HSTS + nosniff + Referrer-Policy.
+- gzip kiểu văn bản (đặt trong `server`, không ở `http` — `nginx.conf` Ubuntu đã
+  `gzip on;` và VPS dùng chung site Classora); `/_next/static/` cache 1 năm
+  `immutable` (không `always` để lỗi 404/502 lúc đổi blue/green không bị cache).
+- `add_header` trong `location` xoá header của `server` → location
+  `/_next/static/` lặp lại khối header bảo mật. Thêm header mới thì sửa cả 2 chỗ.
+
+**Áp lên VPS (cần root — user `deploy` không có sudo):**
+
+```bash
+sudo cp wordly.contabo.conf /etc/nginx/sites-available/wordly.conf
+sudo nginx -t && sudo systemctl reload nginx     # nginx -t lỗi thì KHÔNG reload
+curl -sI https://app.wordly.skillproof.work | grep -i strict-transport  # có HSTS
+curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/      # 404
+curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/auth/v1/health  # 200 (hoặc 401 thiếu apikey)
+```
+
+**Vào Supabase Studio** (sau khi chặn `/` ở `api.`): Studio vẫn đi qua Envoy
+(`127.0.0.1:8000`, basic auth `DASHBOARD_*`), chỉ không ra internet nữa:
+
+```bash
+ssh -N -L 8000:127.0.0.1:8000 wordly-new
+# mở http://localhost:8000/ — đăng nhập basic auth như trước
+```
+
 ## SMTP của GoTrue (email xác nhận / đặt lại mật khẩu)
 
 Khác email nhắc học (Gmail + Nodemailer trong web). GoTrue gửi qua **Resend**:
@@ -69,6 +106,36 @@ SMTP_SENDER_NAME=Wordly
   (restart không đọc lại env).
 - Trước 11/10/2026 giá trị là mặc định upstream (`supabase-mail`, container không
   tồn tại) → mọi email auth đều lỗi từ lúc migrate.
+
+## Mật khẩu tối thiểu + CAPTCHA (GoTrue)
+
+**Mật khẩu ≥ 8 ký tự** (28/12/2026): `GOTRUE_PASSWORD_MIN_LENGTH: "8"` trong
+`supabase/docker-compose.yml` (service `auth`). Chỉ áp khi đăng ký / đặt mật khẩu
+mới — tài khoản cũ 6–7 ký tự vẫn đăng nhập được. Web (`lib/auth/password-reset.js`)
+và iOS (`ResetPasswordLogic.minPasswordLength`) kiểm ≥ 8 trước để báo lỗi tiếng Việt.
+Local: `supabase/config.toml` `minimum_password_length = 8` (cần `supabase stop/start`).
+
+Áp lên VPS (sau khi bản web/iOS có kiểm 8 ký tự đã chạy — không thì người dùng
+gặp lỗi `weak_password` chung chung):
+
+```bash
+cd /opt/wordly/prod/supabase
+# chép docker-compose.yml mới (hoặc thêm dòng GOTRUE_PASSWORD_MIN_LENGTH vào service auth)
+docker compose up -d --no-deps --force-recreate auth   # restart không đọc lại env
+```
+
+**CAPTCHA (Cloudflare Turnstile) — CHƯA bật, chỉ thiết kế:**
+- Cần: tài khoản Cloudflare Turnstile (miễn phí) → site key + secret.
+- GoTrue: `GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, `GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile`,
+  `GOTRUE_SECURITY_CAPTCHA_SECRET=<secret>`. Khi bật, GoTrue đòi `captcha_token`
+  cho signup/đăng nhập mật khẩu/OTP/reset.
+- Web: widget Turnstile trên form đăng ký/đăng nhập/quên mật khẩu, gửi
+  `options.captchaToken` vào `supabase.auth.*`.
+- iOS: SDK không có Turnstile native → WKWebView nhỏ lấy token, truyền
+  `captchaToken` vào `supabase-swift`. **Phải phát hành bản iOS có captcha TRƯỚC
+  khi bật ở GoTrue** — bật sớm thì bản iOS cũ không đăng ký/đăng nhập được.
+- Thứ tự: web + iOS gửi token (GoTrue chưa bật vẫn bỏ qua token) → đa số người
+  dùng lên bản mới → bật GoTrue.
 
 ## Crontab trên `deploy-wordly` (VPS)
 

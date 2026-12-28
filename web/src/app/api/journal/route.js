@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET() {
   const user = await getUserFast();
@@ -13,7 +14,7 @@ export async function GET() {
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/journal");
   return Response.json({ entries: data || [] });
 }
 
@@ -31,7 +32,7 @@ export async function POST(request) {
     .select("id, content, created_at")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/journal");
   return Response.json({ entry: data });
 }
 
@@ -51,6 +52,6 @@ export async function DELETE(request) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "DELETE /api/journal");
   return Response.json({ success: true, ids: [id] });
 }

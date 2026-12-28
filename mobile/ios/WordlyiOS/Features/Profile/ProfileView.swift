@@ -315,7 +315,7 @@ struct ChangePasswordView: View {
                         .padding(.top, 60)
                     } else {
                         VStack(spacing: 16) {
-                            WordlySecureField(label: "Mật khẩu mới", placeholder: "Tối thiểu 6 ký tự",
+                            WordlySecureField(label: "Mật khẩu mới", placeholder: "Tối thiểu \(ResetPasswordLogic.minPasswordLength) ký tự",
                                              text: $newPassword, show: $showPw)
                             WordlySecureField(label: "Xác nhận mật khẩu", placeholder: "Nhập lại mật khẩu",
                                              text: $confirmPassword, show: $showPw)
@@ -358,7 +358,7 @@ struct ChangePasswordView: View {
 
     private func changePassword() async {
         error = nil
-        guard newPassword.count >= 6 else { error = "Mật khẩu phải có ít nhất 6 ký tự"; return }
+        guard newPassword.count >= ResetPasswordLogic.minPasswordLength else { error = "Mật khẩu phải có ít nhất \(ResetPasswordLogic.minPasswordLength) ký tự"; return }
         guard newPassword == confirmPassword else { error = "Mật khẩu xác nhận không khớp"; return }
         isLoading = true
         do {

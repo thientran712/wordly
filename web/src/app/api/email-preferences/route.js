@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET() {
   const user = await getUserFast();
@@ -15,7 +16,7 @@ export async function GET() {
     .single();
 
   if (error && error.code !== "PGRST116") {
-    return Response.json({ error: error.message }, { status: 500 });
+    return dbErrorResponse(error, "GET /api/email-preferences");
   }
 
   return Response.json({ preferences: data });
@@ -46,7 +47,7 @@ export async function PUT(request) {
     .select();
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return dbErrorResponse(error, "PUT /api/email-preferences");
   }
 
   // Không cần báo lịch nữa — cron /api/cron/send-emails tự quét

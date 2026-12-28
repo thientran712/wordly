@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/analytics";
 import { Mail, Lock, User, Loader2 } from "lucide-react";
 import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
 import { authErrorKind, authErrorMessage, signupOutcome } from "@/lib/auth/signup-code";
+import { MIN_PASSWORD, passwordLengthError } from "@/lib/auth/password-reset";
 import LegalSentence from "./LegalSentence";
 import SignupCodeStep from "./SignupCodeStep";
 
@@ -53,6 +54,8 @@ export default function AuthForm({ mode = "login" }) {
     try {
       if (mode === "signup") {
         if (!agreed) return;
+        const pwErr = passwordLengthError(password);
+        if (pwErr) { setError(pwErr); return; }
         // emailRedirectTo giữ cho người bấm link trong email cũ (mẫu email hiện chỉ có mã)
         const result = await supabase.auth.signUp({
           email: cleanEmail, password,
@@ -198,7 +201,7 @@ export default function AuthForm({ mode = "login" }) {
           </label>
           <input
             type="password" value={password} onChange={e => setPassword(e.target.value)}
-            placeholder="••••••••" required minLength={6}
+            placeholder={mode === "signup" ? `Tối thiểu ${MIN_PASSWORD} ký tự` : "••••••••"} required
             className="w-full px-4 py-3.5 rounded-2xl text-sm focus:outline-none transition-all"
             style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
           />

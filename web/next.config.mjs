@@ -17,19 +17,8 @@ const nextConfig = {
       { source: "/profile/email", destination: "/profile", permanent: false },
     ];
   },
-  async headers() {
-    return [
-      {
-        // Allow iOS app to call all /api/* endpoints
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,DELETE,PATCH,OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type,Authorization" },
-        ],
-      },
-    ];
-  },
+  // Không mở CORS cho /api/*: iOS là client native (không áp CORS), web cùng
+  // origin. Cần gọi từ origin khác thì liệt kê origin cụ thể, không dùng "*".
 };
 
 export default nextConfig;
