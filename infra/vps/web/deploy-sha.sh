@@ -20,6 +20,10 @@ git -C src.git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BR
 git -C src.git merge-base --is-ancestor "$SHA" "origin/$BRANCH" \
   || { echo "refused: $SHA is not on $BRANCH" >&2; exit 3; }
 
+# Migration của commit phải đã chạy trên DB (public.schema_versions, ghi bởi supabase/migrate.sh) — thiếu thì dừng
+# TRƯỚC khi build: code mới chạy trên schema cũ = lỗi 500 lặng lẽ.
+"$APP/check-migrations.sh" src.git "$SHA"
+
 # Quay về commit đã từng build → dùng lại image, không build lại.
 if ! docker image inspect "$IMAGE:$SHA" >/dev/null 2>&1; then
   rm -rf build && mkdir build

@@ -10,6 +10,7 @@
 // JWKS gần như KHÔNG BAO GIỜ đổi (chỉ đổi khi Supabase xoay khoá ký, rất
 // hiếm), nên TTL dài (1 giờ) là an toàn — không phải đánh đổi độ tươi lấy
 // tốc độ như rate limit.
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
 
 export const JWKS_TTL_MS = 60 * 60 * 1000; // 1 giờ
 
@@ -53,7 +54,7 @@ export async function getCachedJwks(admin, supabaseAuthUrl) {
   // network trong mỗi giờ (thay vì mỗi request).
   let jwks;
   try {
-    const res = await fetch(`${supabaseAuthUrl}/.well-known/jwks.json`);
+    const res = await fetch(`${supabaseAuthUrl}/.well-known/jwks.json`, { signal: withTimeout(TIMEOUTS.jwks) });
     if (!res.ok) throw new Error(`JWKS endpoint trả ${res.status}`);
     jwks = await res.json();
   } catch (e) {

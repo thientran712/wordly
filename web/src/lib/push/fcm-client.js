@@ -2,13 +2,16 @@
 // Không throw: mọi lỗi trả về { ok:false, status, code, message } để lượt cron
 // quyết định xoá token / dừng lượt / bỏ qua.
 
-export async function sendFcmMessage({ projectId, accessToken, message, fetchImpl = fetch }) {
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
+
+export async function sendFcmMessage({ projectId, accessToken, message, fetchImpl = fetch, timeoutMs = TIMEOUTS.external }) {
   let res;
   try {
     res = await fetchImpl(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ message }),
+      signal: withTimeout(timeoutMs),
     });
   } catch (e) {
     return { ok: false, status: 0, code: "NETWORK", message: e.message };

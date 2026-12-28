@@ -1,6 +1,11 @@
 # Hạ tầng VPS self-host — bản sao config (tham khảo, không phải nguồn sự thật)
 
-Đây là **bản sao** config đang chạy thật trên VPS `167.99.74.215`
+> **Từ 23/12/2026 Wordly chạy trên VPS Contabo** (IP trong `vars.DEPLOY_HOST_PRODUCTION` / `~/.ssh/config`; 4 vCPU, 7,8 GB, Ubuntu 24.04,
+> dùng chung với Classora — KHÔNG đụng `/opt/classora`, `/etc/cron.d/classora-backup`, site nginx `classora.*`).
+> Droplet DigitalOcean cũ đã huỷ. SSH: `ssh wordly-new`
+> (user `deploy-wordly`, nhóm docker, không sudo). Đường dẫn dưới đây giữ nguyên như trên droplet cũ.
+
+Đây là **bản sao** config đang chạy thật trên VPS
 (`wordly.skillproof.work`) — đưa vào git để tránh "cấu hình trôi không ai
 biết" (sửa trực tiếp trên VPS rồi quên, không ai nhớ đã đổi gì). File thật
 vẫn sống trên VPS; sửa gì trên VPS thì nhớ đồng bộ lại đây.
@@ -14,9 +19,15 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 |---|---|---|
 | `supabase/docker-compose.yml` | `/opt/wordly/prod/supabase/docker-compose.yml` | Bản chính thức `supabase/supabase` (docker/), đã sửa 2 chỗ (xem dưới) |
 | `supabase/.env.example` | — | Bản gốc upstream, CHƯA từng sửa — an toàn commit. `.env` thật (có secret) KHÔNG commit |
-| `supabase/backup.sh` | `/opt/wordly/prod/supabase/backup.sh` | Cron backup hàng ngày (`deploy-wordly`, 20:00 UTC) |
+| `supabase/backup-age.sh` | `/opt/wordly/prod/supabase/backup-age.sh` | **Contabo**: `pg_dump -Fc` + storage + config, mã hóa `age` (khóa công khai `/etc/wordly-backup.pub`, khóa riêng chỉ ở Mac `~/Documents/keys/wordly-backup-age.key` + password manager), giữ 3 ngày ở máy, đẩy R2 `wordly-backups/prod/` giữ 30 ngày. age VPS là 1.1.1 → khóa X25519 (`age-keygen -pq=false`). Giải mã: `age -d -i <khóa> file.age \| pg_restore` |
+| `supabase/r2-setup.sh` | — | Chạy tay một lần: ghi `~/.config/rclone/rclone.conf` (remote `r2`, token bucket `wordly-backups`; `rclone lsd` báo AccessDenied là bình thường) |
+| `supabase/docker-compose.mem.yml` | `/opt/wordly/prod/supabase/` (chỉ trên VPS) | Giới hạn RAM từng container Supabase (tổng ~2,5 GB); bật bằng `COMPOSE_FILE=docker-compose.yml:docker-compose.mem.yml` trong `.env` |
 | `web/docker-compose.yml` | `/opt/wordly/prod/web/docker-compose.yml` | Container Next.js |
 | `web/send-emails-cron.sh` | `/opt/wordly/prod/web/send-emails-cron.sh` | Cron `*/5 * * * *` (`deploy-wordly`) gọi `POST /api/cron/send-emails` — thay Inngest sleepUntil, xem `web/src/lib/email/cron-send-emails.js`; chạy cả email và push (`web/src/lib/push/cron-send-push.js`), phản hồi `{ email, push }` |
+| `supabase/migrate.sh` | `/opt/wordly/prod/supabase/migrate.sh` | Chạy MỘT migration (lấy từ `origin/main` trong `src.git`) lên DB prod rồi ghi version vào `public.schema_versions`. Chỉ chạy khi chủ dự án đồng ý |
+| `web/check-migrations.sh` | `/opt/wordly/prod/web/check-migrations.sh` | `deploy-sha.sh` gọi trước khi build: commit có migration chưa ghi trong `public.schema_versions` → dừng deploy (exit 4) |
+| `web/cron-log-check.sh` | `/opt/wordly/prod/web/cron-log-check.sh` | watchdog gọi để đọc log cron nhắc ôn: fatal → báo ngay; failed/budget_exhausted/job lỗi → khi 3 lượt liên tiếp |
+| `logrotate/wordly` | `/etc/logrotate.d/wordly` | Xoay log cron (`/opt/wordly/prod/web/*.log`, `backup.log`) hằng tuần, giữ 8, nén. Cài bằng root: `install -m 644 wordly /etc/logrotate.d/wordly && logrotate -d /etc/logrotate.d/wordly` |
 | `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` (VPS Contabo, đang chạy từ 23/12/2026) | 2 vhost `app.` + `api.` — xem mục "nginx Contabo" |
 | `nginx/wordly.prod.webapp.conf` | `/etc/nginx/sites-available/wordly.prod.webapp.conf` | vhost `app.wordly.skillproof.work`, SSL do certbot tự quản |
 | `nginx/wordly.prod.api.conf` | `/etc/nginx/sites-available/wordly.prod.api.conf` | vhost `api.wordly.skillproof.work` |
@@ -137,12 +148,35 @@ docker compose up -d --no-deps --force-recreate auth   # restart không đọc l
 - Thứ tự: web + iOS gửi token (GoTrue chưa bật vẫn bỏ qua token) → đa số người
   dùng lên bản mới → bật GoTrue.
 
-## Crontab trên `deploy-wordly` (VPS)
+## Cron trên VPS Contabo: `/etc/cron.d/wordly` (root sở hữu, chạy bằng `deploy-wordly`)
 
 ```
-0 20 * * * /opt/wordly/prod/supabase/backup.sh >> /var/backups/wordly/prod/backup.log 2>&1
-*/5 * * * * /opt/wordly/prod/web/send-emails-cron.sh >> /opt/wordly/prod/web/send-emails-cron.log 2>&1
+30 20 * * * deploy-wordly /opt/wordly/prod/supabase/backup-age.sh >> /var/backups/wordly/prod/backup.log 2>&1
+*/5 * * * * deploy-wordly /opt/wordly/prod/web/send-emails-cron.sh >> /opt/wordly/prod/web/send-emails-cron.log 2>&1
+*/5 * * * * deploy-wordly /opt/wordly/prod/web/watchdog.sh >> /opt/wordly/prod/web/watchdog.log 2>&1
+0 1 * * * deploy-wordly /opt/wordly/prod/web/daily-report-cron.sh >> /opt/wordly/prod/web/daily-report.log 2>&1
 ```
+
+Droplet cũ dùng `backup.sh` + `backup-offsite.sh` (gzip KHÔNG mã hoá) — đã xoá khỏi repo 28/12/2026, các dump cũ trên R2 `wordly-backups/db/` cũng đã xoá.
+
+## Deploy web (CI) và gotcha Contabo
+
+- `deploy-production.yml` → SSH khóa CI (`restrict,command=deploy-sha.sh`) vào Contabo (`vars.DEPLOY_HOST_PRODUCTION`),
+  VPS tự lấy code từ `src.git`, build, blue/green (`swap.sh`: blue 13501 / green 13502). Container web có `mem_limit: 512m`.
+- Cắt chuyển 23/12 từng 502 vì resolver VPS còn cache A cũ của `api.wordly` (web tự gọi API qua tên miền công khai); tạm ghim `/etc/hosts`, cloud-init xóa dòng này khi reboot và không cần nữa vì DNS đã đúng. Lần chuyển sau: `resolvectl flush-caches` sau khi đổi A.
+- Chuyển máy lần sau: dump data-only `-n public -n auth -n storage -T auth.schema_migrations -T storage.migrations`
+  (user `supabase_admin`, `--disable-triggers`) rồi `pg_restore --data-only` vào DB đã có schema; `push_log` UNIQUE chống gửi lại push.
+
+## Migration lên prod (từ 28/12/2026)
+
+Prod không có `supabase_migrations.schema_migrations` (migration chạy tay). Bảng `public.schema_versions`
+(migration `20261228040000_schema_versions.sql`, backfill mọi migration tới `20261228000200`) ghi những gì đã chạy:
+
+1. Merge PR có migration vào `main`.
+2. Trên VPS: `/opt/wordly/prod/supabase/migrate.sh <tên file>.sql` (theo thứ tự tên file) — chạy file, ghi version.
+3. Deploy. `deploy-sha.sh` → `check-migrations.sh` từ chối deploy nếu còn migration của commit chưa ghi.
+
+Lỡ chạy migration bằng psql tay: `INSERT INTO public.schema_versions (version) VALUES ('<14 chữ số>')`.
 
 ## Rủi ro đã biết
 

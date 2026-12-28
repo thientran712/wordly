@@ -2,6 +2,7 @@
 // Logic định tuyến + cache nằm ở hybrid-translate.js (có test); file này chỉ
 // là phần "dây nối" mỏng.
 import { callAI } from "@/lib/ai/ai-models";
+import { TIMEOUTS, withTimeout } from "@/lib/net/fetch-timeout";
 import {
   buildTranslateSystemPrompt,
   parseGeminiTranslations,
@@ -26,6 +27,7 @@ export async function translateWithDeepL(texts, { source, target }) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ text: texts, source_lang: source, target_lang: target }),
+    signal: withTimeout(TIMEOUTS.external),
   });
 
   if (!res.ok) {
@@ -62,7 +64,7 @@ export async function translateWithGemini(texts, { source, target }) {
       max_tokens: translateMaxTokens(totalChars),
       response_format: { type: "json_object" },
     },
-    { signal: AbortSignal.timeout(timeoutMs) }
+    { signal: withTimeout(timeoutMs) }
   );
   const data = await res.json();
   return parseGeminiTranslations(data.choices?.[0]?.message?.content, texts.length);

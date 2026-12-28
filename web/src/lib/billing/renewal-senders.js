@@ -3,6 +3,8 @@
 // kênh đó, kênh kia vẫn chạy).
 import { sendFcmMessage, isDeadToken } from "../push/fcm-client.js";
 import { createGoogleTokenProvider } from "../push/google-access-token.js";
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
+
 
 const FROM = "Wordly <noreply@wordly.skillproof.work>";
 
@@ -17,6 +19,7 @@ export function renewalSenders({ env = process.env, fcmConfig, fetchImpl = fetch
           method: "POST",
           headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
           body: JSON.stringify({ from: FROM, to: [to], subject, text, html }),
+          signal: withTimeout(TIMEOUTS.external),
         });
         if (res.ok) return { ok: true };
         const detail = await res.text().catch(() => "");

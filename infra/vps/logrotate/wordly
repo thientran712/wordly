@@ -1,0 +1,14 @@
+# /etc/logrotate.d/wordly — log của cron Wordly (rà soát NFR 28/12/2026, mục C5).
+# Cron ghi nối mãi (>>) nên dùng copytruncate (không cần báo tiến trình mở lại file).
+# su: thư mục thuộc deploy-wordly — logrotate từ chối xoay ở thư mục không thuộc root nếu thiếu.
+# Cài (root): install -m 644 wordly /etc/logrotate.d/wordly && logrotate -d /etc/logrotate.d/wordly
+/opt/wordly/prod/web/*.log /var/backups/wordly/prod/backup.log {
+    su deploy-wordly deploy-wordly
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

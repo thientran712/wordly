@@ -18,6 +18,8 @@
 // tra được (502), chỉ từ đã cache còn hoạt động. Đã rollback về region mặc
 // định. Muốn giảm độ trễ thì tối ưu chỗ khác, đừng đổi region.
 
+import { TIMEOUTS, withTimeout } from "../net/fetch-timeout.js";
+
 export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 export const GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 
@@ -95,7 +97,10 @@ function normalize(entry) {
   return typeof entry === "string" ? { provider: "groq", model: entry } : entry;
 }
 
-async function postOnce({ provider, model }, body, signal) {
+// Mỗi lượt gọi một model có timeout riêng (TIMEOUTS.ai theo vai trò): model
+// treo thì hết hạn → callAI coi như lỗi mạng và sang bậc kế, thay vì treo cả
+// request tới khi socket đứt.
+async function postOnce({ provider, model }, body, signal, timeoutMs) {
   const p = PROVIDERS[provider];
   const res = await fetch(p.url, {
     method: "POST",
@@ -104,7 +109,7 @@ async function postOnce({ provider, model }, body, signal) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ ...body, model }),
-    signal,
+    signal: withTimeout(timeoutMs, signal),
   });
   return res;
 }
@@ -119,6 +124,7 @@ async function postOnce({ provider, model }, body, signal) {
  * @param role      'fast' | 'quality'
  * @param body      phần thân request (messages, temperature, ...)
  * @param signal    AbortSignal (tuỳ chọn)
+ * @param timeoutMs timeout MỖI lượt gọi model (mặc định TIMEOUTS.ai[role])
  * @param validate  (data) => boolean (tuỳ chọn): kiểm tra phản hồi 200. Trả
  *                  false thì coi như model đó hỏng và thử bậc kế. Cần vì
  *                  gemini-flash-lite-latest thỉnh thoảng trả 200 kèm JSON hỏng
@@ -126,8 +132,9 @@ async function postOnce({ provider, model }, body, signal) {
  *                  được `res.json()`. Không truyền → không đọc body (cũ).
  * @returns { res, model, provider }
  */
-export async function callAI(role, body, { signal, validate } = {}) {
+export async function callAI(role, body, { signal, validate, timeoutMs } = {}) {
   const ladder = (MODELS[role] || MODELS.fast).map(normalize);
+  const perAttemptMs = timeoutMs ?? TIMEOUTS.ai[role] ?? TIMEOUTS.ai.fast;
   let lastError = null;
 
   for (const entry of ladder) {
@@ -147,7 +154,7 @@ export async function callAI(role, body, { signal, validate } = {}) {
       .some((e) => process.env[PROVIDERS[e.provider].keyEnv]);
 
     try {
-      const res = await postOnce(entry, body, signal);
+      const res = await postOnce(entry, body, signal, perAttemptMs);
       if (res.ok) {
         if (!validate) return { res, model, provider };
         let valid = false;
@@ -163,7 +170,7 @@ export async function callAI(role, body, { signal, validate } = {}) {
       if (res.status === 429 && !hasFallbackAhead) {
         const retryAfter = parseInt(res.headers.get("retry-after") || "3", 10);
         await new Promise((r) => setTimeout(r, Math.min(retryAfter, 10) * 1000));
-        const retry = await postOnce(entry, body, signal);
+        const retry = await postOnce(entry, body, signal, perAttemptMs);
         if (retry.ok) return { res: retry, model, provider };
         lastError = new Error(`${provider} 429 sau khi thử lại (${model})`);
         continue;
@@ -175,9 +182,11 @@ export async function callAI(role, body, { signal, validate } = {}) {
       lastError = new Error(`${provider} ${res.status} (${model}): ${text.slice(0, 200)}`);
       console.warn(`[ai-models] ${provider}/${model} lỗi ${res.status}, thử bậc tiếp theo`);
     } catch (e) {
-      // Abort là chủ ý của người dùng (đóng tab, huỷ request) — không phải
-      // lỗi nhà cung cấp, nên dừng ngay chứ không thử model khác.
-      if (e.name === "AbortError") throw e;
+      // Abort là chủ ý của người dùng (đóng tab, huỷ request) hoặc caller đã
+      // hết hạn chờ — không phải lỗi nhà cung cấp, nên dừng ngay chứ không
+      // thử model khác. Timeout riêng của lượt này (TimeoutError, signal
+      // caller chưa abort) thì rơi xuống dưới → thử bậc kế.
+      if (e.name === "AbortError" || signal?.aborted) throw e;
       lastError = e;
       console.warn(`[ai-models] ${provider}/${model} lỗi mạng, thử bậc tiếp theo:`, e.message);
     }
@@ -213,7 +222,7 @@ export async function transcribeAudio(audioBlob, { language = "en", signal } = {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
         body: form,
-        signal,
+        signal: withTimeout(TIMEOUTS.transcribe, signal),
       });
 
       if (res.ok) {
@@ -224,7 +233,7 @@ export async function transcribeAudio(audioBlob, { language = "en", signal } = {
       const text = await res.text().catch(() => "");
       lastError = new Error(`Whisper ${res.status} (${model}): ${text.slice(0, 200)}`);
     } catch (e) {
-      if (e.name === "AbortError") throw e;
+      if (e.name === "AbortError" || signal?.aborted) throw e;
       lastError = e;
     }
   }

@@ -32,8 +32,8 @@ mem=$(free -m | awk '/^Mem:/{print $7}')
 
 # 3. Web Wordly trả lời health (cổng của màu đang chạy, xem swap.sh)
 port=$(cat "$WEB/ACTIVE_PORT" 2>/dev/null || echo 13500)
-if ! curl -sf --max-time 10 "http://localhost:$port/api/health" | grep -q '"ok":true'; then
-  problems+=("Web Wordly không trả lời /api/health (cổng $port)")
+if ! curl -sf --max-time 10 "http://localhost:$port/api/health?deep=1" | grep -q '"ok":true'; then
+  problems+=("Web Wordly không trả lời /api/health?deep=1 (cổng $port) — web hoặc DB lỗi")
 fi
 
 # 4. Container Supabase / web: phải chạy, có healthcheck thì phải healthy
@@ -49,13 +49,16 @@ log="$WEB/send-emails-cron.log"
 if [ -f "$log" ]; then
   age=$(( ( $(date +%s) - $(stat -c %Y "$log") ) / 60 ))
   [ "$age" -gt "$CRON_MAX_MIN" ] && problems+=("Cron nhắc ôn không chạy ${age} phút (mong đợi 5 phút/lần)")
-  tail -1 "$log" | grep -q '"fatal":null' || problems+=("Cron nhắc ôn lần gần nhất báo lỗi: $(tail -1 "$log" | cut -c1-200)")
+  # fatal / push lỗi → báo ngay; failed / budget_exhausted / job lỗi → khi 3 lượt liên tiếp (cron-log-check.sh).
+  # Trước chỉ xét "fatal" và chép nguyên dòng log (đổi mỗi lượt → email mỗi 5 phút khi lỗi kéo dài).
+  while IFS= read -r p; do [ -n "$p" ] && problems+=("$p"); done < <("$(dirname "$0")/cron-log-check.sh" "$log" "${WATCHDOG_CRON_BAD_RUNS:-3}")
 else
   problems+=("Không thấy log cron nhắc ôn")
 fi
 
 # 6. Sao lưu DB mới
-latest=$(ls -t "$BACKUP_DIR"/db-*.sql.gz 2>/dev/null | head -1)
+# backup.sh cũ ghi db-*.sql.gz; backup-age.sh (VPS Contabo) ghi db-*.dump.age
+latest=$(ls -t "$BACKUP_DIR"/db-*.sql.gz "$BACKUP_DIR"/db-*.dump.age 2>/dev/null | head -1)
 if [ -z "$latest" ]; then
   problems+=("Không có bản sao lưu DB nào")
 else
@@ -63,7 +66,7 @@ else
   [ "$bage" -gt "$BACKUP_MAX_H" ] && problems+=("Bản sao lưu DB mới nhất đã ${bage} giờ ($(basename "$latest"))")
   [ "$(stat -c %s "$latest")" -lt 100000 ] && problems+=("Bản sao lưu $(basename "$latest") nhỏ bất thường ($(stat -c %s "$latest") byte)")
 fi
-# Bản chép lên R2 (offsite) — chỉ kiểm khi đã bật (backup-offsite.sh ghi dấu)
+# Bản chép lên R2 (offsite) — chỉ kiểm khi đã bật (backup-age.sh ghi dấu sau khi đẩy R2)
 if [ -f "$STATE_DIR/offsite-ok" ]; then
   oage=$(( ( $(date +%s) - $(stat -c %Y "$STATE_DIR/offsite-ok") ) / 3600 ))
   [ "$oage" -gt "$BACKUP_MAX_H" ] && problems+=("Bản sao lưu trên R2 đã ${oage} giờ chưa cập nhật")

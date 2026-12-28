@@ -12,6 +12,9 @@ import { runPool } from "./run-pool.js";
 import { billingEnforced } from "../billing/plan.js";
 
 export const CATCHUP_MINUTES = 30;
+// Lượt cron dài nhất 240 s; dòng "sending" quá 15 phút chắc chắn là lượt đã
+// chết giữa chừng (container bị tắt khi deploy, OOM).
+export const STALE_SENDING_MINUTES = 15;
 
 // Access token sống 1 giờ — giữ giữa các lượt cron trong cùng container.
 let sharedProvider = null;
@@ -35,7 +38,18 @@ export async function runDuePushSends(supabase, now = new Date(), deps = {}) {
   // có migration 20261016000200.
   const freeOneSlot = "billingEnforced" in deps ? deps.billingEnforced : billingEnforced();
 
-  const stats = { due: 0, sent: 0, skipped: 0, failed: 0, claimed_elsewhere: 0, tokens_removed: 0 };
+  const stats = { due: 0, sent: 0, skipped: 0, failed: 0, claimed_elsewhere: 0, tokens_removed: 0, stale_released: 0 };
+
+  // Dòng push_log kẹt "sending" (lượt trước chết giữa chừng) → failed
+  // "interrupted" để admin thấy và không kẹt mãi. KHÔNG xoá để gửi lại: không
+  // biết FCM đã nhận chưa — gửi lại có thể thành gửi đôi.
+  const staleBefore = new Date(now.getTime() - STALE_SENDING_MINUTES * 60_000).toISOString();
+  const stale = await supabase.from("push_log")
+    .update({ status: "failed", error: "interrupted" })
+    .eq("status", "sending").lt("created_at", staleBefore)
+    .select("id");
+  if (stale.error) console.error(`[cron-send-push] dọn push_log kẹt (không fatal): ${stale.error.message}`);
+  else stats.stale_released = stale.data?.length ?? 0;
   let fatal = null;
   let claimed = 0; // slot lượt này đã giành được — đo tiến độ mỗi lô
 

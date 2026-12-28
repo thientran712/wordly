@@ -7,6 +7,7 @@ import { createSharedClient } from "@/lib/supabase/shared";
 // Service role CHỈ để gọi apply_entitlement (người dùng không có quyền ghi
 // entitlements) — xem ADMIN_ALLOWED trong tests/unit/admin-client-usage.test.mjs.
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/observability/report-error";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { syncTransaction } from "@/lib/billing/apple";
@@ -33,6 +34,7 @@ export async function POST(request) {
     });
   } catch (e) {
     console.error("[billing/sync] lỗi ghi:", e.message);
+    void reportError(e, { tags: { area: "billing", route: "sync" } });
     return Response.json({ error: "Không đồng bộ được gói, thử lại sau" }, { status: 500 });
   }
   if (result.status !== 200) return Response.json(result.body, { status: result.status });

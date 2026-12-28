@@ -33,6 +33,8 @@ function getR2Client() {
     region: "auto", // R2 không phân vùng theo region như AWS
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
+    // R2 treo thì TTS vẫn đọc được từ Google — đừng để cache giữ request (NFR C4)
+    requestHandler: { connectionTimeout: 5_000, requestTimeout: 10_000 },
   });
   return _client;
 }

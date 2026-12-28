@@ -4,6 +4,7 @@
 // URL khai trên App Store Connect (Production + Sandbox):
 //   https://app.wordly.skillproof.work/api/billing/notifications
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/observability/report-error";
 import { handleNotification } from "@/lib/billing/apple";
 import { verifyApple } from "@/lib/billing/apple-verifier";
 import { entitlementWriter } from "@/lib/billing/status";
@@ -25,6 +26,7 @@ export async function POST(request) {
     },
   }).catch((e) => {
     console.error("[billing/notifications]", e.message);
+    void reportError(e, { tags: { area: "billing", route: "notifications" } });
     return { status: 500, body: { error: "Lỗi máy chủ" } };
   });
   return Response.json(result.body ?? { ok: true }, { status: result.status });
