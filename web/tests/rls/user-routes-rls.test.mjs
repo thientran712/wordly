@@ -90,10 +90,45 @@ describe("Route người dùng chạy được qua RLS", { skip: skip ? `Bỏ qu
       .update({ deleted_at: new Date().toISOString() }).eq("id", row.id).select("id");
     assert.deepEqual(hiddenByB, []);
 
-    for (const patch of [{ is_saved: true }, { deleted_at: new Date().toISOString() }, { deleted_at: null }]) {
-      const { data } = await a.client.from("translate_history").update(patch).eq("id", row.id).eq("user_id", a.id).select("id");
+    // Dòng lịch sử CHƯA lưu: lịch ôn, xoá mềm, hoàn tác ghi thẳng được
+    for (const patch of [{ state: "review" }, { deleted_at: new Date().toISOString() }, { deleted_at: null }]) {
+      const { data, error: e } = await a.client.from("translate_history").update(patch).eq("id", row.id).eq("user_id", a.id).select("id");
+      assert.ok(!e, `${JSON.stringify(patch)}: ${e?.message}`);
       assert.equal(data.length, 1, JSON.stringify(patch));
     }
+
+    // Lưu từ phải qua save_translation (20261229010000): bật is_saved thẳng bị chặn
+    const direct = await a.client.from("translate_history").update({ is_saved: true }).eq("id", row.id).select("id");
+    assert.equal(direct.error?.code, "42501", "bật is_saved thẳng phải bị chặn");
+    const saved = await a.client.rpc("save_translation", {
+      p_source: "hello", p_translated: "xin chào", p_direction: "EN→VI", p_limit: 30, p_mark_existing: true,
+    });
+    assert.ok(!saved.error, saved.error?.message);
+    assert.equal(saved.data.id, row.id, "PATCH lưu đánh dấu đúng dòng lịch sử");
+  });
+
+  test("translate_history: ghi thẳng không làm tăng số từ đã lưu (phải qua hàm có hạn mức)", async () => {
+    const ins = await a.client.from("translate_history")
+      .insert({ user_id: a.id, source_text: "direct", translated_text: "x", direction: "EN→VI", is_saved: true });
+    assert.equal(ins.error?.code, "42501", "chèn dòng đã lưu thẳng phải bị chặn");
+
+    const { data: s } = await a.client.rpc("save_translation", {
+      p_source: "kept", p_translated: "x", p_direction: "EN→VI", p_limit: null, p_mark_existing: false,
+    });
+    // Xoá mềm từ đã lưu: được (route DELETE)
+    const del = await a.client.from("translate_history").update({ deleted_at: new Date().toISOString() }).eq("id", s.id).select("id");
+    assert.ok(!del.error, del.error?.message);
+    assert.equal(del.data.length, 1);
+    // Khôi phục thẳng từ đã lưu: bị chặn; qua restore_translations: được
+    const back = await a.client.from("translate_history").update({ deleted_at: null }).eq("id", s.id).select("id");
+    assert.equal(back.error?.code, "42501", "khôi phục từ đã lưu thẳng phải bị chặn");
+    const r = await a.client.rpc("restore_translations", { p_ids: [s.id], p_limit: 30 });
+    assert.deepEqual(r.data, { restored: 1, limited: false });
+    // Cập nhật lịch ôn trên từ đã lưu (learning/schedule, quiz): vẫn được
+    const sched = await a.client.from("translate_history").update({ due_at: new Date().toISOString(), state: "relearning" })
+      .eq("id", s.id).eq("is_saved", true).select("id");
+    assert.ok(!sched.error, sched.error?.message);
+    assert.equal(sched.data.length, 1);
   });
 
   test("journal_entries: cập nhật lịch ôn của mình (learning/schedule)", async () => {
