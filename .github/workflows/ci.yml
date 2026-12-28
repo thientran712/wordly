@@ -32,7 +32,7 @@ jobs:
   verify:
     name: Test · Build · Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     # Toàn bộ web app (package.json, src/, tests/) nằm trong web/
     defaults:
@@ -51,9 +51,28 @@ jobs:
       - name: Cài dependencies
         run: npm ci
 
-      # Test logic thuần — không cần database, chạy được ở mọi môi trường.
-      # Test RLS (tests/rls/) tự bỏ qua vì không có Supabase local trong CI.
+      # Supabase local thật (Docker có sẵn trên ubuntu-latest): áp TOÀN BỘ
+      # supabase/migrations + seed.sql từ DB trống — migration hỏng thì đỏ ở
+      # đây, trước khi tới production. Bỏ các dịch vụ test không dùng cho nhanh.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+
+      - name: Dựng Supabase local (migration + seed)
+        working-directory: .
+        run: |
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor,mailpit
+          supabase status -o env | awk -F= '
+            $1=="API_URL"          {print "NEXT_PUBLIC_SUPABASE_URL="$2}
+            $1=="ANON_KEY"         {print "NEXT_PUBLIC_SUPABASE_ANON_KEY="$2}
+            $1=="SERVICE_ROLE_KEY" {print "SUPABASE_SERVICE_ROLE_KEY="$2}
+          ' | tr -d '"' >> "$GITHUB_ENV"
+
+      # Test logic thuần + test RLS (tests/rls/) trên Supabase vừa dựng.
+      # REQUIRE_RLS_TESTS=1: thiếu Supabase thì test RLS ĐỎ, không lặng lẽ bỏ qua.
       - name: Chạy test
+        env:
+          REQUIRE_RLS_TESTS: "1"
         run: npm test
 
       # Lint CHỈ trên phần code đã sạch lỗi. Code B2C cũ có lỗi tồn đọng từ
