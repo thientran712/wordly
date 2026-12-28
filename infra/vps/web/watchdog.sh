@@ -36,8 +36,11 @@ if ! curl -sf --max-time 10 "http://localhost:$port/api/health?deep=1" | grep -q
   problems+=("Web Wordly không trả lời /api/health?deep=1 (cổng $port) — web hoặc DB lỗi")
 fi
 
-# 4. Container Supabase / web: phải chạy, có healthcheck thì phải healthy
+# 4. Container Supabase / web: phải chạy, có healthcheck thì phải healthy.
+# Bỏ qua container tắt CÓ CHỦ Ý (edge-functions: không dùng, tắt 28/12/2026 — rà soát NFR A6).
+ignore=" ${WATCHDOG_IGNORE_CONTAINERS:-supabase-edge-functions} "
 while read -r name status; do
+  [[ "$ignore" == *" $name "* ]] && continue
   case "$status" in
     *unhealthy*|Exited*|Restarting*|Dead*|Created*) problems+=("Container $name: $status") ;;
   esac
