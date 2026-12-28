@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { render } from "@react-email/render";
 import DailyWordEmail from "@/lib/email/templates/DailyWordEmail";
+import { unsubscribeHeaders } from "@/lib/email/unsubscribe";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -10,7 +11,9 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export async function sendDailyWordEmail({ to, userName, words = [], journal = null }) {
+// userId: để ký link huỷ một chạm (RFC 8058). Thiếu userId/EMAIL_UNSUB_SECRET
+// → không gắn List-Unsubscribe (link /profile cũ cần đăng nhập, sai RFC 8058).
+export async function sendDailyWordEmail({ to, userId = null, userName, words = [], journal = null }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
     || "http://localhost:3000";
 
@@ -30,8 +33,7 @@ export async function sendDailyWordEmail({ to, userName, words = [], journal = n
       subject,
       html,
       headers: {
-        "List-Unsubscribe": `<${appUrl}/profile>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        ...unsubscribeHeaders({ appUrl, userId, kind: "daily", secret: process.env.EMAIL_UNSUB_SECRET }),
         "X-Mailer": "Wordly",
       },
     });

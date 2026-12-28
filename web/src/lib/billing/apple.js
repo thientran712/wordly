@@ -32,6 +32,26 @@ export const OTHER_ACCOUNT_BODY = Object.freeze({
 const INVALID = (error) => ({ status: 400, body: { error, code: "invalid_transaction" } });
 const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
 
+/**
+ * Giao dịch Sandbox có được cấp Pro không (NFR C6, 28/12/2026). Sandbox =
+ * TestFlight + tài khoản Sandbox + App Review của Apple (Apple test mua hàng
+ * trên bản production bằng Sandbox — chặn hẳn thì trượt review).
+ * APPLE_SANDBOX_POLICY:
+ *  - allow (mặc định, cũng là khi gõ sai): như trước — mọi người được.
+ *  - allowlist: chỉ UUID trong APPLE_SANDBOX_USER_IDS (cách nhau dấu phẩy).
+ *  - deny: không ai. Production luôn được.
+ * Không bao giờ ném lỗi (env lạ → allow) để không làm hỏng luồng mua thật.
+ */
+export function sandboxAllowed(env = process.env, userId, environment) {
+  if (environment !== "Sandbox") return true;
+  const policy = String(env.APPLE_SANDBOX_POLICY ?? "").trim().toLowerCase();
+  if (policy === "deny") return false;
+  if (policy !== "allowlist") return true;
+  const id = String(userId ?? "").trim().toLowerCase();
+  return Boolean(id) && String(env.APPLE_SANDBOX_USER_IDS ?? "")
+    .split(",").map((s) => s.trim().toLowerCase()).includes(id);
+}
+
 /** Payload JWS KHÔNG xác thực — chỉ để biết chọn verifier môi trường nào. */
 export function peekJwsPayload(jws) {
   if (typeof jws !== "string") return null;
@@ -52,7 +72,8 @@ const METHODS = {
 
 /**
  * Xác thực JWS bằng verifier đúng môi trường. Sandbox (TestFlight, tài khoản
- * Sandbox) và Production đều nhận — môi trường được lưu vào entitlements.
+ * Sandbox) và Production đều xác thực được — môi trường được lưu vào
+ * entitlements; Sandbox có được cấp Pro không do sandboxAllowed quyết.
  * JWS ghi rõ môi trường → chỉ dùng verifier đó (verifier tự kiểm khớp);
  * không rõ → thử Production rồi Sandbox.
  */
@@ -127,7 +148,8 @@ function checkTransactionShape(tx) {
  *  - giao dịch đã hết hạn (không bị thu hồi) → không ghi: sync chỉ để CẤP
  *    quyền sau khi mua; hạ cấp do thông báo của Apple lo (tránh xoá nhầm ân hạn)
  */
-export async function syncTransaction({ signedTransaction, userId, verify, apply, now = new Date() }) {
+export async function syncTransaction({ signedTransaction, userId, verify, apply, now = new Date(),
+  allowSandbox = (uid, environment) => sandboxAllowed(process.env, uid, environment) }) {
   if (typeof signedTransaction !== "string" || !signedTransaction || signedTransaction.length > 20_000) {
     return INVALID("Thiếu signed_transaction.");
   }
@@ -145,6 +167,10 @@ export async function syncTransaction({ signedTransaction, userId, verify, apply
   if (token !== String(userId).toLowerCase()) return { status: 409, body: OTHER_ACCOUNT_BODY };
 
   const row = entitlementFromApple({ tx, now, eventAt: tx.signedDate });
+  if (row.environment === "Sandbox" && !allowSandbox(userId, row.environment)) {
+    console.warn("[billing/sync] bỏ qua giao dịch Sandbox (APPLE_SANDBOX_POLICY)");
+    return { status: 200, applied: "sandbox_ignored" };
+  }
   const active = new Date(row.expires_at).getTime() > now.getTime();
   if (!active && tx.revocationDate == null) return { status: 200, applied: "expired_ignored" };
 
@@ -158,7 +184,8 @@ export async function syncTransaction({ signedTransaction, userId, verify, apply
  * Sai chữ ký → 400. Hợp lệ nhưng không liên quan / không tìm được người /
  * lặp lại / tới trễ → 200 (Apple thôi gửi lại). Lỗi DB thật → 500 (Apple gửi lại).
  */
-export async function handleNotification({ signedPayload, verify, apply, findUserByOtid, now = new Date() }) {
+export async function handleNotification({ signedPayload, verify, apply, findUserByOtid, now = new Date(),
+  allowSandbox = (uid, environment) => sandboxAllowed(process.env, uid, environment) }) {
   if (typeof signedPayload !== "string" || !signedPayload) return { status: 400, body: { error: "Thiếu signedPayload" } };
   let payload, tx, renewal = null;
   try {
@@ -189,6 +216,7 @@ export async function handleNotification({ signedPayload, verify, apply, findUse
   }
 
   const row = entitlementFromApple({ tx, renewal, type, subtype, now, eventAt: payload.signedDate });
+  if (row.environment === "Sandbox" && !allowSandbox(userId, row.environment)) return { status: 200, ignored: "sandbox" };
   try {
     const result = await apply(userId, row);
     if (result === "other_account") {

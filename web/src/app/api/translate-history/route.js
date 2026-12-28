@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { clearAllTargets } from "@/lib/learning/history-delete";
 import { parseHistoryQuery } from "@/lib/learning/history-query";
-import { checkSaveAllowed } from "@/lib/billing/enforce";
+import { resolveSaveLimit, saveLimitResponse } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
 import { dbErrorResponse } from "@/lib/security/db-error";
 
@@ -15,14 +15,22 @@ export async function POST(request) {
     return Response.json({ error: "Missing fields" }, { status: 400 });
   }
 
-  // Wordly Pro: lưu từ (is_saved) chịu giới hạn 30 từ của bản miễn phí.
-  // Tự ghi lịch sử (is_saved false) không bị chặn.
-  if (is_saved) {
-    const blocked = await checkSaveAllowed({ ...(await billingForRequest(request, user)), user });
-    if (blocked) return blocked;
-  }
-
   const supabase = await createClient();
+
+  // Wordly Pro: lưu từ (is_saved) chịu giới hạn 30 từ của bản miễn phí — đếm
+  // + chèn nguyên tử trong hàm save_translation (NFR C8). Tự ghi lịch sử
+  // (is_saved false) không bị chặn.
+  if (is_saved) {
+    const gate = await resolveSaveLimit({ ...(await billingForRequest(request, user)), user });
+    if (gate.blocked) return gate.blocked;
+    const { data, error } = await supabase.rpc("save_translation", {
+      p_source: source_text.trim(), p_translated: translated_text.trim(), p_direction: direction,
+      p_limit: gate.limit, p_mark_existing: false,
+    });
+    if (error) return dbErrorResponse(error, "/api/translate-history");
+    if (data?.limited) return saveLimitResponse(gate.limit);
+    return Response.json({ success: true, id: data.id });
+  }
 
   // Every translation gets its own row — same word translated again later
   // is a separate lookup, not an update. is_saved defaults to false (auto
@@ -34,13 +42,13 @@ export async function POST(request) {
       source_text: source_text.trim(),
       translated_text: translated_text.trim(),
       direction,
-      is_saved: !!is_saved,
+      is_saved: false,
       saved_at: new Date().toISOString(),
     })
     .select("id")
     .single();
 
-  if (error) return dbErrorResponse(error, "POST /api/translate-history");
+  if (error) return dbErrorResponse(error, "/api/translate-history");
   return Response.json({ success: true, id: data.id });
 }
 
@@ -61,59 +69,16 @@ export async function PATCH(request) {
   const trimmedSource = source_text.trim();
 
   // Wordly Pro: đủ 30 từ (miễn phí) → 402, TRỪ KHI từ này đã được lưu rồi
-  // (bấm Lưu lại không làm tăng số từ — không nên mở paywall).
-  const blocked = await checkSaveAllowed({ ...(await billingForRequest(request, user)), user });
-  if (blocked) {
-    if (blocked.status !== 402) return blocked;
-    const { data: already } = await supabase
-      .from("translate_history")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("source_text", trimmedSource)
-      .eq("direction", direction)
-      .eq("is_saved", true)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle();
-    if (!already) return blocked;
-    return Response.json({ success: true, id: already.id });
-  }
-
-  const { data: existing } = await supabase
-    .from("translate_history")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("source_text", trimmedSource)
-    .eq("direction", direction)
-    .eq("is_saved", false)
-    .is("deleted_at", null)
-    .order("saved_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (existing) {
-    const { error } = await supabase
-      .from("translate_history")
-      .update({ is_saved: true, saved_at: new Date().toISOString() })
-      .eq("id", existing.id);
-    if (error) return dbErrorResponse(error, "PATCH /api/translate-history");
-    return Response.json({ success: true, id: existing.id });
-  }
-
-  const { data, error } = await supabase
-    .from("translate_history")
-    .insert({
-      user_id: user.id,
-      source_text: trimmedSource,
-      translated_text: translated_text.trim(),
-      direction,
-      is_saved: true,
-      saved_at: new Date().toISOString(),
-    })
-    .select("id")
-    .single();
-
-  if (error) return dbErrorResponse(error, "PATCH /api/translate-history");
+  // (bấm Lưu lại không làm tăng số từ — không nên mở paywall). Đếm + ghi
+  // nguyên tử trong hàm save_translation (NFR C8, 28/12/2026).
+  const gate = await resolveSaveLimit({ ...(await billingForRequest(request, user)), user });
+  if (gate.blocked) return gate.blocked;
+  const { data, error } = await supabase.rpc("save_translation", {
+    p_source: trimmedSource, p_translated: translated_text.trim(), p_direction: direction,
+    p_limit: gate.limit, p_mark_existing: true,
+  });
+  if (error) return dbErrorResponse(error, "/api/translate-history");
+  if (data?.limited) return saveLimitResponse(gate.limit);
   return Response.json({ success: true, id: data.id });
 }
 
@@ -162,7 +127,7 @@ export async function DELETE(request) {
       .eq("user_id", user.id)
       .eq("is_saved", false)
       .is("deleted_at", null);
-    if (error) return dbErrorResponse(error, "DELETE /api/translate-history");
+    if (error) return dbErrorResponse(error, "/api/translate-history");
     ids = clearAllTargets(data);
   }
 
@@ -172,7 +137,7 @@ export async function DELETE(request) {
       .update({ deleted_at: now })
       .eq("user_id", user.id)
       .in("id", ids.slice(i, i + 500));
-    if (error) return dbErrorResponse(error, "DELETE /api/translate-history");
+    if (error) return dbErrorResponse(error, "/api/translate-history");
   }
   return Response.json({ success: true, ids });
 }
