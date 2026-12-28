@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BUNDLE_ID, PRODUCT_IDS, peekJwsPayload, verifyAppleJws, entitlementFromApple,
-  syncTransaction, handleNotification, OTHER_ACCOUNT_BODY,
+  syncTransaction, handleNotification, OTHER_ACCOUNT_BODY, sandboxAllowed,
 } from "../../src/lib/billing/apple.js";
 
 const NOW = new Date("2026-10-16T05:00:00Z");
@@ -290,4 +290,43 @@ test("notifications: người dùng đã xoá (FK 23503) → 200; lỗi DB khác
   const fk = Object.assign(new Error("fk"), { code: "23503" });
   assert.equal((await runNotif(notif("DID_RENEW"), { apply: fakeApply(fk) })).status, 200);
   assert.equal((await runNotif(notif("DID_RENEW"), { apply: fakeApply(new Error("db down")) })).status, 500);
+});
+
+// ── Sandbox (TestFlight / App Review) — NFR C6, 28/12/2026 ───────────────────
+// App Review của Apple test mua hàng bằng Sandbox trên bản production → chặn
+// Sandbox mặc định sẽ làm trượt review. Mặc định giữ như cũ (allow); chủ dự án
+// bật APPLE_SANDBOX_POLICY=allowlist (chỉ APPLE_SANDBOX_USER_IDS) hoặc deny.
+test("sandboxAllowed: mặc định allow; allowlist chỉ UUID trong danh sách; deny chặn hết; Production luôn qua", () => {
+  assert.equal(sandboxAllowed({}, USER, "Sandbox"), true);
+  assert.equal(sandboxAllowed({ APPLE_SANDBOX_POLICY: "allow" }, USER, "Sandbox"), true);
+  const list = { APPLE_SANDBOX_POLICY: "allowlist", APPLE_SANDBOX_USER_IDS: ` ${USER.toUpperCase()} , x` };
+  assert.equal(sandboxAllowed(list, USER, "Sandbox"), true);
+  assert.equal(sandboxAllowed(list, OTHER, "Sandbox"), false);
+  assert.equal(sandboxAllowed({ APPLE_SANDBOX_POLICY: "allowlist" }, USER, "Sandbox"), false);
+  assert.equal(sandboxAllowed({ APPLE_SANDBOX_POLICY: "deny" }, USER, "Sandbox"), false);
+  assert.equal(sandboxAllowed({ APPLE_SANDBOX_POLICY: "deny" }, USER, "Production"), true);
+  // Giá trị gõ sai → an toàn cho App Review: như allow
+  assert.equal(sandboxAllowed({ APPLE_SANDBOX_POLICY: "alowlist" }, USER, "Sandbox"), true);
+});
+
+test("sync: Sandbox không được phép → 200 nhưng KHÔNG ghi Pro", async () => {
+  const apply = fakeApply();
+  const r = await syncTransaction({ signedTransaction: "JWS", userId: USER, verify: fakeVerify({ JWS: tx() }), apply, now: NOW,
+    allowSandbox: () => false });
+  assert.equal(r.status, 200);
+  assert.equal(r.applied, "sandbox_ignored");
+  assert.equal(apply.rows.length, 0);
+  const prod = fakeApply();
+  await syncTransaction({ signedTransaction: "JWS", userId: USER, verify: fakeVerify({ JWS: tx({ environment: "Production" }) }), apply: prod, now: NOW,
+    allowSandbox: () => false });
+  assert.equal(prod.rows.length, 1, "Production không bị ảnh hưởng");
+});
+
+test("notifications: Sandbox không được phép → 200, không ghi", async () => {
+  const apply = fakeApply();
+  const r = await handleNotification({ signedPayload: "NOTIF", verify: fakeVerify(notif("DID_RENEW")), apply,
+    findUserByOtid: async () => null, now: NOW, allowSandbox: () => false });
+  assert.equal(r.status, 200);
+  assert.equal(r.ignored, "sandbox");
+  assert.equal(apply.rows.length, 0);
 });
