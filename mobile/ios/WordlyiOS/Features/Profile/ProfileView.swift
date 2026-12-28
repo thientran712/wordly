@@ -14,6 +14,9 @@ struct ProfileView: View {
     @State private var confirmDelete = false
     @State private var isDeleting = false
     @State private var deleteError: String?
+    @State private var isExporting = false
+    @State private var exportError: String?
+    @State private var exportFile: ExportFile?
     @ObservedObject private var pro = ProStore.shared
     @ObservedObject private var ads = AdsManager.shared
     @ObservedObject private var adsCenter = AdsCenter.shared
@@ -105,6 +108,16 @@ struct ProfileView: View {
                             settingRow("key.fill", WordlyColors.duoOrange, "Đổi mật khẩu", nil)
                         }
                     }
+                    // Quyền nhận bản sao dữ liệu (Luật BVDLCN) — JSON → bảng chia sẻ
+                    Button { Task { await exportData() } } label: {
+                        HStack {
+                            settingRow("square.and.arrow.down.fill", WordlyColors.duoBlue, "Tải dữ liệu của tôi",
+                                       exportError ?? "Tệp JSON gồm mọi dữ liệu Wordly lưu về bạn")
+                            if isExporting { ProgressView() }
+                        }
+                    }
+                    .disabled(isExporting)
+                    .accessibilityIdentifier("entryExportData")
                     // Đăng xuất hoàn tác được (đăng nhập lại) → chữ thường; chỉ Xoá tài khoản mới đỏ (P1)
                     Button { confirmSignOut = true } label: {
                         settingRow("rectangle.portrait.and.arrow.right", WordlyColors.inkSoft, "Đăng xuất", nil)
@@ -171,6 +184,7 @@ struct ProfileView: View {
                 }
             }
             .sheet(isPresented: $showChangePassword) { ChangePasswordView() }
+            .sheet(item: $exportFile) { file in ShareSheet(items: [file.url]) }
             .alert("Đăng xuất khỏi Wordly?", isPresented: $confirmSignOut) {
                 Button("Huỷ", role: .cancel) {}
                 Button("Đăng xuất", role: .destructive) { Task { await authManager.signOut() } }
@@ -205,6 +219,20 @@ struct ProfileView: View {
                     Text("Toàn bộ từ đã lưu, lịch sử dịch, sổ tay và cài đặt nhắc học sẽ bị xoá và không khôi phục được.")
                 }
             }
+        }
+    }
+
+    private func exportData() async {
+        isExporting = true
+        exportError = nil
+        defer { isExporting = false }
+        do {
+            let data = try await APIClient.shared.exportAccountData()
+            exportFile = ExportFile(url: try AccountExport.writeFile(data))
+        } catch let e as APIError {
+            exportError = e.serverMessage ?? "Không tải được dữ liệu, thử lại sau."
+        } catch {
+            exportError = "Không tải được dữ liệu, thử lại sau."
         }
     }
 
@@ -402,4 +430,19 @@ final class ProfileViewModel: ObservableObject {
             return false
         }
     }
+}
+
+/// Tệp xuất dữ liệu để mở bảng chia sẻ (sheet(item:) cần Identifiable).
+private struct ExportFile: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+/// Bảng chia sẻ hệ thống (Lưu vào Tệp, AirDrop, Mail…) cho tệp đã có sẵn.
+private struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }

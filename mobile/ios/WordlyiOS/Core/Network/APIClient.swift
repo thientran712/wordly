@@ -212,6 +212,11 @@ final class APIClient: ObservableObject {
     }
 
     // MARK: - Profile
+    /// "Tải dữ liệu của tôi" — JSON mọi dữ liệu cá nhân (GET /api/account/export, 3 lần/giờ)
+    func exportAccountData() async throws -> Data {
+        try await rawRequest(path: "/api/account/export")
+    }
+
     func fetchProfile() async throws -> ProfileResponse {
         try await request(path: "/api/profile", responseType: ProfileResponse.self)
     }
