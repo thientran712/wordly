@@ -20,6 +20,12 @@ bản đó được phát hành trên App Store.
   `is_pro` gồm cả Pro web) đã chạy production 04/12/2026. Webhook `/api/billing/sepay`.
   Pro mua trên web cũng là Pro trên app iOS.
   </details>
+- Nhắc gia hạn Pro mua trên web (gói chuyển khoản không tự gia hạn): 3 ngày trước khi hết hạn gửi
+  email + push một lần; web hiện thanh nhắc, app iOS ghi "Pro hết hạn sau N ngày", bấm push mở tab Cá nhân
+  <details><summary>Chi tiết</summary>
+
+  Migration `20261228000100_web_pro_reminders` đã chạy production 28/12/2026 (PR #87). Phần iOS có từ 1.0.3 (27).
+  </details>
 
 ### Changed
 - Webhook SePay ghi log mọi lần bị từ chối / bỏ qua (lý do, id, tên trường; không lộ nội dung CK)
