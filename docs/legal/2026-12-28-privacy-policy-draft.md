@@ -43,7 +43,7 @@ quyền gì.
 | Cài đặt: giờ nhắc ôn, nguồn từ cho widget, giao diện | Chạy đúng theo lựa chọn của bạn | Đến khi bạn xoá tài khoản |
 | Mã thiết bị nhận thông báo (khi bạn bật nhắc ôn) | Gửi nhắc tới đúng máy | Xoá khi đăng xuất, khi mã hết hiệu lực, hoặc khi xoá tài khoản |
 | Gói Pro: nguồn mua (App Store/web), thời hạn, mã giao dịch của Apple; với gói mua trên web: mã đơn, gói, số tiền, thời điểm chuyển khoản | Xác định quyền Pro, đối soát thanh toán, hỗ trợ khiếu nại | **[CẦN XÁC NHẬN]** thời hạn lưu chứng từ theo luật kế toán/thuế |
-| Số lượt dùng trong ngày (dịch nâng cao, từ điển, ảnh, giọng nói) và ngày bạn mở app (kèm số phiên bản app) | Áp hạn mức gói miễn phí; thống kê tổng hợp số người dùng | **[CẦN XÁC NHẬN]** — hiện chưa có hạn xoá tự động |
+| Số lượt dùng trong ngày (dịch nâng cao, từ điển, ảnh, giọng nói) và ngày bạn mở app (kèm số phiên bản app) | Áp hạn mức gói miễn phí; thống kê tổng hợp số người dùng | Số lượt dùng: 90 ngày; ngày mở app: khoảng 13 tháng (400 ngày) — sau đó tự xoá. Xoá tài khoản thì xoá ngay |
 | Thời điểm bạn đồng ý Điều khoản và Chính sách (kèm phiên bản) | Chứng minh sự đồng ý | Đến khi bạn xoá tài khoản |
 | Địa chỉ IP | Chống lạm dụng (giới hạn số yêu cầu mỗi phút, nhất là với khách chưa đăng nhập) | Vài phút đến tối đa một ngày, theo khung giới hạn, rồi tự xoá |
 
@@ -53,7 +53,9 @@ với gói mua trên web, Wordly chỉ nhận từ SePay mã giao dịch, mã đ
 > Kiểm code: `sepay_transactions` lưu `sepay_id, ref_code, amount, account_ok,
 > transacted_at, order_id, result` — không lưu nội dung/số tài khoản người chuyển.
 > `rate_limit_counters` lưu khoá `ip:<IP>` thô đến khi hết khung (nhóm reliability đang thêm
-> dọn định kỳ). `app_activity_daily`, `usage_daily` chưa có job xoá theo tuổi.
+> dọn định kỳ). `usage_daily` giữ 90 ngày, `app_activity_daily` giữ 400 ngày: cron
+> `/api/cron/send-emails` xoá theo lô mỗi giờ (`web/src/lib/privacy/daily-stats-ttl.js`,
+> migration `20261229020000_daily_stats_ttl.sql`). Cả hai `ON DELETE CASCADE` theo tài khoản.
 
 ## 3. Dữ liệu chỉ xử lý rồi bỏ, không lưu
 
