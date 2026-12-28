@@ -238,7 +238,7 @@ struct QuizView: View {
                         }
                         Spacer()
                         Image(systemName: vm.mode == mode ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 22))
+                            .scaledSystemFont(size: 22)
                             .foregroundStyle(vm.mode == mode ? WordlyColors.electric : WordlyColors.inkGhost)
                     }
                     .wordlyCard(padding: 16)

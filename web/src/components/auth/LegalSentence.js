@@ -3,7 +3,7 @@ import Link from "next/link";
 // "… Điều khoản sử dụng và Chính sách quyền riêng tư…" có link — bản web của
 // iOS LegalLinks.sentence. Mở tab mới để không mất dữ liệu đang nhập ở form.
 export default function LegalSentence({ prefix, suffix = "." }) {
-  const link = { target: "_blank", rel: "noopener noreferrer", className: "font-semibold hover:underline", style: { color: "var(--electric)" } };
+  const link = { target: "_blank", rel: "noopener noreferrer", className: "font-semibold hover:underline", style: { color: "var(--electric-text)" } };
   return (
     <>
       {prefix}{" "}

@@ -70,7 +70,7 @@ export default function SavedWords() {
           title="Chưa lưu từ nào"
           message="Dịch một từ rồi bấm Lưu — từ sẽ vào quiz, widget và thông báo nhắc ôn."
           action={
-            <Link href="/" className="text-sm font-bold" style={{ color: "var(--electric)" }}>
+            <Link href="/" className="text-sm font-bold" style={{ color: "var(--electric-text)" }}>
               Đi dịch ngay
             </Link>
           }
@@ -120,7 +120,7 @@ function SavedQuota({ quota }) {
       <div className="flex items-center justify-between gap-3 text-xs">
         <span style={{ color: "var(--ink-soft)" }}>{quota.label}</span>
         {quota.warn && (
-          <Link href="/pro" className="font-bold" style={{ color: "var(--duo-orange)" }}>
+          <Link href="/pro" className="font-bold" style={{ color: "var(--orange-text)" }}>
             Nâng cấp để lưu không giới hạn
           </Link>
         )}

@@ -94,7 +94,7 @@ export default function NewWords() {
           variant="secondary"
           icon={SlidersHorizontal}
           onClick={() => setShowFilters(true)}
-          style={n > 0 ? { background: "var(--green-subtle)", color: "var(--electric)", borderColor: "var(--green-subtle-border)" } : undefined}
+          style={n > 0 ? { background: "var(--green-subtle)", color: "var(--electric-text)", borderColor: "var(--green-subtle-border)" } : undefined}
         >
           {filterButtonLabel(n)}
         </Button>
@@ -226,7 +226,7 @@ function ChipGroup({ title, options, value, onToggle }) {
               size="sm"
               aria-pressed={on}
               onClick={() => onToggle(o.key)}
-              style={on ? { background: "var(--green-subtle)", color: "var(--electric)", borderColor: "var(--electric-border)" } : undefined}
+              style={on ? { background: "var(--green-subtle)", color: "var(--electric-text)", borderColor: "var(--electric-border)" } : undefined}
             >
               {o.label}
             </Button>

@@ -48,7 +48,7 @@ export default function TranslateOnboarding() {
           className="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center"
           style={{ background: "var(--green-subtle)", border: "1px solid var(--green-subtle-border)" }}
         >
-          <Languages size={22} style={{ color: "var(--electric)" }} />
+          <Languages size={22} style={{ color: "var(--electric-text)" }} />
         </div>
         <h2 className="text-lg font-bold" style={{ color: "var(--ink)" }}>
           Chào mừng đến với Wordly!
@@ -65,7 +65,7 @@ export default function TranslateOnboarding() {
               className="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center"
               style={{ background: "var(--hover-bg)", border: "1px solid var(--card-border)" }}
             >
-              <Icon size={16} style={{ color: "var(--electric)" }} />
+              <Icon size={16} style={{ color: "var(--electric-text)" }} />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold" style={{ color: "var(--ink)" }}>{title}</p>

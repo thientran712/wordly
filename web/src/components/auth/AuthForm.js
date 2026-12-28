@@ -172,7 +172,7 @@ export default function AuthForm({ mode = "login" }) {
         {mode === "signup" && (
           <div>
             <label className="flex items-center gap-1.5 font-bold text-sm mb-2" style={{ color: "var(--ink)" }}>
-              <User size={14} style={{ color: "var(--electric)" }} /> Tên của bạn
+              <User size={14} style={{ color: "var(--electric-text)" }} /> Tên của bạn
             </label>
             <input
               type="text" value={name} onChange={e => setName(e.target.value)}
@@ -185,7 +185,7 @@ export default function AuthForm({ mode = "login" }) {
 
         <div>
           <label className="flex items-center gap-1.5 font-bold text-sm mb-2" style={{ color: "var(--ink)" }}>
-            <Mail size={14} style={{ color: "var(--electric)" }} /> Email
+            <Mail size={14} style={{ color: "var(--electric-text)" }} /> Email
           </label>
           <input
             type="email" value={email} onChange={e => setEmail(e.target.value)}
@@ -197,7 +197,7 @@ export default function AuthForm({ mode = "login" }) {
 
         <div>
           <label className="flex items-center gap-1.5 font-bold text-sm mb-2" style={{ color: "var(--ink)" }}>
-            <Lock size={14} style={{ color: "var(--electric)" }} /> Mật khẩu
+            <Lock size={14} style={{ color: "var(--electric-text)" }} /> Mật khẩu
           </label>
           <input
             type="password" value={password} onChange={e => setPassword(e.target.value)}
@@ -207,7 +207,7 @@ export default function AuthForm({ mode = "login" }) {
           />
           {mode === "login" && (
             <div className="text-right mt-2">
-              <Link href="/forgot-password" className="text-xs font-semibold hover:underline" style={{ color: "var(--electric)" }}>
+              <Link href="/forgot-password" className="text-xs font-semibold hover:underline" style={{ color: "var(--electric-text)" }}>
                 Quên mật khẩu?
               </Link>
             </div>
@@ -225,7 +225,7 @@ export default function AuthForm({ mode = "login" }) {
         )}
 
         {error && (
-          <div role="alert" className="p-3 rounded-xl text-sm" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", color: "var(--error)" }}>
+          <div role="alert" className="p-3 rounded-xl text-sm" style={{ background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", color: "var(--error-text)" }}>
             {error}
           </div>
         )}
@@ -243,10 +243,10 @@ export default function AuthForm({ mode = "login" }) {
       <p className="text-center text-sm mt-6" style={{ color: "var(--ink-soft)" }}>
         {mode === "signup" ? (
           <>Đã có tài khoản?{" "}
-            <Link href="/login" className="font-bold hover:underline" style={{ color: "var(--electric)" }}>Đăng nhập</Link></>
+            <Link href="/login" className="font-bold hover:underline" style={{ color: "var(--electric-text)" }}>Đăng nhập</Link></>
         ) : (
           <>Chưa có tài khoản?{" "}
-            <Link href="/signup" className="font-bold hover:underline" style={{ color: "var(--electric)" }}>Đăng ký</Link></>
+            <Link href="/signup" className="font-bold hover:underline" style={{ color: "var(--electric-text)" }}>Đăng ký</Link></>
         )}
       </p>
     </div>

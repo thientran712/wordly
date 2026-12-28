@@ -57,7 +57,7 @@ export default function EditProfileModal({ profile, onClose, onSaved }) {
           Mục tiêu
           <Dropdown value={goal} onChange={(v) => v && setGoal(v)} options={GOAL_OPTIONS} allLabel={null} ariaLabel="Mục tiêu" />
         </div>
-        {error && <p role="alert" className="text-sm" style={{ color: "var(--error)" }}>{error}</p>}
+        {error && <p role="alert" className="text-sm" style={{ color: "var(--error-text)" }}>{error}</p>}
         <Button type="submit" size="lg" fullWidth disabled={busy}>{busy ? "Đang lưu..." : "Lưu hồ sơ"}</Button>
       </form>
     </Modal>

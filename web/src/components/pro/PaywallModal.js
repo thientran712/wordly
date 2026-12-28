@@ -10,7 +10,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { LIMIT_EVENT } from "@/lib/web-client";
-import { paywallCopy } from "@/lib/billing/pro-ui";
+import { paywallCopy, formatVnd } from "@/lib/billing/pro-ui";
 
 const BENEFITS = ["Lưu từ không giới hạn", "Dịch câu, ảnh, giọng nói không giới hạn", "Tra từ điển chi tiết không giới hạn"];
 
@@ -18,7 +18,8 @@ export function openPaywall(code, limit) {
   window.dispatchEvent(new CustomEvent(LIMIT_EVENT, { detail: { code, limit } }));
 }
 
-export default function PaywallModal() {
+// monthPrice: giá gói tháng từ cấu hình server (root layout đọc webProConfig).
+export default function PaywallModal({ monthPrice }) {
   const [detail, setDetail] = useState(null);
 
   useEffect(() => {
@@ -49,13 +50,13 @@ export default function PaywallModal() {
       <ul className="grid gap-2.5 mb-5 mt-3">
         {BENEFITS.map((b) => (
           <li key={b} className="flex gap-2.5 items-start" style={{ color: "var(--ink)" }}>
-            <Check size={18} strokeWidth={3} className="shrink-0 mt-0.5" style={{ color: "var(--electric)" }} />
+            <Check size={18} strokeWidth={3} className="shrink-0 mt-0.5" style={{ color: "var(--electric-text)" }} />
             <span>{b}</span>
           </li>
         ))}
       </ul>
       <Link href="/pro" onClick={close} className="block">
-        <Button size="lg" fullWidth>Xem gói Pro · từ 29.000đ</Button>
+        <Button size="lg" fullWidth>{monthPrice ? `Xem gói Pro · từ ${formatVnd(monthPrice)}` : "Xem gói Pro"}</Button>
       </Link>
       <Button variant="ghost" fullWidth className="mt-1.5" onClick={close}>Để sau</Button>
     </Modal>

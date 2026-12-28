@@ -113,7 +113,7 @@ struct RemindedWordsView: View {
                     HStack(spacing: 4) {
                         ForEach(row.sources, id: \.self) { s in
                             Image(systemName: RemindedLogic.icon(for: s))
-                                .font(.system(size: 11, weight: .bold))
+                                .scaledSystemFont(size: 11, weight: .bold)
                                 .foregroundStyle(WordlyColors.electric)
                         }
                         // Icon kèm chữ — chuông/khoá máy/phong bì một mình không ai hiểu (R1)

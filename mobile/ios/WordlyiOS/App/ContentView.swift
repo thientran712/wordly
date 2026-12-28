@@ -4,6 +4,7 @@ struct ContentView: View {
     @EnvironmentObject var authManager: AuthManager
     @ObservedObject private var onboarding = OnboardingCenter.shared
     @ObservedObject private var updateGate = AppUpdateGate.shared
+    @ObservedObject private var network = NetworkMonitor.shared
     @State private var loginStartsWithSignup = false
 
     var body: some View {
@@ -36,6 +37,9 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
         .animation(.easeInOut(duration: 0.3), value: authManager.isLoading)
+        // Mất mạng → banner trên cùng mọi màn (NetworkMonitor)
+        .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
+        .animation(.easeInOut(duration: 0.25), value: network.isOnline)
         .task { await updateGate.check() }
     }
 }

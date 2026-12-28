@@ -48,10 +48,10 @@ export default function DeleteAccountModal({ mode, warnSubscription, onClose }) 
   return (
     <Modal onClose={busy ? undefined : onClose} maxWidth="26rem">
       <h2 className="text-xl font-bold mb-2 pr-8" style={{ color: "var(--ink)" }}>Xoá vĩnh viễn tài khoản?</h2>
-      <p className="text-sm mb-5" style={{ color: warnSubscription ? "var(--error)" : "var(--ink-soft)" }}>
+      <p className="text-sm mb-5" style={{ color: warnSubscription ? "var(--error-text)" : "var(--ink-soft)" }}>
         {warnSubscription ? SUBSCRIPTION_WARNING : DATA_LOSS}
       </p>
-      {error && <p role="alert" className="text-sm mb-3" style={{ color: "var(--error)" }}>{error}</p>}
+      {error && <p role="alert" className="text-sm mb-3" style={{ color: "var(--error-text)" }}>{error}</p>}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={onClose} disabled={busy}>Giữ tài khoản</Button>
         <Button variant="danger" onClick={remove} disabled={busy}>{busy ? "Đang xoá..." : "Xoá vĩnh viễn"}</Button>

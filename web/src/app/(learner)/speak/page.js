@@ -144,7 +144,7 @@ function HistoryPanel({ items, loaded, onRemove, emptyHint }) {
       style={{ background: "var(--surface-elevated)", border: "1.5px solid var(--line)", maxHeight: 560 }}
     >
       <div className="flex items-center gap-2 mb-3 flex-shrink-0">
-        <History size={16} style={{ color: "var(--electric)" }} />
+        <History size={16} style={{ color: "var(--electric-text)" }} />
         <span className="font-bold text-sm" style={{ color: "var(--ink)" }}>Đã quay trúng</span>
         {items.length > 0 && (
           <span className="text-xs font-bold ml-auto" style={{ color: "var(--ink-soft)" }}>{items.length}</span>
@@ -170,7 +170,7 @@ function HistoryPanel({ items, loaded, onRemove, emptyHint }) {
                 onClick={() => onRemove(item.id)}
                 title="Xoá khỏi lịch sử — sẽ có thể quay trúng lại"
                 className="flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center transition-all active:scale-90 opacity-60 hover:opacity-100"
-                style={{ color: "var(--error)" }}
+                style={{ color: "var(--error-text)" }}
               >
                 <Trash2 size={13} />
               </button>
@@ -350,7 +350,7 @@ function TopicsMode() {
               onClick={() => setTimerOpen(true)}
               disabled={!landed}
               className="px-6 py-2.5 rounded-full text-sm font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric)", background: "transparent" }}
+              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric-text)", background: "transparent" }}
             >
               Bắt đầu hẹn giờ →
             </button>
@@ -445,7 +445,7 @@ function DeepTalkMode() {
               onClick={() => setTimerOpen(true)}
               disabled={!landed}
               className="px-6 py-2.5 rounded-full text-sm font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric)", background: "transparent" }}
+              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric-text)", background: "transparent" }}
             >
               Bắt đầu hẹn giờ →
             </button>
@@ -544,7 +544,7 @@ function InterviewMode() {
               onClick={() => setTimerOpen(true)}
               disabled={!landed}
               className="px-6 py-2.5 rounded-full text-sm font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric)", background: "transparent" }}
+              style={{ border: "1.5px solid var(--electric-border)", color: "var(--electric-text)", background: "transparent" }}
             >
               Bắt đầu hẹn giờ →
             </button>

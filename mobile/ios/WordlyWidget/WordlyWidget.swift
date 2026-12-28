@@ -209,6 +209,10 @@ struct LockRectangular: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: align.frame)
             .widgetAccentable()
+            // VoiceOver đọc một câu gọn thay vì từng mảnh chữ
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WidgetAccessibility.wordLabel(word: w.word, phonetic: entry.phonetic,
+                                                              meaning: entry.meaning, showMeaning: entry.showMeaning))
         } else {
             LockMessage(resting: entry.resting, signedOut: entry.signedOut, align: align)
         }
@@ -284,6 +288,12 @@ struct LockCircular: View {
             }
         }
         .widgetAccentable()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.word.map {
+            WidgetAccessibility.wordLabel(word: $0.word, phonetic: nil, meaning: entry.meaning, showMeaning: false)
+        } ?? WidgetAccessibility.statusLabel(
+            title: entry.signedOut ? WidgetCopy.signedOutTitle : (entry.resting ? WidgetCopy.restingTitle : WidgetCopy.emptyTitle),
+            subtitle: entry.signedOut ? WidgetCopy.signedOutSubtitle : (entry.resting ? WidgetCopy.restingSubtitle : WidgetCopy.emptySubtitle)))
     }
 }
 
@@ -314,6 +324,10 @@ struct LockMessage: View {
         }
         .multilineTextAlignment(align.multiline)
         .frame(maxWidth: .infinity, alignment: align.frame)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(WidgetAccessibility.statusLabel(
+            title: signedOut ? WidgetCopy.signedOutTitle : (resting ? WidgetCopy.restingTitle : WidgetCopy.emptyTitle),
+            subtitle: signedOut ? WidgetCopy.signedOutSubtitle : (resting ? WidgetCopy.restingSubtitle : WidgetCopy.emptySubtitle)))
     }
 }
 
@@ -374,6 +388,13 @@ struct HomeWord: View {
         .background {
             if let w = entry.word { ScatterLayer(icons: WidgetCopy.scatter(seed: w.id)) }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.word.map {
+            WidgetAccessibility.wordLabel(word: $0.word, phonetic: entry.phonetic, meaning: entry.meaning,
+                                          showMeaning: entry.showMeaning)
+        } ?? WidgetAccessibility.statusLabel(
+            title: entry.signedOut ? WidgetCopy.homeSignedOut : (entry.resting ? WidgetCopy.homeResting : WidgetCopy.homeEmpty),
+            subtitle: ""))
     }
 }
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X, Play, Pause, RotateCcw, Mic, ChevronDown } from "lucide-react";
 import VocabSuggestions from "./VocabSuggestions";
+import { useDialog } from "@/lib/ui/use-dialog";
 
 const CIRCUMFERENCE = 2 * Math.PI * 120; // r=120
 
@@ -76,6 +77,8 @@ export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLa
     onClose?.();
   };
 
+  const dialogRef = useDialog({ open, onClose: handleClose });
+
   if (!open) return null;
 
   const pct = totalSecs > 0 ? remaining / totalSecs : 0;
@@ -91,7 +94,12 @@ export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLa
       onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
     >
       <div
-        className="relative w-full flex flex-col md:flex-row animate-slide-up overflow-hidden"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={topicLabel ? `Bấm giờ luyện nói: ${topicLabel}` : "Bấm giờ luyện nói"}
+        tabIndex={-1}
+        className="relative w-full flex flex-col md:flex-row animate-slide-up overflow-hidden outline-none"
         style={{
           maxWidth: hasExtras ? 900 : 560,
           maxHeight: "90vh",
@@ -115,7 +123,9 @@ export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLa
         />
 
         <button
+          type="button"
           onClick={handleClose}
+          aria-label="Đóng"
           className="absolute top-5 right-5 w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90 z-10"
           style={{ background: "var(--hover-bg)", color: "var(--ink-soft)" }}
         >
@@ -137,8 +147,8 @@ export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLa
               border: running ? "1px solid var(--green-subtle-border)" : "1px solid transparent",
             }}
           >
-            {running && <Mic size={12} style={{ color: "var(--electric)" }} className="animate-pulse" />}
-            <span className="text-[11px] font-bold tracking-wide uppercase" style={{ color: running ? "var(--electric)" : "var(--ink-soft)" }}>
+            {running && <Mic size={12} style={{ color: "var(--electric-text)" }} className="animate-pulse" />}
+            <span className="text-[11px] font-bold tracking-wide uppercase" style={{ color: running ? "var(--electric-text)" : "var(--ink-soft)" }}>
               {justFinished ? "Hết giờ!" : running ? "Đang luyện nói" : "Sẵn sàng"}
             </span>
           </div>
@@ -268,11 +278,11 @@ export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLa
                     onClick={() => setOpenFramework(isOpen ? null : fw.id)}
                     className="w-full flex items-center justify-center gap-2 px-4 py-3 relative"
                   >
-                    <span className="font-bold text-base" style={{ color: isRecommended ? "var(--electric)" : "var(--ink)" }}>
+                    <span className="font-bold text-base" style={{ color: isRecommended ? "var(--electric-text)" : "var(--ink)" }}>
                       {fw.label}
                     </span>
                     {isRecommended && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--green-subtle)", color: "var(--electric)" }}>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--green-subtle)", color: "var(--electric-text)" }}>
                         GỢI Ý
                       </span>
                     )}

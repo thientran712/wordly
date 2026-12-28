@@ -66,7 +66,7 @@ export default function CheckoutView({ id }) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center">
         <p className="mb-4" style={{ color: "var(--ink)" }}>{error}</p>
-        <Link href="/pro" className="font-semibold" style={{ color: "var(--electric)" }}>Về trang Wordly Pro</Link>
+        <Link href="/pro" className="font-semibold" style={{ color: "var(--electric-text)" }}>Về trang Wordly Pro</Link>
       </div>
     );
   }
@@ -138,7 +138,7 @@ export default function CheckoutView({ id }) {
           <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
             Chuyển tay thì giữ đúng nội dung để Pro tự mở. Mã giữ trong 30 phút.
           </p>
-          <Link href="/pro" className="text-sm font-semibold" style={{ color: phase === "expired" ? "var(--electric)" : "var(--ink-soft)" }}>
+          <Link href="/pro" className="text-sm font-semibold" style={{ color: phase === "expired" ? "var(--electric-text)" : "var(--ink-soft)" }}>
             {phase === "expired" ? "Tạo mã mới" : "Đổi gói"}
           </Link>
         </div>
