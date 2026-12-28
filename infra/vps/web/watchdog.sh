@@ -32,8 +32,8 @@ mem=$(free -m | awk '/^Mem:/{print $7}')
 
 # 3. Web Wordly trả lời health (cổng của màu đang chạy, xem swap.sh)
 port=$(cat "$WEB/ACTIVE_PORT" 2>/dev/null || echo 13500)
-if ! curl -sf --max-time 10 "http://localhost:$port/api/health" | grep -q '"ok":true'; then
-  problems+=("Web Wordly không trả lời /api/health (cổng $port)")
+if ! curl -sf --max-time 10 "http://localhost:$port/api/health?deep=1" | grep -q '"ok":true'; then
+  problems+=("Web Wordly không trả lời /api/health?deep=1 (cổng $port) — web hoặc DB lỗi")
 fi
 
 # 4. Container Supabase / web: phải chạy, có healthcheck thì phải healthy
@@ -49,7 +49,9 @@ log="$WEB/send-emails-cron.log"
 if [ -f "$log" ]; then
   age=$(( ( $(date +%s) - $(stat -c %Y "$log") ) / 60 ))
   [ "$age" -gt "$CRON_MAX_MIN" ] && problems+=("Cron nhắc ôn không chạy ${age} phút (mong đợi 5 phút/lần)")
-  tail -1 "$log" | grep -q '"fatal":null' || problems+=("Cron nhắc ôn lần gần nhất báo lỗi: $(tail -1 "$log" | cut -c1-200)")
+  # fatal / push lỗi → báo ngay; failed / budget_exhausted / job lỗi → khi 3 lượt liên tiếp (cron-log-check.sh).
+  # Trước chỉ xét "fatal" và chép nguyên dòng log (đổi mỗi lượt → email mỗi 5 phút khi lỗi kéo dài).
+  while IFS= read -r p; do [ -n "$p" ] && problems+=("$p"); done < <("$(dirname "$0")/cron-log-check.sh" "$log" "${WATCHDOG_CRON_BAD_RUNS:-3}")
 else
   problems+=("Không thấy log cron nhắc ôn")
 fi
