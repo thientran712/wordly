@@ -18,9 +18,13 @@ afterEach(() => { globalThis.fetch = realFetch; });
 
 const okAI = () => new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }] }), { status: 200 });
 
-// fetch giả tôn trọng signal như fetch thật: treo tới khi bị huỷ
+// fetch giả tôn trọng signal như fetch thật: treo tới khi bị huỷ.
+// Timer của AbortSignal.timeout() là unref (không giữ event loop) — fetch thật
+// giữ loop bằng socket, fetch giả thì không → Node 22 kết thúc test giữa chừng
+// ("Promise resolution is still pending"). Giữ loop bằng một timer ref tới khi abort.
 const hangUntilAborted = (signal) => new Promise((_, reject) => {
-  signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  const keepAlive = setTimeout(() => {}, 10_000);
+  signal.addEventListener("abort", () => { clearTimeout(keepAlive); reject(signal.reason); }, { once: true });
 });
 
 describe("withTimeout", () => {
