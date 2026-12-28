@@ -23,6 +23,15 @@ open WordlyiOS.xcodeproj
   supabase-swift). `.xcodeproj` là file sinh ra — sửa `project.yml` rồi chạy lại
   `xcodegen generate`, không sửa trong Xcode.
 - Bundle ID / App Group nằm trong `Config/Base.xcconfig`.
+- **Môi trường:** `Release` (TestFlight/App Store) luôn production (`Config/Release.xcconfig` → giá trị
+  trong `Secrets.xcconfig`). `Debug` (chạy từ Xcode, test) mặc định trỏ **local** trên Mac
+  (`Config/Debug.xcconfig`): Supabase `http://127.0.0.1:54321` + web `http://127.0.0.1:49697` —
+  cần `npx supabase start` + `web/scripts/dev-local.sh` (tài khoản test: `supabase/README.md`).
+  Khoá anon local là giá trị demo công khai của Supabase CLI nên được commit.
+  - Debug dùng production (khi cần thật): thêm `WORDLY_DEBUG_BACKEND = prod` vào `Secrets.xcconfig`,
+    hoặc một lần `xcodebuild ... WORDLY_DEBUG_BACKEND=prod`.
+  - Máy thật (không phải simulator): `WORDLY_LOCAL_HOST = <IP LAN của Mac>` trong `Secrets.xcconfig`.
+  - ATS không cần ngoại lệ cho HTTP tới IP/`.local` (iOS bỏ qua ATS với địa chỉ IP); production vẫn HTTPS.
 - Quảng cáo mở app (AdMob): `Base.xcconfig` mặc định ID **test** của Google (`WORDLY_ADMOB_APP_ID`,
   `WORDLY_AD_UNIT_APP_OPEN`) — Debug luôn dùng test. ID thật chỉ đặt cho Release trong
   `Secrets.xcconfig` (`...[config=Release] = ...`, xem `Secrets.example.xcconfig`).
