@@ -697,7 +697,7 @@ tên constraint do Postgres tự sinh khác nhau giữa các môi trường.
 | `/api/tts` | POST | Text-to-speech Google Neural2 |
 | `/api/email-preferences` | GET/PATCH | Cài đặt email tổng |
 | `/api/email-slots` | GET/POST/DELETE | Quản lý khung giờ gửi |
-| `/api/stats/streak` | GET | Chuỗi ngày học liên tiếp |
+| ~~`/api/stats/streak`~~ | — | Đã xoá 28/12/2026 (không client nào gọi; tính ngày UTC) |
 | `/api/auth/logout` | POST | Đăng xuất |
 
 ### 6.3. Hệ thống / quản trị
@@ -707,7 +707,7 @@ tên constraint do Postgres tự sinh khác nhau giữa các môi trường.
 | `/api/inngest` | Inngest signature | Endpoint đăng ký các function |
 | `/api/admin/email-status` | `CRON_SECRET` | Kiểm tra trạng thái email |
 | `/api/admin/trigger-inngest-all` | `CRON_SECRET` | Kích hoạt lại toàn bộ lịch |
-| `/api/email/test` | Auth | Gửi email thử |
+| ~~`/api/email/test`~~ | — | Đã xoá 28/12/2026 (không client nào gọi) |
 | `/api/debug/select-word` | Auth | Debug thuật toán chọn từ |
 | `/auth/callback` | — | OAuth callback Supabase |
 
