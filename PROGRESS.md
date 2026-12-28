@@ -3,21 +3,41 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
-### 28/12/2026 — Rà soát phi chức năng (NFR) toàn hệ thống — CHƯA SỬA GÌ, việc tiếp theo
+### 28/12/2026 — Rà soát NFR: ĐÃ XỬ LÝ + LÊN PRODUCTION (PR #90, #96–#101), còn PENDING bên dưới
 
-- Báo cáo đầy đủ (16 mảng, ưu tiên, bằng chứng): `docs/reviews/2026-12-28-nfr-review.md`. Chủ dự án chốt: **việc tốn tiền để sau**.
-- **Khẩn (đã kiểm trên prod):** (A1) `create_web_pro_order` cho người dùng tự truyền giá → mua Pro 1.000đ được; chưa bị khai thác (3 đơn đều 29.000đ). (A2) Next 16.2.6 có CVE critical RCE, `/_next/image` đang mở. (A3) 30 dump DB **không mã hoá** còn trên R2 `wordly-backups/db/` (từ droplet cũ). (A4) `/api/ai/word-content` cho client ghi đè cache AI dùng chung, không rate limit.
-- Tiếp theo: tách test/prod (iOS Debug → local, đảo env, seed, CI chạy RLS, diễn tập khôi phục backup thay staging).
-- **Chờ quyết định:** migration + deploy cho A1/A4; xoá prefix R2 `db/`.
+Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (chưa commit — còn chi tiết lỗ hổng chưa vá ở nginx; commit sau khi áp nginx). Mỗi nhóm một PR, TDD, chủ dự án duyệt 2 đợt production.
 
-### 28/12/2026 — NFR nhóm 1 `fix/security-urgent` (A1, A2, A4) — PR mở, CHỜ DUYỆT migration + deploy
+**Đợt 1 (PR #90 `a5623b9`, deploy 28/12 chiều):** A1 giá Pro web do server quyết (`20261228000200`, đã kiểm trên prod trong transaction rồi rollback: `p_amount=1000` → đơn 249.000); A2 Next 16.5.3, gỡ Inngest; A4 xoá `/api/ai/word-content` (code chết). A3 đã xoá 30 dump không mã hoá ở R2 `wordly-backups/db/` (còn `prod/` mã hoá age). A5 GitHub: bảo vệ `main` (bắt buộc check "Test · Build · Lint", cấm force-push/xoá; `enforce_admins=false`), Dependabot alerts + security updates, secret scanning + push protection. A6 một phần: container `supabase-edge-functions` đã tắt (`restart=no`).
 
-- **A1 (giá Pro web do người dùng truyền):** migration `20261228000200_web_pro_server_price` — bảng `web_pro_prices` (month 29.000 / year 249.000, RLS đọc công khai, REVOKE ghi khỏi anon/authenticated), hàm mới `create_web_pro_order(p_plan, p_ref)` tự tra giá; bản cũ 3 tham số giữ lại nhưng **bỏ qua `p_amount`** (web đang chạy không vỡ trong lúc chờ deploy — xoá ở migration sau). Đơn `pending` giá thấp hơn bảng → `review`. Route không gửi số tiền nữa. Đổi giá: sửa bảng + `WEB_PRO_PRICE_*` (chỉ hiển thị).
-- **A2:** Next 16.2.6 → **16.5.3** (+ `eslint-config-next`), nodemailer 8 → 11, **gỡ Inngest** (chỉ còn job dọn `rate_limit_counters` mà VPS không chạy Inngest → chuyển sang cron VPS ở nhóm reliability), `npm audit fix`. `npm audit --omit=dev`: còn 5 high (domutils qua `@react-email/render` — chỉ parse template email của mình, không nhận input người dùng), 0 critical. Next 16.5.3 cảnh báo `middleware` → `proxy` (chưa bắt buộc).
-- **A4:** `/api/ai/word-content` là **code chết** (web xoá caller ở `e1198ee`, iOS chưa từng gọi) → xoá route + `lib/ai/generate-ai-content.js` thay vì vá. Test chặn file nào trong `src` ghi `word_ai_content`.
-- **Kiểm chứng:** `npm test` 852/852 (gồm 56 RLS trên Supabase local — Docker chạy lại được sau khi khởi động lại Docker Desktop), `next build` Compiled successfully, eslint sạch file sửa. Migration: Postgres 16 tạm (`web/tests/sql/run-web-pro.sh` — RED khi chưa có migration, GREEN sau) + `supabase migration up --local` + test RLS qua PostgREST (`p_amount=1000` → đơn 249.000).
-- **Lưu ý build ở máy:** `.next` cũ (cache Turbopack) làm 16.5.3 báo `Cannot find module '@tailwindcss/postcss'` → `rm -rf web/.next` là hết.
-- **Thứ tự lên production:** chạy migration `20261228000200` → deploy. (Migration trước deploy là an toàn: bản web cũ vẫn gọi hàm 3 tham số.)
+**Đợt 2 (deploy `48ae322`, 2 lần; lần 2 để nạp env + thử script deploy mới — chạy đúng):**
+- #97 toàn vẹn: quota AI đóng khi DB lỗi (503 `billing_unavailable`), đặt chỗ lượt nguyên tử (`reserve_quota`/`refund_quota`), lưu từ nguyên tử (`save_translation`), `accept_terms()` + grant UPDATE theo cột `profiles`, `billing_events` append-only + `admin_actions` + `admin_grant_gift()` (tặng Pro từ nay dùng hàm này), đơn hàng `ON DELETE SET NULL`, index `is_known_word`/`push_log`, giữ quyền gift khi Apple sync, `APPLE_SANDBOX_POLICY` (mặc định `allow` — để App Review không trượt).
+- #99 privacy: TTL 90 ngày `translation_cache`, `GET /api/account/export` + nút web/iOS, nhận dạng giọng nói trên máy (`SpeechRecognitionPolicy`), `PrivacyInfo.xcprivacy` (tracking = true), huỷ email một chạm RFC 8058 (`EMAIL_UNSUB_SECRET` đã đặt trên VPS), **bản nháp** chính sách + điều khoản ở `docs/legal/` (chưa thay trang, chưa tăng `CURRENT_TERMS_VERSION`).
+- #98 hardening: nginx viết sẵn (chặn Studio/functions, header bảo mật, gzip, cache static) — **chưa áp**; rate limit route thiếu; lỗi DB chung chung (`dbErrorResponse`); bỏ CORS; mật khẩu ≥ 8 (web, iOS, GoTrue prod đã bật); múi giờ VN; xoá code chết (`migrations/` gốc, `vercel.json`, `/api/email/test`, `/api/stats/streak`...); lint toàn bộ `web/` có baseline `eslint-suppressions.json`.
+- #100 a11y/UX: Modal (dialog, Esc, bẫy focus), tương phản AA (biến `--*-text`), focus-visible, reduced-motion, `error.js`/`not-found.js`/`global-error.js`, format vi-VN; iOS Dynamic Type (tối đa accessibility2), lỗi tiếng Việt (`UserFacingError`), banner mất mạng (`NetworkMonitor`), nhãn VoiceOver widget.
+- #101 test/prod: iOS Debug → Supabase local (`WORDLY_DEBUG_BACKEND=prod` để về prod), chốt chặn `next dev` từ chối URL prod (`ALLOW_PROD_IN_DEV=1` để bỏ), `supabase/seed.sql` (7.400 từ, spinner, `test1@`/`test2@wordly.local` mật khẩu `wordly-local-123`; sinh bằng `node web/scripts/build-seed.mjs`), CI chạy Supabase + RLS thật, deploy chỉ khi CI xanh, `infra/vps/supabase/restore-drill.sh`.
+- #96 reliability: timeout mọi fetch ngoài, `swap.sh` chờ cron (flock) trước khi tắt container cũ, `push_log` kẹt `sending` > 15' → `failed`, dọn `rate_limit_counters` mỗi giờ trong cron, `/api/health?deep=1`, watchdog báo `failed`/`budget_exhausted`, uptime GitHub Actions (`uptime.yml`, 15'), báo cáo sáng idempotent (Resend `Idempotency-Key`), `pg_stat_statements`, `reportError()` Sentry (no-op khi chưa có `SENTRY_DSN`), **`public.schema_versions` + `check-migrations.sh`**.
+- **Migration đã chạy prod (28/12, `pg_dump` trước: `/var/backups/wordly/prod/pre-nfr-batch2-*.dump`):** `20261228040000_schema_versions` (ghi sẵn 40 version cũ — đã kiểm prod đủ object, chỉ thiếu object B2B/ads đã bị xoá có chủ ý), `20261228010000_quota_reserve`, `20261228010100_save_limit_atomic`, `20261228010200_billing_audit`, `20261228010300_integrity_indexes`, `20261228010400_accept_terms`, `20261228020000_translation_cache_ttl`, `20261228040100_pg_stat_statements`; sau deploy: `20261228010500_profiles_column_grants`. `schema_versions` = 48 dòng.
+- **QUY TẮC MỚI:** migration prod chạy bằng `/opt/wordly/prod/supabase/migrate.sh <file>` (lấy từ main, ghi `schema_versions`). Thiếu version → `deploy-sha.sh` dừng deploy (exit 4).
+- **VPS đã cập nhật:** script mới trong `/opt/wordly/prod/web/` (bản cũ ở `bak-nfr-*`), `migrate.sh`, `EMAIL_UNSUB_SECRET` trong `.env` web, `GOTRUE_PASSWORD_MIN_LENGTH=8` (compose bản cũ `docker-compose.yml.bak-pre-pwlen-*`; đã thử: mật khẩu 7 ký tự → 422 `weak_password`). Watchdog bỏ qua edge-functions (PR #102, đã chép lên VPS).
+- **Kiểm chứng:** CI `main` 1036/1036 test (gồm RLS trên Supabase dựng mới + seed); gộp thử cục bộ 967/967; `next build` sạch; `eslint .` 0 lỗi. iOS: 352 test (#100), 342 (#99), 337 (#101) xanh trên `Wordly-Test`. Sau deploy: `/api/health?deep=1` `db:ok`, cron 0 lỗi, watchdog 0 sự cố, log web 0 lỗi.
+
+**PENDING (cần chủ dự án — root/tài khoản/tiền):**
+- **nginx** (`infra/vps/nginx/wordly.contabo.conf`, README mục "nginx Contabo"): cần root → Studio vẫn mở qua basic auth tới khi áp. **Ưu tiên cao.**
+- logrotate (`infra/vps/logrotate/wordly`, cần root). Reboot kernel (VPS dùng chung Classora — hẹn giờ).
+- Tài khoản ngoài: Sentry (điền `SENTRY_DSN`), UptimeRobot/Better Stack (đã có thay thế: GitHub Actions), Cloudflare Turnstile (thiết kế ở README; iOS phải gửi token trước khi bật).
+- Tốn tiền (để sau): tách Classora khỏi VPS, staging riêng, PITR/WAL, iOS CI macOS runner, hoá đơn điện tử, tư vấn luật sư (Luật 91/2025).
+- B6 E2E Playwright (chưa đưa vào repo); cache offline iOS; `loading.js`; tách file lớn (`practice/page.js`, `InlineTranslate.js`, `LoginView.swift`); JSDoc/checkJs hợp đồng API; nâng client Supabase.
+- App Store Connect: cập nhật nhãn quyền riêng tư cho khớp `PrivacyInfo` mới khi nộp bản iOS sau. Bản iOS mới (build 28) chứa thay đổi #98–#101 — chưa build/upload.
+- Máy Mac: chạy `web/scripts/env-split.sh` một lần (chuyển khoá prod khỏi `web/.env.local`); Docker Desktop treo cuối phiên 28/12 (ổ trong từng đầy) — mở lại tay.
+
+**Chờ quyết định:**
+- Google Analytics tải trước khi hỏi đồng ý (cần banner/Consent Mode). Chính sách hoàn tiền gói web, độ tuổi tối thiểu, hồ sơ chuyển dữ liệu ra nước ngoài → duyệt bản nháp `docs/legal/` rồi tăng `CURRENT_TERMS_VERSION`.
+- Chữ trắng trên nút xanh `#58CC02` (~2,1:1, dưới AA); màu iOS `inkGhost` chưa đồng bộ bảng màu web mới.
+- `APPLE_SANDBOX_POLICY`: giữ `allow` hay chuyển `allowlist` sau App Review.
+- Một lỗ ngoài phạm vi trong giới hạn lưu từ (chi tiết không ghi ở repo public).
+- Xoá `/api/widget/log-shown` (iOS không còn gọi); `app_activity_daily`/`usage_daily` chưa có hạn xoá; `email_preferences.unsubscribe_token` là cột cũ.
+
+**Báo cáo sai (đã kiểm, không sửa):** `translate_charges` đã DROP (14/11); `EditProfileModal` có đóng khi bấm ra ngoài; giá cứng là "từ 29.000đ" (không phải "249.000 ₫"); `Package.resolved` đã được commit.
 
 ### 28/12/2026 — iOS 1.0.3 (27) ĐÃ UPLOAD TestFlight
 
