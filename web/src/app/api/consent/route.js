@@ -3,7 +3,8 @@ import { getUserFast } from "@/lib/auth/get-user-fast";
 import { parseConsentBody } from "@/lib/legal/terms";
 
 // Người dùng bấm "Đồng ý" Điều khoản + Chính sách (spec 2026-10-15-terms-consent-design.md).
-// Thời điểm do server đặt; client của người dùng (RLS: chỉ sửa được hồ sơ mình).
+// Thời điểm do DB đặt (now()) qua hàm accept_terms — người dùng không có quyền
+// UPDATE cột terms_* (NFR C8, 28/12/2026), không tự đặt được thời điểm đồng ý.
 export async function POST(request) {
   const user = await getUserFast();
   if (!user) {
@@ -20,10 +21,7 @@ export async function POST(request) {
 
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("profiles")
-    .update({ terms_version: parsed.version, terms_accepted_at: new Date().toISOString() })
-    .eq("id", user.id)
-    .select("terms_version, terms_accepted_at")
+    .rpc("accept_terms", { p_version: parsed.version })
     .maybeSingle();
 
   if (error) {

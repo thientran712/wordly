@@ -45,10 +45,18 @@ export function createBillingDeps({ supabase, sharedSupabase, userId, now = () =
       if (quotaKey) args.p_quota_key = quotaKey;
       return must(await supabase.rpc("usage_today", args), "usage_today");
     },
-    async consume(kind, limit, wordKey, quotaKey) {
+    // Giữ lượt TRƯỚC khi gọi AI (hàm SQL reserve_quota = consume_quota + phiếu
+    // hoàn). → { allowed, charged, charge_id, ... }; charge_id null khi không
+    // trừ gì (từ đã biết, câu đang soạn đã trừ) → không có gì để hoàn.
+    async reserve(kind, limit, wordKey, quotaKey) {
       const args = { p_kind: kind, p_limit: limit, p_word_key: wordKey ?? null };
       if (quotaKey) args.p_quota_key = quotaKey;
-      return must(await supabase.rpc("consume_quota", args), "consume_quota");
+      return must(await supabase.rpc("reserve_quota", args), "reserve_quota");
+    },
+    // Hoàn lượt đã giữ (AI lỗi / app huỷ / không ra nghĩa): chỉ phiếu của chính
+    // mình, một lần, trong 10 phút (refund_quota).
+    async refund(chargeId) {
+      return must(await supabase.rpc("refund_quota", { p_charge_id: chargeId }), "refund_quota");
     },
     // Trần chống lạm dụng của Pro: dùng bộ đếm rate limit chung (KHÔNG phải
     // hàm hạn mức — chủ dự án chốt Pro không gọi consume_quota). Đếm lượt gọi,

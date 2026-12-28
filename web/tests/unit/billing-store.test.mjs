@@ -41,22 +41,24 @@ test("getEntitlement: Pro mua trên web (Apple không có) → source web", asyn
   assert.equal(e.expires_at, exp);
 });
 
-test("usageToday / consume gọi đúng RPC + tham số", async () => {
-  const sb = fakeSb({ rpc: { usage_today: { dictionary: 2 }, consume_quota: { allowed: true } } });
+test("usageToday / reserve / refund gọi đúng RPC + tham số", async () => {
+  const sb = fakeSb({ rpc: { usage_today: { dictionary: 2 }, reserve_quota: { allowed: true, charge_id: "c1" }, refund_quota: true } });
   const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
   assert.deepEqual(await deps.usageToday("word"), { dictionary: 2 });
   await deps.usageToday();
-  await deps.consume("dictionary", 5, "word");
-  await deps.consume("advanced_translate", 5);
+  assert.deepEqual(await deps.reserve("dictionary", 5, "word"), { allowed: true, charge_id: "c1" });
+  await deps.reserve("advanced_translate", 5);
   await deps.usageToday(undefined, "k1");
-  await deps.consume("advanced_translate", 5, undefined, "k1");
+  await deps.reserve("advanced_translate", 5, undefined, "k1");
+  assert.equal(await deps.refund("c1"), true);
   assert.deepEqual(sb.log.map((l) => l.slice(1)), [
     ["usage_today", { p_word_key: "word" }],
     ["usage_today", {}],
-    ["consume_quota", { p_kind: "dictionary", p_limit: 5, p_word_key: "word" }],
-    ["consume_quota", { p_kind: "advanced_translate", p_limit: 5, p_word_key: null }],
+    ["reserve_quota", { p_kind: "dictionary", p_limit: 5, p_word_key: "word" }],
+    ["reserve_quota", { p_kind: "advanced_translate", p_limit: 5, p_word_key: null }],
     ["usage_today", { p_quota_key: "k1" }],
-    ["consume_quota", { p_kind: "advanced_translate", p_limit: 5, p_word_key: null, p_quota_key: "k1" }],
+    ["reserve_quota", { p_kind: "advanced_translate", p_limit: 5, p_word_key: null, p_quota_key: "k1" }],
+    ["refund_quota", { p_charge_id: "c1" }],
   ]);
 });
 
