@@ -8,6 +8,7 @@ import { getUserFast } from "@/lib/auth/get-user-fast";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { validateScheduleBody } from "@/lib/widget/schedule";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function PUT(request) {
   const user = await getUserFast();
@@ -33,8 +34,8 @@ export async function PUT(request) {
       : { data: [] },
     bankIds.length ? shared.from("words").select("id").in("id", bankIds) : { data: [] },
   ]);
-  if (own.error) return Response.json({ error: own.error.message }, { status: 500 });
-  if (bank.error) return Response.json({ error: bank.error.message }, { status: 500 });
+  if (own.error) return dbErrorResponse(own.error, "PUT /api/widget/schedule");
+  if (bank.error) return dbErrorResponse(bank.error, "PUT /api/widget/schedule");
   const ownSet = new Set((own.data || []).map((r) => r.id));
   const bankSet = new Set((bank.data || []).map((r) => r.id));
   rows = rows.filter((r) => (r.entry_id ? ownSet.has(r.entry_id) : bankSet.has(r.bank_word_id)));
@@ -44,14 +45,14 @@ export async function PUT(request) {
   // Lịch mới có thể bắt đầu trước now (slot đang hiện) → xoá từ mốc sớm nhất.
   const from = rows.reduce((min, r) => (r.shown_at < min ? r.shown_at : min), now.toISOString());
   const del = await supabase.from("widget_schedule").delete().eq("user_id", user.id).gte("shown_at", from).eq("logged", false);
-  if (del.error) return Response.json({ error: del.error.message }, { status: 500 });
+  if (del.error) return dbErrorResponse(del.error, "PUT /api/widget/schedule");
 
   if (rows.length) {
     // Slot đã qua mà cron đã chép (logged) không bị xoá ở trên → bỏ qua dòng
     // trùng thay vì chèn lại, để "Đã nhắc" không ghi một slot hai lần.
     const { error } = await supabase.from("widget_schedule")
       .upsert(rows.map((r) => ({ user_id: user.id, ...r })), { onConflict: "user_id,shown_at,entry_id,bank_word_id", ignoreDuplicates: true });
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "PUT /api/widget/schedule");
   }
   return Response.json({ saved: rows.length, dropped: v.dropped + (v.value.length - rows.length) });
 }

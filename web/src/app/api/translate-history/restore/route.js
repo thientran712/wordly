@@ -3,6 +3,7 @@ import { getUserFast } from "@/lib/auth/get-user-fast";
 import { parseRestoreIds } from "@/lib/learning/history-delete";
 import { checkSaveAllowed } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Hoàn tác xoá mềm: { ids } là danh sách DELETE /api/translate-history trả về.
 export async function POST(request) {
@@ -37,6 +38,6 @@ export async function POST(request) {
     .eq("user_id", user.id)
     .in("id", parsed.ids)
     .select("id");
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/translate-history/restore");
   return Response.json({ success: true, restored: (data || []).length });
 }

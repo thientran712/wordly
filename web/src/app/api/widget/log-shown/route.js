@@ -8,6 +8,7 @@ import { parseWidgetItemId } from "@/lib/widget/parse-widget-item-id";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { validateWidgetItems } from "@/lib/security/request-limits";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function POST(request) {
   const user = await getUserFast();
@@ -37,7 +38,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { error } = await admin.from("suggestion_log").insert(rows);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/widget/log-shown");
 
   return Response.json({ success: true, logged: rows.length });
 }

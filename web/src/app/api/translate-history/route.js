@@ -4,6 +4,7 @@ import { clearAllTargets } from "@/lib/learning/history-delete";
 import { parseHistoryQuery } from "@/lib/learning/history-query";
 import { checkSaveAllowed } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function POST(request) {
   const user = await getUserFast();
@@ -39,7 +40,7 @@ export async function POST(request) {
     .select("id")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/translate-history");
   return Response.json({ success: true, id: data.id });
 }
 
@@ -95,7 +96,7 @@ export async function PATCH(request) {
       .from("translate_history")
       .update({ is_saved: true, saved_at: new Date().toISOString() })
       .eq("id", existing.id);
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "PATCH /api/translate-history");
     return Response.json({ success: true, id: existing.id });
   }
 
@@ -112,7 +113,7 @@ export async function PATCH(request) {
     .select("id")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "PATCH /api/translate-history");
   return Response.json({ success: true, id: data.id });
 }
 
@@ -161,7 +162,7 @@ export async function DELETE(request) {
       .eq("user_id", user.id)
       .eq("is_saved", false)
       .is("deleted_at", null);
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "DELETE /api/translate-history");
     ids = clearAllTargets(data);
   }
 
@@ -171,7 +172,7 @@ export async function DELETE(request) {
       .update({ deleted_at: now })
       .eq("user_id", user.id)
       .in("id", ids.slice(i, i + 500));
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "DELETE /api/translate-history");
   }
   return Response.json({ success: true, ids });
 }

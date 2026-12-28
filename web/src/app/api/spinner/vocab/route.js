@@ -1,4 +1,5 @@
 import { createSharedClient } from "@/lib/supabase/shared";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Public — same reasoning as /api/spinner/topics.
 export async function GET(request) {
@@ -11,6 +12,6 @@ export async function GET(request) {
     .select("id, word, pos, definition, sentence, angle, difficulty, language")
     .eq("language", language);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/spinner/vocab");
   return Response.json({ words: data || [] });
 }

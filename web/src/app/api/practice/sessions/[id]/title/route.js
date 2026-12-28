@@ -5,6 +5,7 @@ import { callGroq } from "@/lib/ai/ai-models";
 import { checkRateLimitDb, firstBlockedLimit } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { titleTranscript } from "@/lib/security/request-limits";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 
 const TITLE_PROMPT = `Summarize the following conversation opener into a short chat title, 3-6 words, no quotes, no trailing punctuation, no emoji. Just the title text, nothing else.`;
@@ -53,6 +54,6 @@ export async function POST(request, { params }) {
     .select("id, title")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/practice/sessions/[id]/title");
   return Response.json({ session: updated });
 }

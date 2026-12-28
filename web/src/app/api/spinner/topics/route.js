@@ -1,4 +1,5 @@
 import { createSharedClient } from "@/lib/supabase/shared";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Public — matches /api/words* and /api/translate*, guests can browse and
 // spin without an account. Only spin-history/preferences require login.
@@ -19,7 +20,7 @@ export async function GET(request) {
       .eq("language", language)
       .range(from, from + 999);
 
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return dbErrorResponse(error, "GET /api/spinner/topics");
     if (!data || data.length === 0) break;
     topics = topics.concat(data);
     if (data.length < 1000) break;

@@ -1,6 +1,7 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createClient } from "@/lib/supabase/server";
 import { computeScheduleUpdate, validateScheduleRequest } from "@/lib/learning/schedule-adjustment";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 const TABLE_BY_ENTRY_TYPE = {
   translate_history: "translate_history",
@@ -26,7 +27,7 @@ export async function PATCH(request) {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (fetchError) return Response.json({ error: fetchError.message }, { status: 500 });
+  if (fetchError) return dbErrorResponse(fetchError, "PATCH /api/learning/schedule");
   if (!current) return Response.json({ error: "Không tìm thấy mục này" }, { status: 404 });
 
   const update = computeScheduleUpdate(current, rating);
@@ -37,7 +38,7 @@ export async function PATCH(request) {
     .eq("id", entry_id)
     .eq("user_id", user.id);
 
-  if (updateError) return Response.json({ error: updateError.message }, { status: 500 });
+  if (updateError) return dbErrorResponse(updateError, "PATCH /api/learning/schedule");
 
   return Response.json({ success: true, ...update });
 }

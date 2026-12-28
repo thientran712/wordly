@@ -1,5 +1,6 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createClient } from "@/lib/supabase/server";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET(request) {
   const user = await getUserFast();
@@ -20,7 +21,7 @@ export async function GET(request) {
 
   const { data, error } = await query;
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/practice/sessions");
   return Response.json({ sessions: data || [] });
 }
 
@@ -36,6 +37,6 @@ export async function POST(request) {
     .select("id, title, word_id, created_at, updated_at")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/practice/sessions");
   return Response.json({ session: data });
 }

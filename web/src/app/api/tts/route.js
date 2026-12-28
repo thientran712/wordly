@@ -5,6 +5,7 @@ import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { createSharedClient } from "@/lib/supabase/shared";
 import { getObjectBytes, putObjectBytes } from "@/lib/storage/r2-client";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 const TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize";
 
@@ -141,6 +142,6 @@ export async function POST(request) {
     if (err instanceof TtsRateLimitedError) {
       return rateLimitResponse(err.result, "Bạn nghe phát âm quá nhiều trong thời gian ngắn. Vui lòng thử lại sau.");
     }
-    return Response.json({ error: err.message }, { status: 500 });
+    return dbErrorResponse(err, "POST /api/tts");
   }
 }
