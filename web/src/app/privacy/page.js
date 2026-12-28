@@ -1,10 +1,11 @@
 import LegalPage, { LegalSection, SUPPORT_EMAIL } from "@/components/legal/LegalPage";
+import CookieSettingsButton from "@/components/privacy/CookieSettingsButton";
 
 export const metadata = { title: "Chính sách quyền riêng tư · Wordly" };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Chính sách quyền riêng tư" updated="11/11/2026">
+    <LegalPage title="Chính sách quyền riêng tư" updated="29/12/2026">
       <p>Wordly (web và ứng dụng iOS) chỉ thu thập thông tin cần để app hoạt động.</p>
 
       <LegalSection heading="Dữ liệu chúng tôi lưu">
@@ -44,6 +45,12 @@ export default function PrivacyPage() {
         </ul>
         <p>Wordly không gửi email, tên hay nội dung bạn dịch/lưu cho AdMob.</p>
         <p>Bạn đổi lựa chọn theo dõi bất cứ lúc nào tại Cài đặt iOS → Quyền riêng tư &amp; Bảo mật → Theo dõi. Chi tiết về cách Google dùng dữ liệu: policies.google.com/technologies/ads.</p>
+      </LegalSection>
+
+      <LegalSection heading="Cookie phân tích trên web">
+        <p>Website Wordly có thể dùng Google Analytics để đếm lượt truy cập và hiểu tính năng nào được dùng, nhằm cải thiện sản phẩm. Google Analytics chỉ được nạp khi bạn bấm <b>Đồng ý</b> ở thông báo cookie; bấm <b>Từ chối</b> thì không có cookie phân tích nào được đặt. Ứng dụng iOS không dùng Google Analytics.</p>
+        <p>Bạn đổi lựa chọn bất cứ lúc nào:</p>
+        <CookieSettingsButton />
       </LegalSection>
 
       <LegalSection heading="Những điều Wordly không làm">
