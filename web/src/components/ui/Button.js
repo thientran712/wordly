@@ -19,7 +19,7 @@ const VARIANT_STYLES = {
   },
   danger: {
     background: "var(--error-soft)",
-    color: "var(--error)",
+    color: "var(--error-text)",
     border: "1px solid var(--error-border)",
   },
 };

@@ -1,3 +1,6 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { devEnvGuardError } from "./src/lib/env/dev-env-guard.mjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
@@ -17,19 +20,20 @@ const nextConfig = {
       { source: "/profile/email", destination: "/profile", permanent: false },
     ];
   },
-  async headers() {
-    return [
-      {
-        // Allow iOS app to call all /api/* endpoints
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,DELETE,PATCH,OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type,Authorization" },
-        ],
-      },
-    ];
-  },
+  // Không mở CORS cho /api/*: iOS là client native (không áp CORS), web cùng
+  // origin. Cần gọi từ origin khác thì liệt kê origin cụ thể, không dùng "*".
 };
 
-export default nextConfig;
+// Next nạp .env* TRƯỚC khi gọi hàm này (dev: .env.development.local ưu tiên
+// hơn .env.local) → kiểm được URL Supabase thật sự dùng. Chỉ chặn dev server;
+// build/start (production) không bị ảnh hưởng.
+export default function config(phase) {
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    const err = devEnvGuardError(process.env);
+    if (err) {
+      console.error(`\n${err}\n`);
+      process.exit(1);
+    }
+  }
+  return nextConfig;
+}

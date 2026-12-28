@@ -411,7 +411,7 @@ Trang chủ render **lạc quan như đã đăng nhập**, chỉ lật sang tr�
 │   (Next.js)   │     │   (SwiftUI)   │     │    (Gmail)       │
 └───────┬───────┘     └───────┬───────┘     └────────▲─────────┘
         │                     │                      │
-        │  HTTPS              │  HTTPS (CORS *)      │  SMTP
+        │  HTTPS              │  HTTPS               │  SMTP
         │                     │                      │
         ▼                     ▼                      │
 ┌──────────────────────────────────────────┐         │
@@ -504,6 +504,8 @@ Codebase thể hiện sự chú trọng rõ rệt vào tốc độ:
 ## 5. Mô hình dữ liệu
 
 > ⚠️ **Cảnh báo quan trọng:** Repo **không chứa schema đầy đủ**. Thư mục
+> *(Lỗi thời — từ 10/2026 `supabase/migrations/00000000000000_baseline.sql` chứa
+> schema đầy đủ; thư mục `migrations/` cũ ở gốc đã xoá 28/12/2026.)*
 > `migrations/` và `supabase/` chỉ là các script vá tăng dần, dán tay vào
 > Supabase SQL Editor. Các bảng lõi — `words`, `profiles`, `translate_history`,
 > `journal_entries`, `email_slots`, `email_preferences`, `practice_sessions`,
@@ -659,7 +661,8 @@ phiên người dùng — đây là cách dùng hợp lý.
 
 ### 5.4. Quy ước migration
 
-Toàn bộ SQL trong `migrations/` tuân thủ nguyên tắc **idempotent** — dùng
+*(Thư mục `migrations/` cũ đã xoá 28/12/2026 — mọi thay đổi schema giờ là file
+trong `supabase/migrations/`.)* Toàn bộ SQL trong `migrations/` cũ tuân thủ nguyên tắc **idempotent** — dùng
 `IF NOT EXISTS` / `IF EXISTS` ở mọi câu lệnh, an toàn khi chạy lại nhiều lần.
 Migration được áp dụng thủ công qua Supabase SQL Editor (không có migration
 runner tự động).
@@ -697,7 +700,7 @@ tên constraint do Postgres tự sinh khác nhau giữa các môi trường.
 | `/api/tts` | POST | Text-to-speech Google Neural2 |
 | `/api/email-preferences` | GET/PATCH | Cài đặt email tổng |
 | `/api/email-slots` | GET/POST/DELETE | Quản lý khung giờ gửi |
-| `/api/stats/streak` | GET | Chuỗi ngày học liên tiếp |
+| ~~`/api/stats/streak`~~ | — | Đã xoá 28/12/2026 (không client nào gọi; tính ngày UTC) |
 | `/api/auth/logout` | POST | Đăng xuất |
 
 ### 6.3. Hệ thống / quản trị
@@ -707,14 +710,14 @@ tên constraint do Postgres tự sinh khác nhau giữa các môi trường.
 | `/api/inngest` | Inngest signature | Endpoint đăng ký các function |
 | `/api/admin/email-status` | `CRON_SECRET` | Kiểm tra trạng thái email |
 | `/api/admin/trigger-inngest-all` | `CRON_SECRET` | Kích hoạt lại toàn bộ lịch |
-| `/api/email/test` | Auth | Gửi email thử |
+| ~~`/api/email/test`~~ | — | Đã xoá 28/12/2026 (không client nào gọi) |
 | `/api/debug/select-word` | Auth | Debug thuật toán chọn từ |
 | `/auth/callback` | — | OAuth callback Supabase |
 
 ### 6.4. CORS
 
-`next.config.mjs` mở CORS cho toàn bộ `/api/*` với `Access-Control-Allow-Origin: *`
-— nhằm cho phép **ứng dụng iOS** gọi trực tiếp cùng backend.
+Không mở CORS (bỏ `Access-Control-Allow-Origin: *` ngày 28/12/2026): app iOS là
+client native — URLSession không áp CORS — còn web gọi `/api/*` cùng origin.
 
 ---
 
@@ -806,7 +809,7 @@ request.headers.delete("x-user-provider");
 |---|---|---|
 | **API trả phí không auth** | `/api/translate` và `/api/dictionary` **hoàn toàn công khai, không rate limit**. `translate` không giới hạn độ dài `text`; `dictionary` gọi Groq mỗi lần cache miss. Đây là phơi nhiễm quota trả phí trực tiếp — bất kỳ ai cũng có thể đốt hạn mức DeepL/Groq | 🔴 Cao |
 | **Route debug chạy production** | `/api/debug/select-word` dump toàn bộ journal + lịch sử dịch của người gọi. Có scope theo user nên không rò rỉ chéo, nhưng không nên tồn tại ở production | 🟡 Trung bình |
-| **CORS wildcard** | `Access-Control-Allow-Origin: *` trên mọi `/api/*` (để phục vụ app iOS). Không có `Allow-Credentials` nên cookie không đi kèm cross-origin — giảm nhẹ mức độ | 🟡 Trung bình |
+| ~~**CORS wildcard**~~ | Đã bỏ 28/12/2026 — iOS native không cần CORS, web cùng origin | ✅ |
 | **RLS thiếu** | `spinner_history`, `spinner_preferences` chứa dữ liệu người dùng nhưng không bật RLS | 🟡 Trung bình |
 | **Prompt injection defense hẹp** | `SCOPE_GUARDRAILS` chỉ có ở `/api/practice`. Các route Groq khác nội suy input người dùng thẳng vào prompt, tuy có `response_format: json_object` + validate shape nên bán kính ảnh hưởng hạn chế | 🟢 Thấp |
 
@@ -933,7 +936,7 @@ wordly-ios/
 
 ### 10.2. Đặc điểm
 
-- **Chia sẻ backend với web** — gọi cùng `/api/*` (nhờ CORS `*`)
+- **Chia sẻ backend với web** — gọi cùng `/api/*` (Bearer token, không cần CORS)
 - **Home/Lock Screen Widget** qua WidgetKit — hiển thị từ vựng ngay màn hình khoá
 - **App Groups** để chia sẻ dữ liệu giữa app và widget
 - **Design system riêng** mirror lại token của web
@@ -950,8 +953,7 @@ app gọi chính các route của web app để hai nền tảng dùng chung log
 | Đăng nhập | Gọi **thẳng Supabase** qua `supabase-swift`, rồi gắn token vào header `Authorization: Bearer` cho mọi lời gọi web API |
 | Gợi ý từ, chi tiết từ | Gọi thẳng Datamuse và `api.dictionaryapi.dev` từ thiết bị |
 
-Đây chính là lý do tồn tại của `next.config.mjs` — nội dung duy nhất của nó là
-khối CORS cho `/api/:path*`, thêm vào đúng theo hướng dẫn trong README iOS.
+App native không cần CORS — khối CORS `*` cũ trong `next.config.mjs` đã bỏ 28/12/2026.
 
 **Luồng dữ liệu widget:** `App chính → AppGroupStorage (UserDefaults suite) →
 WordlyWidget`. Mỗi khi mở tab History, app lọc lịch sử `EN→VI`, lấy 50 mục mới
@@ -1144,15 +1146,7 @@ npm install
 
 # 2. Tạo web/.env.local với các biến ở mục 7.2
 
-# 3. Chạy migrations trên Supabase SQL Editor theo thứ tự (file ở gốc repo):
-#    supabase/word_ai_content*.sql
-#    migrations/email-core-upgrade.sql
-#    migrations/unified-review-queue.sql
-#    migrations/word-layers.sql
-#    migrations/vocabulary-chat.sql
-#    migrations/spinner.sql
-#    migrations/word-dictionary-cache.sql → v2.sql
-#    migrations/translate-history-auto-save.sql
+# 3. Schema: từ gốc repo `npx supabase start` (áp supabase/migrations/, gồm baseline)
 
 # 4. Seed từ vựng (tuỳ chọn)
 #    Chạy web/scripts/oxford-*.sql và web/scripts/gre-*.sql

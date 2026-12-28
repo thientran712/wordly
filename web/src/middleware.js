@@ -116,6 +116,9 @@ export async function middleware(request) {
     // Webhook SePay (spec 2026-12-03 §2): không phiên đăng nhập, xác thực Apikey.
     "/api/billing/sepay",
     "/api/app-config",
+    // Huỷ nhận email một chạm (RFC 8058): hộp thư gửi POST không có phiên,
+    // quyền là token HMAC trong ?t= (src/lib/email/unsubscribe.js).
+    "/api/email/unsubscribe",
   ]);
   const isPublicApi = PUBLIC_API_PATHS.has(path);
 

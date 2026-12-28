@@ -1,5 +1,6 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createClient } from "@/lib/supabase/server";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function GET(request, { params }) {
   // Next 16: params là Promise — phải await, nếu không params.id là
@@ -16,7 +17,7 @@ export async function GET(request, { params }) {
     .eq("user_id", user.id)
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 404 });
+  if (error) return dbErrorResponse(error, "GET /api/practice/sessions/[id]", { status: 404, message: "Không tìm thấy" });
   return Response.json({ session: data });
 }
 
@@ -42,7 +43,7 @@ export async function PATCH(request, { params }) {
     .select("id, title, updated_at")
     .single();
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "PATCH /api/practice/sessions/[id]");
   return Response.json({ session: data });
 }
 
@@ -60,6 +61,6 @@ export async function DELETE(request, { params }) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "DELETE /api/practice/sessions/[id]");
   return Response.json({ success: true });
 }

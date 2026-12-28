@@ -18,7 +18,7 @@ export default function GuestBanner() {
           className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ background: "var(--card-bg)", border: "1px solid var(--green-subtle-border)" }}
         >
-          <Sparkles size={15} style={{ color: "var(--electric)" }} />
+          <Sparkles size={15} style={{ color: "var(--electric-text)" }} />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-bold" style={{ color: "var(--ink)" }}>

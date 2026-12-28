@@ -9,6 +9,7 @@ import { callAI } from "@/lib/ai/ai-models";
 import { validateImageDataUrl, parseImageTranslateResponse } from "@/lib/translate/image-validation";
 import { withAdvancedQuota } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Ảnh đắt hơn text nhiều (token hình + token OCR) nên hạn mức thấp hơn
 // /api/translate (20/60 mỗi phút).
@@ -64,7 +65,7 @@ export async function POST(request) {
         response_format: { type: "json_object" },
       }));
     } catch (e) {
-      return Response.json({ error: `Không đọc được ảnh: ${e.message}` }, { status: 502 });
+      return dbErrorResponse(e, "POST /api/translate/image", { status: 502, message: "Không đọc được ảnh, vui lòng thử lại sau." });
     }
 
     if (!res.ok) {

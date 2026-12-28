@@ -44,6 +44,8 @@ struct WordlyApp: App {
                 .environmentObject(themeManager)
                 .environmentObject(router)
                 .preferredColorScheme(themeManager.colorScheme)
+                // Chữ co giãn theo cỡ chữ hệ thống (Dynamic Type), chặn trên để bố cục không vỡ
+                .dynamicTypeSize(...WordlyFonts.maxDynamicType)
                 // Vuốt cuộn ở mọi màn kéo bàn phím xuống
                 .scrollDismissesKeyboard(.interactively)
                 .onAppear {

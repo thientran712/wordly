@@ -13,7 +13,7 @@ import {
   CODE_FORMAT_ERROR, CODE_VALIDITY_NOTE, RESENT_NOTE,
   authErrorKind, authErrorMessage, isValidCode, normalizeCode, resendLabel, secondsUntilResend,
 } from "@/lib/auth/signup-code";
-import { newPasswordError } from "@/lib/auth/password-reset";
+import { MIN_PASSWORD, newPasswordError } from "@/lib/auth/password-reset";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
           </button>
 
           <div className="text-center mb-6">
-            <KeyRound size={40} className="mx-auto mb-3" style={{ color: "var(--electric)" }} />
+            <KeyRound size={40} className="mx-auto mb-3" style={{ color: "var(--electric-text)" }} />
             <h1 className="text-2xl font-extrabold" style={{ color: "var(--ink)" }}>
               {step === "email" ? "Quên mật khẩu?" : "Đặt mật khẩu mới"}
             </h1>
@@ -126,7 +126,7 @@ export default function ForgotPasswordPage() {
             <form onSubmit={onSubmitEmail} className="space-y-4">
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ban@example.com"
                 required autoFocus aria-label="Email" />
-              {error && <p role="alert" className="text-sm font-medium" style={{ color: "var(--error)" }}>{error}</p>}
+              {error && <p role="alert" className="text-sm font-medium" style={{ color: "var(--error-text)" }}>{error}</p>}
               <Button type="submit" size="lg" fullWidth disabled={isLoading || !email.trim()}>
                 {isLoading ? "Đang gửi..." : "Gửi mã xác nhận"}
               </Button>
@@ -138,16 +138,16 @@ export default function ForgotPasswordPage() {
                 aria-label="Mã xác nhận 6 số" className="text-center"
                 style={{ fontSize: "1.75rem", fontWeight: 800, letterSpacing: "0.5em", paddingLeft: "0.5em" }} />
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" autoComplete="new-password" aria-label="Mật khẩu mới" />
+                placeholder={`Mật khẩu mới (tối thiểu ${MIN_PASSWORD} ký tự)`} autoComplete="new-password" aria-label="Mật khẩu mới" />
               <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới" autoComplete="new-password" aria-label="Nhập lại mật khẩu mới" />
-              {error && <p role="alert" className="text-sm font-medium" style={{ color: "var(--error)" }}>{error}</p>}
-              {info && <p className="text-sm font-medium" style={{ color: "var(--electric)" }}>{info}</p>}
+              {error && <p role="alert" className="text-sm font-medium" style={{ color: "var(--error-text)" }}>{error}</p>}
+              {info && <p className="text-sm font-medium" style={{ color: "var(--electric-text)" }}>{info}</p>}
               <Button type="submit" size="lg" fullWidth disabled={isLoading || code.length < 6 || !password}>
                 {isLoading ? "Đang đổi..." : "Đổi mật khẩu"}
               </Button>
               <Button type="button" variant="ghost" fullWidth onClick={onResend} disabled={wait > 0 || isLoading}
-                style={{ color: wait > 0 ? "var(--ink-ghost)" : "var(--electric)", fontVariantNumeric: "tabular-nums" }}>
+                style={{ color: wait > 0 ? "var(--ink-ghost)" : "var(--electric-text)", fontVariantNumeric: "tabular-nums" }}>
                 {resendLabel(wait)}
               </Button>
               <p className="text-xs text-center" style={{ color: "var(--ink-ghost)" }}>Không thấy email? Xem cả mục Spam/Quảng cáo.</p>

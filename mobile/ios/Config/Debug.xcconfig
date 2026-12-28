@@ -1,0 +1,26 @@
+// Debug (chạy từ Xcode / test): mặc định trỏ Supabase + web LOCAL trên Mac —
+// sửa code không ghi vào dữ liệu người dùng thật. Cần Mac đang chạy
+// `npx supabase start` + `web/scripts/dev-local.sh` (xem supabase/README.md).
+//
+// Đổi hướng (đặt trong Secrets.xcconfig — file này include nó và cho ghi đè):
+//   WORDLY_DEBUG_BACKEND = prod         → Debug dùng production như Release
+//   WORDLY_LOCAL_HOST = 192.168.1.20    → máy thật: IP LAN của Mac (simulator dùng 127.0.0.1)
+// Hoặc một lần từ dòng lệnh: xcodebuild ... WORDLY_DEBUG_BACKEND=prod
+WORDLY_DEBUG_BACKEND = local
+WORDLY_LOCAL_HOST = 127.0.0.1
+
+#include "Base.xcconfig"
+
+// Khoá anon của Supabase LOCAL = giá trị demo công khai của Supabase CLI (in bởi
+// `supabase status`), không phải bí mật. Khoá production KHÔNG bao giờ ghi ở đây.
+WORDLY_WEB_BASE_URL_local = http:/$()/$(WORDLY_LOCAL_HOST):49697
+WORDLY_SUPABASE_URL_local = http:/$()/$(WORDLY_LOCAL_HOST):54321
+WORDLY_SUPABASE_ANON_KEY_local = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+
+WORDLY_WEB_BASE_URL_prod = $(WORDLY_WEB_BASE_URL)
+WORDLY_SUPABASE_URL_prod = $(WORDLY_SUPABASE_URL)
+WORDLY_SUPABASE_ANON_KEY_prod = $(WORDLY_SUPABASE_ANON_KEY)
+
+WORDLY_APP_WEB_BASE_URL = $(WORDLY_WEB_BASE_URL_$(WORDLY_DEBUG_BACKEND))
+WORDLY_APP_SUPABASE_URL = $(WORDLY_SUPABASE_URL_$(WORDLY_DEBUG_BACKEND))
+WORDLY_APP_SUPABASE_ANON_KEY = $(WORDLY_SUPABASE_ANON_KEY_$(WORDLY_DEBUG_BACKEND))

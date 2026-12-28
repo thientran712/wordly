@@ -41,7 +41,7 @@ export default function VocabSuggestions({ words, loading, compact = false }) {
       style={{ background: "var(--surface)", border: "1.5px solid var(--line)" }}
     >
       <div className="flex items-center gap-1.5">
-        <Sparkles size={14} style={{ color: "var(--electric)" }} />
+        <Sparkles size={14} style={{ color: "var(--electric-text)" }} />
         <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--ink-soft)" }}>
           Gợi ý từ vựng
         </span>
@@ -62,7 +62,7 @@ export default function VocabSuggestions({ words, loading, compact = false }) {
           {words.map((w, i) => (
             <div key={i} className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-sm" style={{ color: "var(--electric)" }}>{w.word}</span>
+                <span className="font-bold text-sm" style={{ color: "var(--electric-text)" }}>{w.word}</span>
                 {w.ipa && <span className="text-xs italic" style={{ color: "var(--ink-ghost)" }}>{w.ipa}</span>}
                 <button
                   onClick={() => speak(w.word)}

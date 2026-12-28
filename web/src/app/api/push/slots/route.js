@@ -8,6 +8,7 @@ import { guardSlotTime } from "@/lib/reminders/slot-guard";
 import { MAX_PUSH_SLOTS } from "@/lib/push/validate";
 import { checkPushSlotAllowed } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 async function authed() {
   const user = await getUserFast();
@@ -23,7 +24,7 @@ export async function GET() {
   const supabase = await createClient();
   const { data, error } = await supabase.from("push_slots").select("id, send_time, enabled")
     .eq("user_id", user.id).order("send_time", { ascending: true });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "GET /api/push/slots");
   return Response.json({ slots: data || [] });
 }
 
@@ -42,7 +43,7 @@ export async function POST(request) {
 
   const { data, error } = await supabase.from("push_slots")
     .insert({ user_id: user.id, send_time: guard.time, enabled: true }).select("id, send_time, enabled").single();
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/push/slots");
   return Response.json({ slot: data });
 }
 
@@ -75,7 +76,7 @@ export async function PUT(request) {
   }
 
   const { error } = await supabase.from("push_slots").update(update).eq("id", id).eq("user_id", user.id);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "PUT /api/push/slots");
   return Response.json({ success: true });
 }
 

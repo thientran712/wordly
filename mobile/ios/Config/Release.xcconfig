@@ -1,0 +1,2 @@
+// Release (TestFlight / App Store): luôn production — giá trị trong Secrets.xcconfig.
+#include "Base.xcconfig"

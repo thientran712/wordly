@@ -9,8 +9,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-export default function SettingRow({ icon: Icon, iconColor = "var(--electric)", title, subtitle, href, onClick, right, external = false, tone }) {
-  const titleColor = tone === "danger" ? "var(--error)" : "var(--ink)";
+export default function SettingRow({ icon: Icon, iconColor = "var(--electric-text)", title, subtitle, href, onClick, right, external = false, tone }) {
+  const titleColor = tone === "danger" ? "var(--error-text)" : "var(--ink)";
   const body = (
     <>
       {Icon && (

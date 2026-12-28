@@ -18,6 +18,13 @@ port = 54322
 shadow_port = 54320
 major_version = 17
 
+# Dữ liệu mẫu cho local/CI (`supabase db reset` / `supabase start` lần đầu):
+# kho từ, spinner, 2 tài khoản test. Sinh bởi web/scripts/build-seed.mjs —
+# xem supabase/README.md.
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
 [db.pooler]
 enabled = false
 
@@ -46,7 +53,7 @@ enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = true
 enable_anonymous_sign_ins = false
-minimum_password_length = 6
+minimum_password_length = 8
 
 [auth.email]
 enable_signup = true

@@ -32,7 +32,7 @@ jobs:
   verify:
     name: Test · Build · Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     # Toàn bộ web app (package.json, src/, tests/) nằm trong web/
     defaults:
@@ -51,32 +51,38 @@ jobs:
       - name: Cài dependencies
         run: npm ci
 
-      # Test logic thuần — không cần database, chạy được ở mọi môi trường.
-      # Test RLS (tests/rls/) tự bỏ qua vì không có Supabase local trong CI.
+      # Supabase local thật (Docker có sẵn trên ubuntu-latest): áp TOÀN BỘ
+      # supabase/migrations + seed.sql từ DB trống — migration hỏng thì đỏ ở
+      # đây, trước khi tới production. Bỏ các dịch vụ test không dùng cho nhanh.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+
+      - name: Dựng Supabase local (migration + seed)
+        working-directory: .
+        run: |
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor,mailpit
+          supabase status -o env | awk -F= '
+            $1=="API_URL"          {print "NEXT_PUBLIC_SUPABASE_URL="$2}
+            $1=="ANON_KEY"         {print "NEXT_PUBLIC_SUPABASE_ANON_KEY="$2}
+            $1=="SERVICE_ROLE_KEY" {print "SUPABASE_SERVICE_ROLE_KEY="$2}
+          ' | tr -d '"' >> "$GITHUB_ENV"
+
+      # Test logic thuần + test RLS (tests/rls/) trên Supabase vừa dựng.
+      # REQUIRE_RLS_TESTS=1: thiếu Supabase thì test RLS ĐỎ, không lặng lẽ bỏ qua.
       - name: Chạy test
+        env:
+          REQUIRE_RLS_TESTS: "1"
         run: npm test
 
-      # Lint CHỈ trên phần code đã sạch lỗi. Code B2C cũ có lỗi tồn đọng từ
-      # trước (setState-in-effect, <img>...) — không sửa trong phạm vi này để
-      # tránh gây hồi quy cho phần đang phục vụ người dùng thật.
-      #
-      # Nếu lint cả `src` thì CI đỏ ngay từ đầu và mọi người sẽ học cách bỏ
-      # qua nó — một CI luôn đỏ còn tệ hơn không có CI.
-      #
-      # Code B2B (org, lớp, học phí…) đã xoá 10/10/2026 — bỏ các đường dẫn đó,
-      # eslint báo lỗi khi đường dẫn không tồn tại. Quiz dời sang /review
-      # (03/12/2026, web ngang iOS) — lint cả các trang/component mới.
-      # Việc dọn lỗi cũ nằm trong nợ kỹ thuật (PROGRESS.md).
+      # Lint TOÀN BỘ web/ (src, tests, scripts, config). Lỗi tồn đọng từ trước
+      # (react-hooks/set-state-in-effect ở vài component) được ghi baseline trong
+      # web/eslint-suppressions.json (ESLint ≥ 9.24) — chỉ lỗi MỚI làm CI đỏ.
+      # --pass-on-unpruned-suppressions: sửa bớt lỗi cũ không làm CI đỏ; dọn
+      # baseline bằng `npx eslint . --prune-suppressions`. KHÔNG thêm vào baseline
+      # lỗi mới (`--suppress-all`) trừ khi có lý do ghi rõ trong PR.
       - name: Lint
-        run: |
-          npx eslint \
-            src/lib \
-            "src/app/(learner)/review" "src/app/(learner)/vocabulary" \
-            "src/app/(learner)/profile" "src/app/(learner)/pro" \
-            src/components/review src/components/vocabulary \
-            src/components/profile src/components/pro \
-            src/app/api/quiz src/app/api/billing \
-            src/middleware.js
+        run: npx eslint . --pass-on-unpruned-suppressions
 
       # Build cần biến môi trường Supabase để Next.js prerender được.
       # Dùng giá trị giả: build chỉ cần biến TỒN TẠI, không gọi thật.

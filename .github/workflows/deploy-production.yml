@@ -21,9 +21,25 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions: {}
-    timeout-minutes: 30
+    # Chỉ đọc: lấy lịch sử git + đọc kết quả check CI. Không quyền ghi nào.
+    permissions:
+      contents: read
+      checks: read
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Deploy chỉ khi CI ("Test · Build · Lint") của commit đó xanh — kể cả
+      # quay về commit cũ. CI đang chạy thì đợi (tối đa 20 phút).
+      - name: Kiểm CI đã xanh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha || github.sha }}
+        run: .github/scripts/require-ci-green.sh "$SHA"
+
       - name: Yêu cầu VPS deploy
         env:   # qua env, không ${{ }} trong run: — chống chèn lệnh
           KEY: ${{ secrets.DEPLOY_KEY_PRODUCTION }}

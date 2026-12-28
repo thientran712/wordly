@@ -6,6 +6,7 @@ import { toPlainTextStream } from "@/lib/ai/sse-to-text";
 import { sanitizePracticeMessages } from "@/lib/ai/practice-messages";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { checkRateLimitDb, firstBlockedLimit } from "@/lib/security/rate-limit-db";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // ── Hạn mức chat với Alex (chặn chi phí AI) ─────────────────────────────
 // Route chỉ cho người đã đăng nhập (không nằm trong PUBLIC_API_PATHS) nên
@@ -161,8 +162,8 @@ export async function POST(request) {
   });
 
   if (!res.ok) {
-    const err = await res.json();
-    return Response.json({ error: err.error?.message || "Groq error" }, { status: 500 });
+    const err = await res.json().catch(() => ({}));
+    return dbErrorResponse(err.error || { message: `Groq HTTP ${res.status}` }, "POST /api/practice", { message: "Alex đang bận, vui lòng thử lại sau." });
   }
 
   return new Response(toPlainTextStream(res.body), {

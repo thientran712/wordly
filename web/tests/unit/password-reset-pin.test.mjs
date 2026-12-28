@@ -1,15 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newPasswordError } from "../../src/lib/auth/password-reset.js";
+import { newPasswordError, passwordLengthError, MIN_PASSWORD } from "../../src/lib/auth/password-reset.js";
 import { pinLabel } from "../../src/lib/word-source/ui.js";
 
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-test("newPasswordError: như iOS — tối thiểu 6 ký tự, nhập lại phải khớp", () => {
-  assert.equal(newPasswordError("abcdef", "abcdef"), "");
-  assert.equal(newPasswordError("abc", "abc"), "Mật khẩu tối thiểu 6 ký tự");
-  assert.equal(newPasswordError("abcdef", "abcdeg"), "Mật khẩu nhập lại không khớp");
+test("newPasswordError: như iOS — tối thiểu 8 ký tự (khớp GOTRUE_PASSWORD_MIN_LENGTH), nhập lại phải khớp", () => {
+  assert.equal(MIN_PASSWORD, 8);
+  assert.equal(newPasswordError("abcdefgh", "abcdefgh"), "");
+  assert.equal(newPasswordError("abcdefg", "abcdefg"), "Mật khẩu tối thiểu 8 ký tự");
+  assert.equal(newPasswordError("abcdefgh", "abcdefgx"), "Mật khẩu nhập lại không khớp");
+});
+
+test("passwordLengthError: đăng ký kiểm ≥ 8 phía client trước khi gọi GoTrue", () => {
+  assert.equal(passwordLengthError("abcdefgh"), "");
+  assert.equal(passwordLengthError("abc"), "Mật khẩu tối thiểu 8 ký tự");
+  assert.equal(passwordLengthError(undefined), "Mật khẩu tối thiểu 8 ký tự");
+});
+
+test("form đăng ký + trang đặt lại mật khẩu dùng chung luật độ dài; đăng nhập KHÔNG chặn (tài khoản cũ 6-7 ký tự)", () => {
+  const form = src("components/auth/AuthForm.js");
+  assert.match(form, /passwordLengthError\(password\)/);
+  assert.doesNotMatch(form, /minLength=\{6\}/);
+  const reset = src("app/(auth)/reset-password/page.js");
+  assert.match(reset, /newPasswordError\(password, confirm\)/);
+  assert.doesNotMatch(reset, /length < 6/);
+  const change = src("components/profile/ChangePasswordModal.js");
+  assert.match(change, /newPasswordError\(password, confirm\)/);
+  assert.doesNotMatch(change, /length < 6|6 ký tự/);
 });
 
 test("quên mật khẩu: nhập mã 6 số (email chỉ có mã), không chờ bấm link", () => {

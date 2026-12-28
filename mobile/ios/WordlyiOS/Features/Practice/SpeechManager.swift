@@ -57,10 +57,9 @@ final class SpeechManager: NSObject, ObservableObject {
             try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
             try session.setActive(true, options: .notifyOthersOnDeactivation)
 
-            recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
-            guard let recognitionRequest else { return }
-            recognitionRequest.shouldReportPartialResults = true
-            recognitionRequest.requiresOnDeviceRecognition = false
+            // Trên máy khi iOS hỗ trợ (chính sách quyền riêng tư) — SpeechRecognitionPolicy
+            let recognitionRequest = SpeechRecognitionPolicy.makeRequest(for: recognizer)
+            self.recognitionRequest = recognitionRequest
 
             let inputNode = audioEngine.inputNode
             let recordingFormat = inputNode.outputFormat(forBus: 0)
@@ -183,17 +182,15 @@ final class SpeechManager: NSObject, ObservableObject {
         recognitionTask?.cancel()
         recognitionRequest?.endAudio()
         // Restart recognition
-        recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
-        if let req = recognitionRequest {
-            req.shouldReportPartialResults = true
-            recognitionTask = recognizer?.recognitionTask(with: req) { [weak self] result, _ in
-                guard let self else { return }
-                if let result {
-                    let text = result.bestTranscription.formattedString
-                    Task { @MainActor in
-                        self.transcript = text
-                        self.lastTranscript = text
-                    }
+        let req = SpeechRecognitionPolicy.makeRequest(for: recognizer)
+        recognitionRequest = req
+        recognitionTask = recognizer?.recognitionTask(with: req) { [weak self] result, _ in
+            guard let self else { return }
+            if let result {
+                let text = result.bestTranscription.formattedString
+                Task { @MainActor in
+                    self.transcript = text
+                    self.lastTranscript = text
                 }
             }
         }

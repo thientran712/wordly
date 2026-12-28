@@ -7,8 +7,8 @@
 // Dùng cửa sổ TRƯỢT (sliding window) thay vì reset theo mốc cố định: reset
 // theo mốc cho phép gọi 2× giới hạn ngay quanh thời điểm reset.
 //
-// GIỚI HẠN ĐÃ BIẾT: bộ đếm nằm trong bộ nhớ tiến trình. Vercel chạy nhiều
-// instance nên mỗi instance đếm riêng — giới hạn thực tế có thể cao hơn con
+// GIỚI HẠN ĐÃ BIẾT: bộ đếm nằm trong bộ nhớ tiến trình. Có nhiều tiến trình (2
+// container blue/green, trước đây nhiều instance Vercel) thì mỗi nơi đếm riêng — giới hạn thực tế có thể cao hơn con
 // số cấu hình. Vẫn chặn được lạm dụng thô (một script gọi liên tục), nhưng
 // muốn chính xác tuyệt đối thì cần Redis/Upstash. Chấp nhận đánh đổi này vì
 // mục tiêu là chặn đốt quota, không phải tính phí theo lượt.

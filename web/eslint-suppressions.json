@@ -1,0 +1,32 @@
+{
+  "src/app/(learner)/practice/page.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/components/home/InlineTranslate.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/components/home/SuggestionHistoryTab.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/home/TranslateHistory.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/home/TranslateOnboarding.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/spinner/TimerModal.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  }
+}

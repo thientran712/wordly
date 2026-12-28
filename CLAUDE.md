@@ -13,9 +13,9 @@ Tài liệu này là quy chuẩn làm việc cho mọi phiên. Đọc trước k
 
 | Thư mục | Nội dung | Chạy lệnh từ đâu |
 |---|---|---|
-| `web/` | Web app Next.js (src, tests, scripts, package.json) — Vercel deploy từ đây | `cd web` rồi `npm ...` |
+| `web/` | Web app Next.js (src, tests, scripts, package.json) — build Docker deploy lên VPS | `cd web` rồi `npm ...` |
 | `mobile/` | App native — iOS ở `mobile/ios/` (XcodeGen, xem README trong đó) | Xcode |
-| `supabase/`, `migrations/` | Schema + migration dùng chung cho web và mobile | Gốc repo (`npx supabase ...`) |
+| `supabase/` | Schema + migration (`supabase/migrations/`) dùng chung cho web và mobile | Gốc repo (`npx supabase ...`) |
 | `docs/`, `*.md` | Tài liệu | — |
 
 `.env.local` và `.env.test.local` phải nằm trong `web/`.
@@ -168,7 +168,7 @@ Xếp theo mức độ cần để ý:
 
 1. **Groq** (Alex, từ điển) — đã cache mạnh
 2. **Google TTS** — đã cache token + audio (cache ra R2)
-3. **Vercel** — thấp ở quy mô hiện tại
+3. **VPS Contabo** (web + Supabase self-host) — cố định hàng tháng, dư tài nguyên
 
 Cloudflare R2 giờ chỉ cache audio TTS (dung lượng nhỏ) — tính năng video
 tốn lưu trữ lớn (B2B) đã xóa, xem `docs/superpowers/specs/2026-10-10-remove-b2b-design.md`.

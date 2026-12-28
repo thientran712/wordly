@@ -6,6 +6,7 @@ import { runWidgetScheduleSync } from "@/lib/widget/sync-schedule";
 import { runRenewalReminders } from "@/lib/billing/renewal-reminder";
 import { renewalSenders } from "@/lib/billing/renewal-senders";
 import { loadFcmConfig } from "@/lib/push/fcm-config";
+import { runTranslationCacheCleanup } from "@/lib/privacy/translation-cache-ttl";
 import { runRateLimitCleanup } from "@/lib/security/rate-limit-cleanup";
 import { reportError } from "@/lib/observability/report-error";
 
@@ -14,7 +15,8 @@ import { reportError } from "@/lib/observability/report-error";
 // (chủ dự án 13/10/2026); giữ đường dẫn cũ để khỏi sửa crontab trên VPS.
 // Cùng lượt: chép lịch widget đã qua sang "Đã nhắc" + dọn lịch cũ
 // (src/lib/widget/sync-schedule.js) + nhắc gia hạn Pro mua trên web
-// (src/lib/billing/renewal-reminder.js) + dọn rate_limit_counters mỗi giờ
+// (src/lib/billing/renewal-reminder.js) + mỗi giờ xoá câu dịch > 90 ngày
+// (src/lib/privacy/translation-cache-ttl.js) + dọn rate_limit_counters mỗi giờ
 // (src/lib/security/rate-limit-cleanup.js) — lỗi bên nào không chặn bên kia.
 export async function POST(request) {
   const authHeader = request.headers.get("authorization");
@@ -30,6 +32,7 @@ export async function POST(request) {
       appUrl: process.env.NEXT_PUBLIC_APP_URL || "https://app.wordly.skillproof.work",
       ...renewalSenders({ fcmConfig: loadFcmConfig() }),
     }),
+    translationCache: () => runTranslationCacheCleanup(supabase),
     rate_limit: () => runRateLimitCleanup(supabase),
   });
   // Job lỗi hẳn / push lỗi cấu hình → Sentry (no-op khi chưa có SENTRY_DSN)

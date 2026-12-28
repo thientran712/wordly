@@ -13,6 +13,7 @@ import {
   translateWithDeepL,
   translateWithGemini,
 } from "@/lib/translate/engines";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 // Route CÔNG KHAI (khách dùng được) nên phải có rate limit, nếu không ai
 // cũng đốt được quota DeepL.
@@ -88,7 +89,7 @@ export async function POST(request) {
       // Hợp đồng { translated, detectedLang } — app iOS dựa vào, KHÔNG đổi
       return Response.json(body);
     } catch (e) {
-      return Response.json({ error: e.message }, { status: e.status || 502 });
+      return dbErrorResponse(e, "POST /api/translate", { status: e.status || 502, message: "Không dịch được, vui lòng thử lại sau." });
     }
   };
 

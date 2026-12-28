@@ -61,7 +61,7 @@ export default function ProPlans({ prices, ready }) {
           <ul className="grid gap-2.5">
             {PRO_BENEFITS.map((b) => (
               <li key={b} className="flex gap-2.5 items-start" style={{ color: "var(--ink)" }}>
-                <Check size={18} strokeWidth={3} className="shrink-0 mt-0.5" style={{ color: "var(--electric)" }} />
+                <Check size={18} strokeWidth={3} className="shrink-0 mt-0.5" style={{ color: "var(--electric-text)" }} />
                 <span>{b}</span>
               </li>
             ))}
@@ -106,7 +106,7 @@ export default function ProPlans({ prices, ready }) {
               </p>
             </>
           )}
-          {error && <p role="alert" className="text-sm mt-3" style={{ color: "var(--error)" }}>{error}</p>}
+          {error && <p role="alert" className="text-sm mt-3" style={{ color: "var(--error-text)" }}>{error}</p>}
         </Card>
       </div>
     </div>

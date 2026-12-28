@@ -3,16 +3,23 @@
 // (widget extension vẫn hoàn toàn read-only).
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createSharedClient } from "@/lib/supabase/shared";
 import { parseWidgetItemId } from "@/lib/widget/parse-widget-item-id";
+import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
+import { rateLimitResponse } from "@/lib/security/rate-limit";
+import { validateWidgetItems } from "@/lib/security/request-limits";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 export async function POST(request) {
   const user = await getUserFast();
   if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
+  const rl = await checkRateLimitDb({ supabase: createSharedClient(), scope: "widget-log-shown", clientKey: user.id, limit: 30, windowMs: 60_000 });
+  if (!rl.allowed) return rateLimitResponse(rl);
+
   const { items } = await request.json().catch(() => ({}));
-  if (!Array.isArray(items) || items.length === 0) {
-    return Response.json({ error: "items phải là một danh sách không rỗng" }, { status: 400 });
-  }
+  const itemsError = validateWidgetItems(items);
+  if (itemsError) return Response.json({ error: itemsError }, { status: 400 });
 
   // Bỏ qua item không parse được thay vì làm fail cả batch — một id lỗi
   // không nên làm mất log của những id hợp lệ còn lại.
@@ -31,7 +38,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { error } = await admin.from("suggestion_log").insert(rows);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/widget/log-shown");
 
   return Response.json({ success: true, logged: rows.length });
 }

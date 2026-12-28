@@ -43,7 +43,7 @@ export default function WordDefinitions({ detail, onAskAI }) {
                   <span className="text-xs leading-relaxed" style={{ color: "var(--ink)" }}>
                     <span className="font-semibold mr-1" style={{ color: "var(--ink-soft)" }}>{di + 1}.</span>
                     {d.def}
-                    {d.def_vi && <span style={{ color: "var(--electric)" }}> — {d.def_vi}</span>}
+                    {d.def_vi && <span style={{ color: "var(--electric-text)" }}> — {d.def_vi}</span>}
                   </span>
                   {d.example && (
                     <span
@@ -68,7 +68,7 @@ export default function WordDefinitions({ detail, onAskAI }) {
         <button
           onClick={onAskAI}
           className="self-start text-[11px] font-semibold hover:underline"
-          style={{ color: "var(--electric)" }}
+          style={{ color: "var(--electric-text)" }}
         >
           Từ này còn nhiều nghĩa khác — Nhấn Hỏi AI để biết thêm →
         </button>

@@ -5,6 +5,7 @@ import { History, Trash2, X, Volume2, ChevronDown, Loader2, BookmarkCheck, Undo2
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import SuggestionHistoryTab from "@/components/home/SuggestionHistoryTab";
+import { vnDayKey, vnDayLabel } from "@/lib/ui/vn-day";
 
 async function speak(text, lang = "en-US") {
   try {
@@ -32,22 +33,21 @@ async function speak(text, lang = "en-US") {
 function groupByDate(history) {
   const map = new Map();
   for (const entry of history) {
-    const day = (entry.saved_at || entry.date || "").slice(0, 10);
+    const day = vnDayKey(entry.saved_at || entry.date);
     if (!map.has(day)) map.set(day, []);
     map.get(day).push(entry);
   }
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   return Array.from(map.entries()).map(([day, entries]) => ({
     day,
-    dateLabel: day === today ? "Hôm nay" : day === yesterday ? "Hôm qua" : formatDate(day),
+    dateLabel: vnDayLabel(day, new Date(), formatDate),
     entries,
   }));
 }
 
 function formatDate(iso) {
   const d = new Date(iso);
-  return d.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" });
+  // iso là "YYYY-MM-DD" (ngày VN) → đọc như nửa đêm UTC, định dạng theo UTC để không lệch ngày
+  return d.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric", timeZone: "UTC" });
 }
 
 const PAGE_SIZE = 20;
@@ -91,16 +91,14 @@ export default function TranslateHistory({ refreshToken, onPick, isLoggedIn = fa
         // Merge new entries into existing groups by date
         const merged = [...prev];
         for (const entry of (data.history || [])) {
-          const day = (entry.saved_at || "").slice(0, 10);
+          const day = vnDayKey(entry.saved_at);
           const existing = merged.find(g => g.day === day);
           if (existing) {
             existing.entries.push(entry);
           } else {
-            const today = new Date().toISOString().slice(0, 10);
-            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
             merged.push({
               day,
-              dateLabel: day === today ? "Hôm nay" : day === yesterday ? "Hôm qua" : formatDate(day),
+              dateLabel: vnDayLabel(day, new Date(), formatDate),
               entries: [entry],
             });
           }

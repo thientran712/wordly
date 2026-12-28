@@ -94,7 +94,7 @@ export default function WordSourcePage() {
         <BackButton fallbackHref="/profile" />
         <h1 className="text-xl font-bold flex-1" style={{ color: "var(--ink)" }}>Nguồn từ</h1>
         {saved && (
-          <span role="status" className="flex items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--electric)" }}>
+          <span role="status" className="flex items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--electric-text)" }}>
             <Check size={14} /> Đã lưu
           </span>
         )}
@@ -140,7 +140,7 @@ export default function WordSourcePage() {
             {words.length === 0 ? (
               <div className="px-4 py-4">
                 <p className="text-sm mb-2" style={{ color: "var(--ink-soft)" }}>Lưu từ khi dịch để ghim.</p>
-                <Link href="/" className="text-sm font-bold" style={{ color: "var(--electric)" }}>Đi dịch ngay</Link>
+                <Link href="/" className="text-sm font-bold" style={{ color: "var(--electric-text)" }}>Đi dịch ngay</Link>
               </div>
             ) : (
               <div className="px-4 py-3">
@@ -148,7 +148,7 @@ export default function WordSourcePage() {
                   <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--ink-soft)" }}>
                     Đã ghim {pinCount}/{MAX_PINNED}
                   </span>
-                  {notice && <span role="status" className="text-xs font-semibold" style={{ color: "var(--duo-orange)" }}>{notice}</span>}
+                  {notice && <span role="status" className="text-xs font-semibold" style={{ color: "var(--orange-text)" }}>{notice}</span>}
                 </div>
                 <Input icon={Search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm từ đã lưu" aria-label="Tìm từ đã lưu" />
                 <ul className="mt-2 max-h-[50vh] overflow-y-auto -mx-2">
@@ -169,7 +169,7 @@ export default function WordSourcePage() {
                             <span className="block text-[15px] font-semibold" style={{ color: "var(--ink)" }}>{w.word}</span>
                             <span className="block text-xs truncate" style={{ color: "var(--ink-soft)" }}>{w.meaning}</span>
                           </span>
-                          <Pin size={16} fill={on ? "currentColor" : "none"} style={{ color: on ? "var(--electric)" : "var(--ink-ghost)" }} />
+                          <Pin size={16} fill={on ? "currentColor" : "none"} style={{ color: on ? "var(--electric-text)" : "var(--ink-ghost)" }} />
                           <span className="sr-only">{on ? "Bỏ ghim" : "Ghim"}</span>
                         </button>
                       </li>
@@ -180,7 +180,7 @@ export default function WordSourcePage() {
             )}
           </SettingGroup>
 
-          {error && <p role="alert" className="text-sm px-1" style={{ color: "var(--error)" }}>{error}</p>}
+          {error && <p role="alert" className="text-sm px-1" style={{ color: "var(--error-text)" }}>{error}</p>}
         </>
       )}
     </main>

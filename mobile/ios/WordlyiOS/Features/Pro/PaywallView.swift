@@ -121,7 +121,7 @@ struct PaywallView: View {
         return Button { selected = plan.id } label: {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22)).foregroundStyle(on ? WordlyColors.electric : WordlyColors.inkGhost)
+                    .scaledSystemFont(size: 22).foregroundStyle(on ? WordlyColors.electric : WordlyColors.inkGhost)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(plan.period == .year ? "Gói năm" : "Gói tháng")

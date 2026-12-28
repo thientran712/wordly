@@ -17,7 +17,7 @@ struct HubPicker<Option: Hashable>: View {
                     withAnimation(.snappy(duration: 0.25)) { selection = option }
                 } label: {
                     HStack(spacing: 6) {
-                        if let icon { Image(systemName: icon(option)).font(.system(size: 12, weight: .bold)) }
+                        if let icon { Image(systemName: icon(option)).scaledSystemFont(size: 12, weight: .bold) }
                         Text(title(option)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .font(WordlyFonts.body(14, weight: .bold))

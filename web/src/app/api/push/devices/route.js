@@ -6,6 +6,7 @@ import { getUserFast } from "@/lib/auth/get-user-fast";
 import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { validateDeviceBody } from "@/lib/push/validate";
+import { dbErrorResponse } from "@/lib/security/db-error";
 
 async function limited(userId) {
   const rl = await checkRateLimitDb({ supabase: createSharedClient(), scope: "push-devices", clientKey: userId, limit: 10, windowMs: 60_000 });
@@ -25,7 +26,7 @@ export async function POST(request) {
   const { error } = await supabase.rpc("register_push_device", {
     p_token: v.value.token, p_platform: v.value.platform, p_app_version: v.value.app_version,
   });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "POST /api/push/devices");
   return Response.json({ success: true });
 }
 
@@ -40,6 +41,6 @@ export async function DELETE(request) {
 
   const supabase = await createClient();
   const { error } = await supabase.from("push_devices").delete().eq("token", token).eq("user_id", user.id);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return dbErrorResponse(error, "DELETE /api/push/devices");
   return Response.json({ success: true });
 }
