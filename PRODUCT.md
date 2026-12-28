@@ -695,7 +695,6 @@ tên constraint do Postgres tự sinh khác nhau giữa các môi trường.
 | `/api/practice/sessions/[id]` | GET/DELETE | Chi tiết / xoá phiên |
 | `/api/practice/sessions/[id]/title` | PATCH | Đổi tên phiên |
 | `/api/tts` | POST | Text-to-speech Google Neural2 |
-| `/api/ai/word-content` | POST | Sinh nội dung học cho từ |
 | `/api/email-preferences` | GET/PATCH | Cài đặt email tổng |
 | `/api/email-slots` | GET/POST/DELETE | Quản lý khung giờ gửi |
 | `/api/stats/streak` | GET | Chuỗi ngày học liên tiếp |
