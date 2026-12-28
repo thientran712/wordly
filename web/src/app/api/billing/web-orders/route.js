@@ -7,6 +7,7 @@ import { checkRateLimitDb } from "@/lib/security/rate-limit-db";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 import { createBillingDeps } from "@/lib/billing/store";
 import { startWebOrder, webProConfig } from "@/lib/billing/web-pro";
+import { reportError } from "@/lib/observability/report-error";
 
 export async function POST(request) {
   const user = await getUserFast();
@@ -32,6 +33,7 @@ export async function POST(request) {
     return Response.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[web-orders] tạo đơn lỗi:", e?.code ?? e?.message);
+    void reportError(`web-orders: ${e?.code ?? e?.message}`, { tags: { area: "billing", route: "web-orders" } });
     return Response.json({ error: "Không tạo được mã thanh toán, thử lại sau." }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@
 // Service role CHỈ để gọi apply_sepay_transfer — xem ADMIN_ALLOWED trong
 // tests/unit/admin-client-usage.test.mjs.
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/observability/report-error";
 import { handleSepayWebhook, readBodyCapped, webProConfig, SEPAY_MAX_BODY } from "@/lib/billing/web-pro";
 
 export async function POST(request) {
@@ -25,6 +26,7 @@ export async function POST(request) {
   } catch (e) {
     // SePay gửi lại khi không 2xx; sepay_id UNIQUE chặn tính hai lần. Chỉ log mã lỗi.
     console.error(`[sepay] webhook lỗi: ${e?.code ?? e?.name ?? "Error"}`);
+    void reportError(`sepay webhook: ${e?.code ?? e?.name ?? "Error"}`, { tags: { area: "billing", route: "sepay" } });
     return Response.json({ success: false }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

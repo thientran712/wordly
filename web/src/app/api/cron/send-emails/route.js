@@ -7,6 +7,7 @@ import { runRenewalReminders } from "@/lib/billing/renewal-reminder";
 import { renewalSenders } from "@/lib/billing/renewal-senders";
 import { loadFcmConfig } from "@/lib/push/fcm-config";
 import { runRateLimitCleanup } from "@/lib/security/rate-limit-cleanup";
+import { reportError } from "@/lib/observability/report-error";
 
 // Cron VPS gọi endpoint này mỗi 5 phút (xem infra/vps/README.md) — chạy thông
 // báo đẩy nhắc ôn (src/lib/push/cron-send-push.js). Email nhắc học đã bỏ
@@ -31,5 +32,10 @@ export async function POST(request) {
     }),
     rate_limit: () => runRateLimitCleanup(supabase),
   });
+  // Job lỗi hẳn / push lỗi cấu hình → Sentry (no-op khi chưa có SENTRY_DSN)
+  for (const [job, r] of Object.entries(result)) {
+    const msg = r?.error ?? (r?.fatal ? `fatal ${r.fatal}` : null);
+    if (msg) await reportError(`cron ${job}: ${msg}`, { tags: { area: "cron", job } });
+  }
   return Response.json(result);
 }
