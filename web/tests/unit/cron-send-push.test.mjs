@@ -6,7 +6,7 @@ import { runDuePushSends } from "../../src/lib/push/cron-send-push.js";
 function fakeDb({ due = [], devices = [], pushLog = [], maxRows = Infinity, rpcSeesLog = true } = {}) {
   const db = { push_devices: [...devices], push_log: [...pushLog], suggestion_log: [] };
   const rpcCalls = [];
-  const filtersMatch = (row, filters) => filters.every(([c, v]) => row[c] === v);
+  const filtersMatch = (row, filters) => filters.every(([c, v, cmp]) => (cmp === "lt" ? row[c] < v : row[c] === v));
   function from(table) {
     const filters = [];
     let op = "select", payload = null;
@@ -14,6 +14,7 @@ function fakeDb({ due = [], devices = [], pushLog = [], maxRows = Infinity, rpcS
       select: () => q,
       gte: () => q,
       eq(c, v) { filters.push([c, v]); return q; },
+      lt(c, v) { filters.push([c, v, "lt"]); return q; },
       insert(row) { op = "insert"; payload = row; return q; },
       update(row) { op = "update"; payload = row; return q; },
       delete() { op = "delete"; return q; },
@@ -26,7 +27,9 @@ function fakeDb({ due = [], devices = [], pushLog = [], maxRows = Infinity, rpcS
             result = { data: null, error: { code: "23505", message: "duplicate key" } };
           } else rows.push(...list);
         } else if (op === "update") {
-          rows.filter((r) => filtersMatch(r, filters)).forEach((r) => Object.assign(r, payload));
+          const hit = rows.filter((r) => filtersMatch(r, filters));
+          hit.forEach((r) => Object.assign(r, payload));
+          result = { data: hit, error: null };
         } else if (op === "delete") {
           db[table] = rows.filter((r) => !filtersMatch(r, filters));
         } else {
@@ -248,4 +251,25 @@ test("billingEnforced false → tham số như cũ", async () => {
   const sb = fakeDb({ due: [] });
   await runDuePushSends(sb, now, { config, tokenProvider: tokenProvider(), send: okSend(), billingEnforced: false });
   assert.deepEqual(sb.rpcCalls[0], ["due_push_slots", { p_now: now.toISOString(), p_catchup_minutes: 30 }]);
+});
+
+// swap.sh từng tắt container cũ giữa lượt → dòng push_log kẹt "sending" mãi
+// (rà soát NFR 28/12/2026). Lượt cron sau dọn dòng kẹt quá 15 phút → failed
+// "interrupted". KHÔNG xoá để gửi lại: không biết FCM đã nhận hay chưa, gửi
+// lại có thể thành gửi đôi; mất một lần nhắc nhẹ hơn.
+test("dòng sending kẹt quá 15 phút → failed/interrupted; dòng mới giữ nguyên", async () => {
+  const old = new Date(now.getTime() - 16 * 60_000).toISOString();
+  const fresh = new Date(now.getTime() - 2 * 60_000).toISOString();
+  const sb = fakeDb({ pushLog: [
+    { slot_id: "x1", send_date: "2026-10-13", status: "sending", created_at: old },
+    { slot_id: "x2", send_date: "2026-10-13", status: "sending", created_at: fresh },
+    { slot_id: "x3", send_date: "2026-10-13", status: "sent", created_at: old },
+  ] });
+  const r = await runDuePushSends(sb, now, { config, tokenProvider: tokenProvider(), send: okSend(), selectWord: ownWord });
+  assert.equal(r.stale_released, 1);
+  const by = Object.fromEntries(sb.db.push_log.map((l) => [l.slot_id, l]));
+  assert.equal(by.x1.status, "failed");
+  assert.equal(by.x1.error, "interrupted");
+  assert.equal(by.x2.status, "sending");
+  assert.equal(by.x3.status, "sent");
 });
