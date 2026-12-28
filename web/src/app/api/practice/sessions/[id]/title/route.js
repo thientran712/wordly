@@ -1,6 +1,10 @@
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { createClient } from "@/lib/supabase/server";
+import { createSharedClient } from "@/lib/supabase/shared";
 import { callGroq } from "@/lib/ai/ai-models";
+import { checkRateLimitDb, firstBlockedLimit } from "@/lib/security/rate-limit-db";
+import { rateLimitResponse } from "@/lib/security/rate-limit";
+import { titleTranscript } from "@/lib/security/request-limits";
 
 
 const TITLE_PROMPT = `Summarize the following conversation opener into a short chat title, 3-6 words, no quotes, no trailing punctuation, no emoji. Just the title text, nothing else.`;
@@ -12,12 +16,18 @@ export async function POST(request, { params }) {
   const user = await getUserFast();
   if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { messages } = await request.json();
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return Response.json({ error: "Missing messages" }, { status: 400 });
-  }
+  // Mỗi phiên chỉ đặt tiêu đề một lần — 10/phút, 100/ngày là dư cho người thật.
+  const shared = createSharedClient();
+  const blocked = await firstBlockedLimit([
+    () => checkRateLimitDb({ supabase: shared, scope: "practice-title-min", clientKey: user.id, limit: 10, windowMs: 60_000 }),
+    () => checkRateLimitDb({ supabase: shared, scope: "practice-title-day", clientKey: user.id, limit: 100, windowMs: 86_400_000 }),
+  ]);
+  if (blocked) return rateLimitResponse(blocked);
 
-  const transcript = messages.map((m) => `${m.role}: ${m.content}`).join("\n");
+  const { messages } = await request.json().catch(() => ({}));
+  const parsed = titleTranscript(messages);
+  if (parsed.error) return Response.json({ error: parsed.error }, { status: 400 });
+  const { transcript } = parsed;
 
   const { res } = await callGroq("fast", {
       messages: [
