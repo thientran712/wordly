@@ -105,7 +105,7 @@ export default function TermsGate() {
           const Icon = ICONS[i];
           return (
             <li key={p.title} className="flex gap-3 items-start">
-              <Icon size={18} className="shrink-0 mt-0.5" style={{ color: "var(--electric)" }} />
+              <Icon size={18} className="shrink-0 mt-0.5" style={{ color: "var(--electric-text)" }} />
               <div>
                 <div className="text-sm font-bold" style={{ color: "var(--ink)" }}>{p.title}</div>
                 <div className="text-xs" style={{ color: "var(--ink-soft)" }}>{p.detail}</div>
@@ -117,7 +117,7 @@ export default function TermsGate() {
       <p className="text-sm mb-4" style={{ color: "var(--ink-soft)" }}>
         <LegalSentence prefix="Đọc đầy đủ" />
       </p>
-      {error && <p role="alert" className="text-sm font-medium mb-3" style={{ color: "var(--error)" }}>{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium mb-3" style={{ color: "var(--error-text)" }}>{error}</p>}
       <Button size="lg" fullWidth onClick={accept} disabled={isSaving}>
         {isSaving ? "Đang lưu..." : "Đồng ý và tiếp tục"}
       </Button>

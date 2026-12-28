@@ -77,7 +77,7 @@ export default function SuggestionHistoryTab({ isLoggedIn = false }) {
     <div>
       {isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader2 size={16} className="animate-spin" style={{ color: "var(--electric)" }} />
+          <Loader2 size={16} className="animate-spin" style={{ color: "var(--electric-text)" }} />
         </div>
       ) : (
         items.map(item => (
@@ -110,7 +110,7 @@ export default function SuggestionHistoryTab({ isLoggedIn = false }) {
             onClick={loadMore}
             disabled={isLoadingMore}
             className="flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl transition-all active:scale-95 disabled:opacity-50"
-            style={{ background: "var(--hover-bg)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" }}
+            style={{ background: "var(--hover-bg)", color: "var(--electric-text)", border: "1px solid var(--green-subtle-border)" }}
           >
             {isLoadingMore
               ? <><Loader2 size={12} className="animate-spin" /> Đang tải...</>
@@ -175,7 +175,7 @@ function SuggestionDetailModal({ item, onClose, onRated }) {
 
       {loading ? (
         <div className="flex justify-center py-6">
-          <Loader2 size={16} className="animate-spin" style={{ color: "var(--electric)" }} />
+          <Loader2 size={16} className="animate-spin" style={{ color: "var(--electric-text)" }} />
         </div>
       ) : error ? (
         <p className="text-xs" style={{ color: "var(--ink-soft)" }}>{error}</p>
@@ -189,7 +189,7 @@ function SuggestionDetailModal({ item, onClose, onRated }) {
             onClick={() => rate("hard")}
             disabled={rating !== null}
             className="flex-1 text-xs font-semibold py-2 rounded-xl transition-all active:scale-95 disabled:opacity-50"
-            style={{ background: "var(--error-soft)", color: "var(--error)" }}
+            style={{ background: "var(--error-soft)", color: "var(--error-text)" }}
           >
             Khó
           </button>
@@ -197,7 +197,7 @@ function SuggestionDetailModal({ item, onClose, onRated }) {
             onClick={() => rate("easy")}
             disabled={rating !== null}
             className="flex-1 text-xs font-semibold py-2 rounded-xl transition-all active:scale-95 disabled:opacity-50"
-            style={{ background: "var(--green-subtle)", color: "var(--electric)" }}
+            style={{ background: "var(--green-subtle)", color: "var(--electric-text)" }}
           >
             Dễ
           </button>

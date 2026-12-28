@@ -1,10 +1,8 @@
 // Hiển thị Pro trên web — logic thuần, client import được (không node:crypto).
 export const POLL_MS = 3000;
 
-/** 249000 → "249.000đ" */
-export function formatVnd(n) {
-  return `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}đ`;
-}
+// 249000 → "249.000đ" — helper chung ở lib/ui/format.js.
+export { formatVnd } from "../ui/format.js";
 
 /** % tiết kiệm của gói năm so với 12 × gói tháng, làm tròn xuống (như iOS). */
 export function yearlySavingsPercent(monthPrice, yearPrice) {
@@ -24,7 +22,7 @@ export function checkoutPhase(order, now = new Date()) {
 /** dd/MM/yyyy theo giờ Việt Nam. */
 export function formatDateVn(iso) {
   if (!iso) return "";
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
 }
 
 const RESET_HINT = "Lượt miễn phí làm mới lúc 0:00.";

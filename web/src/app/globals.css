@@ -12,8 +12,8 @@
   --color-duo-yellow: #FFC800;
   /* ── Neutrals ── */
   --color-ink: #3C3C3C;
-  --color-ink-soft: #777777;
-  --color-ink-ghost: #AFAFAF;
+  --color-ink-soft: #5F5F5F;
+  --color-ink-ghost: #6B6B6B;
   --color-line: #E5E5E5;
   --color-cream: #FFFFFF;
   --color-whisper: #F7F7F7;
@@ -22,11 +22,11 @@
   --color-error-soft: #FFDFE0;
   --color-error-border: #FFB3B3;
   /* ── Semantic: success ── */
-  --color-grass-text: #58A700;
+  --color-grass-text: #3A7D00;
   --color-grass-soft: #D7FFB8;
   --color-grass-border: #B2F296;
   /* ── Semantic: warning ── */
-  --color-sunshine-text: #FFC800;
+  --color-sunshine-text: #8A6500;
   --color-sunshine-dark: #A87B00;
   --color-sunshine-soft: #FFF3C4;
   --color-sunshine-border: #FFE59A;
@@ -39,6 +39,13 @@
   --electric-border: rgba(88,204,2,0.3);
   --electric-rgb: 88,204,2;
   --on-electric: #FFFFFF;
+  /* Màu CHỮ theo tông thương hiệu — đạt WCAG AA (≥ 4,5:1) trên nền chính.
+     --electric / --duo-* / --error giữ cho nền, nút, viền, vòng tiến độ.
+     Kiểm bởi tests/unit/ui-contrast.test.mjs. */
+  --electric-text: #58CC02;
+  --error-text: #FF7A7A;
+  --orange-text: #FF9600;
+  --blue-text: #1CB0F6;
   /* ── Duolingo category accents ── */
   --duo-blue: #1CB0F6;
   --duo-orange: #FF9600;
@@ -48,7 +55,7 @@
   --cream: #131F24;
   --ink: #FFFFFF;
   --ink-soft: #AFAFAF;
-  --ink-ghost: #6B7A80;
+  --ink-ghost: #93A1A7;
   --line: rgba(255,255,255,0.08);
   --whisper: #1A2930;
   --ocean: #1CB0F6;
@@ -94,21 +101,25 @@
   --electric-border: rgba(88,204,2,0.3);
   --electric-rgb: 88,204,2;
   --on-electric: #FFFFFF;
+  --electric-text: #3A7D00;
+  --error-text: #C02626;
+  --orange-text: #A85A00;
+  --blue-text: #0B75AD;
   --duo-blue: #1CB0F6;
   --duo-orange: #FF9600;
   --duo-purple: #CE82FF;
   --duo-yellow: #FFC800;
   --ink: #3C3C3C;
-  --ink-soft: #777777;
-  --ink-ghost: #AFAFAF;
+  --ink-soft: #5F5F5F;
+  --ink-ghost: #6B6B6B;
   --line: #E5E5E5;
-  --grass-text: #58A700;
+  --grass-text: #3A7D00;
   --grass-soft: rgba(88,204,2,0.1);
   --grass-border: rgba(88,204,2,0.25);
   --error: #FF4B4B;
   --error-soft: #FFDFE0;
   --error-border: #FFB3B3;
-  --sunshine-text: #FFC800;
+  --sunshine-text: #8A6500;
   --sunshine-soft: #FFF3C4;
   --sunshine-border: #FFE59A;
   --sunshine-dark: #A87B00;
@@ -154,6 +165,34 @@ body {
 html {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+}
+
+/* Vòng focus cho người dùng bàn phím (WCAG 2.4.7). Chỉ hiện khi điều hướng
+   bằng bàn phím (:focus-visible), bấm chuột/chạm không hiện. Không nằm trong
+   @layer nên thắng cả class focus:outline-none của Tailwind. */
+:focus-visible {
+  outline: 2px solid var(--electric-text);
+  outline-offset: 2px;
+}
+/* Khung hộp thoại chỉ nhận focus tạm khi không có nút nào — không vẽ viền. */
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
+/* Người dùng bật "Giảm chuyển động" trong hệ điều hành: tắt hiệu ứng
+   (WCAG 2.3.3). Giữ 0.01ms thay vì none để sự kiện animationend vẫn chạy. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Background blobs */
@@ -222,7 +261,7 @@ html {
 }
 
 .gradient-text-word {
-  color: var(--electric);
+  color: var(--electric-text);
 }
 
 /* Animations */
@@ -403,7 +442,7 @@ button:not(:disabled):active {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--electric);
+  color: var(--electric-text);
   transition: font-size 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
 }
 

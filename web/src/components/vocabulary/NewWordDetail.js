@@ -74,7 +74,7 @@ export default function NewWordDetail({ word, onClose }) {
         )}
         {word.ex_en && (
           <Field title="Ví dụ">
-            <p className="text-[15px]" style={{ color: "var(--duo-blue)" }}>&ldquo;{word.ex_en}&rdquo;</p>
+            <p className="text-[15px]" style={{ color: "var(--blue-text)" }}>&ldquo;{word.ex_en}&rdquo;</p>
           </Field>
         )}
         {word.collocations?.length > 0 && (
@@ -105,7 +105,7 @@ export default function NewWordDetail({ word, onClose }) {
             {save === "saved" ? "Đã lưu" : save === "saving" ? "Đang lưu…" : "Lưu từ này"}
           </Button>
           {save === "error" && (
-            <p role="alert" className="text-[13px] mt-2 text-center" style={{ color: "var(--error)" }}>
+            <p role="alert" className="text-[13px] mt-2 text-center" style={{ color: "var(--error-text)" }}>
               Không lưu được, thử lại nhé.
             </p>
           )}

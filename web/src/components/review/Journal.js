@@ -152,12 +152,12 @@ export default function Journal() {
       </Card>
 
       {notice && (
-        <p role="alert" className="mb-4 text-sm" style={{ color: "var(--error)" }}>{notice}</p>
+        <p role="alert" className="mb-4 text-sm" style={{ color: "var(--error-text)" }}>{notice}</p>
       )}
 
       {status === "loading" ? (
         <div className="text-center py-16">
-          <Loader2 size={28} className="animate-spin mx-auto mb-3" style={{ color: "var(--electric)" }} />
+          <Loader2 size={28} className="animate-spin mx-auto mb-3" style={{ color: "var(--electric-text)" }} />
           <p className="text-sm" style={{ color: "var(--ink-soft)" }}>Đang tải...</p>
         </div>
       ) : status === "error" ? (
@@ -222,7 +222,7 @@ export default function Journal() {
             type="button"
             onClick={handleUndo}
             className="no-min-h flex items-center gap-1 px-3 py-1.5 rounded-lg font-bold"
-            style={{ color: "var(--electric)", background: "var(--green-subtle)" }}
+            style={{ color: "var(--electric-text)", background: "var(--green-subtle)" }}
           >
             <Undo2 size={14} /> Hoàn tác
           </button>

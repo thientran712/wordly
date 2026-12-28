@@ -156,13 +156,13 @@ function Sidebar({ sessions, activeId, onSelect, onNew, onDelete, onRename, load
 
                     {renamingId === s.id ? (
                       <div className="flex gap-1">
-                        <button onClick={e => { e.stopPropagation(); submitRename(s.id); }} className="no-min-h w-5 h-5 flex items-center justify-center rounded" style={{ color: "var(--electric)" }}><Check size={11} /></button>
+                        <button onClick={e => { e.stopPropagation(); submitRename(s.id); }} className="no-min-h w-5 h-5 flex items-center justify-center rounded" style={{ color: "var(--electric-text)" }}><Check size={11} /></button>
                         <button onClick={e => { e.stopPropagation(); setRenamingId(null); }} className="no-min-h w-5 h-5 flex items-center justify-center rounded" style={{ color: "var(--ink-soft)" }}><X size={11} /></button>
                       </div>
                     ) : (
                       <div className="hidden group-hover:flex gap-1">
                         <button onClick={e => { e.stopPropagation(); startRename(s); }} className="no-min-h w-6 h-6 flex items-center justify-center rounded-lg transition-all" style={{ background: "var(--hover-bg)", color: "var(--ink-soft)" }}><Pencil size={11} /></button>
-                        <button onClick={e => { e.stopPropagation(); onDelete(s.id); }} className="no-min-h w-6 h-6 flex items-center justify-center rounded-lg transition-all" style={{ background: "var(--hover-bg)", color: "var(--error)" }}><Trash2 size={11} /></button>
+                        <button onClick={e => { e.stopPropagation(); onDelete(s.id); }} className="no-min-h w-6 h-6 flex items-center justify-center rounded-lg transition-all" style={{ background: "var(--hover-bg)", color: "var(--error-text)" }}><Trash2 size={11} /></button>
                       </div>
                     )}
                   </div>
@@ -753,7 +753,7 @@ function PracticePageInner() {
             {voiceMode && (
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-xs font-medium hidden sm:block" style={{ color: "var(--electric)" }}>Voice</span>
+                <span className="text-xs font-medium hidden sm:block" style={{ color: "var(--electric-text)" }}>Voice</span>
               </div>
             )}
           </div>
@@ -837,14 +837,14 @@ function PracticePageInner() {
 
             {/* Transcript */}
             {isListening && (
-              <div className="rounded-xl px-4 py-3 text-center text-sm" style={{ background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" }}>
+              <div className="rounded-xl px-4 py-3 text-center text-sm" style={{ background: "var(--green-subtle)", color: "var(--electric-text)", border: "1px solid var(--green-subtle-border)" }}>
                 {transcript || "Đang nghe... hãy nói tiếng Anh"}
               </div>
             )}
 
             {/* Error */}
             {error && (
-              <div className="rounded-xl px-4 py-3 text-center text-sm flex items-center justify-between" style={{ background: "var(--error-soft)", color: "var(--error)" }}>
+              <div className="rounded-xl px-4 py-3 text-center text-sm flex items-center justify-between" style={{ background: "var(--error-soft)", color: "var(--error-text)" }}>
                 {error}
                 <button onClick={() => setError(null)}><X size={14} /></button>
               </div>
@@ -919,7 +919,7 @@ function PracticePageInner() {
                             background: isUserTalking ? "var(--electric)" : isListening ? "var(--green-subtle)" : "var(--card-bg)",
                             border: `3px solid ${isUserTalking ? "var(--electric)" : isListening ? "var(--electric)" : "var(--card-border)"}`,
                             boxShadow: isUserTalking ? "0 0 32px rgba(var(--electric-rgb),0.7)" : isListening ? "0 0 20px rgba(var(--electric-rgb),0.3)" : "0 4px 16px rgba(0,0,0,0.15)",
-                            color: isListening ? "var(--electric)" : "var(--ink-soft)",
+                            color: isListening ? "var(--electric-text)" : "var(--ink-soft)",
                           }}
                         >
                           {isListening ? <Mic size={28} /> : <MicOff size={24} />}

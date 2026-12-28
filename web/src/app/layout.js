@@ -6,6 +6,7 @@ import MainContent from "@/components/layout/MainContent";
 import WebClientHeader from "@/components/layout/WebClientHeader";
 import PaywallModal from "@/components/pro/PaywallModal";
 import TermsGate from "@/components/auth/TermsGate";
+import { webProConfig } from "@/lib/billing/web-pro";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
@@ -57,7 +58,7 @@ export default function RootLayout({ children }) {
           <AppSidebar />
           <MainContent>{children}</MainContent>
         </div>
-        <PaywallModal />
+        <PaywallModal monthPrice={webProConfig().prices.month} />
         <TermsGate />
       </body>
     </html>

@@ -148,7 +148,7 @@ export default function RemindersPage() {
         <BackButton fallbackHref="/profile" />
         <h1 className="text-xl font-bold flex-1" style={{ color: "var(--ink)" }}>Thông báo nhắc ôn</h1>
         {saved && (
-          <span role="status" className="flex items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--electric)" }}>
+          <span role="status" className="flex items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--electric-text)" }}>
             <Check size={14} /> {saved}
           </span>
         )}
@@ -189,7 +189,7 @@ export default function RemindersPage() {
                   return (
                     <div key={slot.id} className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <Clock size={16} className="shrink-0" style={{ color: "var(--electric)" }} />
+                        <Clock size={16} className="shrink-0" style={{ color: "var(--electric-text)" }} />
                         <span className="flex-1 text-[15px]" style={{ color: "var(--ink)" }}>Gửi lúc</span>
                         {locked && (
                           <button type="button" onClick={() => openPaywall("limit_push_slots", limit)} className="no-min-h"
@@ -252,7 +252,7 @@ export default function RemindersPage() {
             </>
           )}
 
-          {error && <p role="alert" className="text-sm px-1" style={{ color: "var(--error)" }}>{error}</p>}
+          {error && <p role="alert" className="text-sm px-1" style={{ color: "var(--error-text)" }}>{error}</p>}
         </>
       )}
     </main>

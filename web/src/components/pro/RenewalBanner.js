@@ -15,11 +15,11 @@ export default function RenewalBanner({ status }) {
       className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
       style={{ background: "var(--hover-bg)", color: "var(--ink)" }}
     >
-      <Crown size={18} className="shrink-0" style={{ color: "var(--duo-orange)" }} />
+      <Crown size={18} className="shrink-0" style={{ color: "var(--orange-text)" }} />
       <span className="flex-1 min-w-0 text-sm">
         <span className="font-bold">Wordly Pro</span> · {text}
       </span>
-      <span className="text-sm font-bold shrink-0" style={{ color: "var(--electric)" }}>Gia hạn</span>
+      <span className="text-sm font-bold shrink-0" style={{ color: "var(--electric-text)" }}>Gia hạn</span>
     </Link>
   );
 }

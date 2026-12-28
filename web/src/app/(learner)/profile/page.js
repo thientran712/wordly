@@ -117,7 +117,7 @@ export default function ProfilePage() {
           <div className="flex-1 min-w-0">
             <p className="text-lg font-bold truncate" style={{ color: name ? "var(--ink)" : "var(--ink-soft)" }}>{name || "Thêm tên của bạn"}</p>
             <p className="text-[13px] truncate" style={{ color: "var(--ink-soft)" }}>{data.email}</p>
-            <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--electric)" }}>{profileSubtitle(data.profile, provider)}</p>
+            <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--electric-text)" }}>{profileSubtitle(data.profile, provider)}</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setModal("edit")}>Sửa hồ sơ</Button>
         </div>
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       ) : (
         <Card elevated className="mb-6" padding="1rem">
           <div className="flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--hover-bg)", color: "var(--duo-orange)" }}>
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "var(--hover-bg)", color: "var(--orange-text)" }}>
               <Crown size={16} />
             </span>
             <div className="flex-1 min-w-0">
@@ -142,11 +142,11 @@ export default function ProfilePage() {
                   : "Dịch ảnh, giọng nói không giới hạn"}
               </p>
               {pro.soon && (
-                <p className="text-[13px] font-semibold" style={{ color: "var(--duo-orange)" }}>{pro.soon}</p>
+                <p className="text-[13px] font-semibold" style={{ color: "var(--orange-text)" }}>{pro.soon}</p>
               )}
             </div>
             {pro.kind === "pro" && pro.renew && (
-              <Link href="/pro" className="text-sm font-bold shrink-0" style={{ color: "var(--electric)" }}>Gia hạn</Link>
+              <Link href="/pro" className="text-sm font-bold shrink-0" style={{ color: "var(--electric-text)" }}>Gia hạn</Link>
             )}
           </div>
           {pro.kind === "free" && (
@@ -159,7 +159,7 @@ export default function ProfilePage() {
 
       <SettingGroup title="Học & nhắc">
         <SettingRow icon={Bell} title="Thông báo nhắc ôn" subtitle={summaries[0]} href="/profile/reminders" />
-        <SettingRow icon={BookOpen} iconColor="var(--duo-blue)" title="Nguồn từ" subtitle={summaries[1]} href="/profile/word-source" />
+        <SettingRow icon={BookOpen} iconColor="var(--blue-text)" title="Nguồn từ" subtitle={summaries[1]} href="/profile/word-source" />
       </SettingGroup>
 
       <SettingGroup title="Giao diện">
@@ -168,10 +168,10 @@ export default function ProfilePage() {
 
       <SettingGroup title="Tài khoản" footer={data ? (PROVIDER_LABEL[provider] || "Đăng nhập bằng email") : null}>
         {data && canChangePassword(provider) && (
-          <SettingRow icon={KeyRound} iconColor="var(--duo-orange)" title="Đổi mật khẩu" onClick={() => setModal("password")} />
+          <SettingRow icon={KeyRound} iconColor="var(--orange-text)" title="Đổi mật khẩu" onClick={() => setModal("password")} />
         )}
         <SettingRow icon={FileText} iconColor="var(--ink-soft)" title="Điều khoản sử dụng" href="/terms" />
-        <SettingRow icon={Shield} iconColor="var(--duo-blue)" title="Chính sách quyền riêng tư" href="/privacy" />
+        <SettingRow icon={Shield} iconColor="var(--blue-text)" title="Chính sách quyền riêng tư" href="/privacy" />
         <SettingRow icon={HelpCircle} title="Hỗ trợ & liên hệ" href="/support" />
         <SettingRow icon={LogOut} iconColor="var(--ink-soft)" title="Đăng xuất" onClick={signOut} />
       </SettingGroup>

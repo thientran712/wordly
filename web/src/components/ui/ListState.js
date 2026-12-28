@@ -8,7 +8,7 @@ import Card from "@/components/ui/Card";
 
 export function LoadingState({ label = "Đang tải…" }) {
   return (
-    <div role="status" className="flex justify-center py-10" style={{ color: "var(--electric)" }}>
+    <div role="status" className="flex justify-center py-10" style={{ color: "var(--electric-text)" }}>
       <Loader2 size={22} className="animate-spin" aria-hidden />
       <span className="sr-only">{label}</span>
     </div>

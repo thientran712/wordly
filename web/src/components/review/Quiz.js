@@ -237,7 +237,7 @@ export default function Quiz({ onSessionChange }) {
                   {MODE_COPY[m].subtitle}
                 </span>
               </span>
-              <Icon size={20} style={{ color: on ? "var(--electric)" : "var(--ink-ghost)" }} />
+              <Icon size={20} style={{ color: on ? "var(--electric-text)" : "var(--ink-ghost)" }} />
             </button>
           );
         })}
@@ -245,12 +245,12 @@ export default function Quiz({ onSessionChange }) {
 
       {error && (
         <div className="mb-4 text-sm" role="alert">
-          <p className="flex items-start gap-2" style={{ color: needsWords ? "var(--ink)" : "var(--error)" }}>
+          <p className="flex items-start gap-2" style={{ color: needsWords ? "var(--ink)" : "var(--error-text)" }}>
             {needsWords ? <Bookmark size={16} className="shrink-0 mt-0.5" /> : <AlertTriangle size={16} className="shrink-0 mt-0.5" />}
             {error}
           </p>
           {needsWords && (
-            <Link href="/" className="inline-block mt-2 ml-6 font-bold" style={{ color: "var(--electric)" }}>
+            <Link href="/" className="inline-block mt-2 ml-6 font-bold" style={{ color: "var(--electric-text)" }}>
               Đi dịch & lưu từ
             </Link>
           )}
@@ -332,7 +332,7 @@ function Playing({ session, mode, submitting, error, onPick, onNext, onExit }) {
                 >
                   <span className="flex-1">{opt}</span>
                   {isCorrectAnswer && <Check size={18} style={{ color: "var(--grass-text)" }} />}
-                  {isWrongPick && <X size={18} style={{ color: "var(--error)" }} />}
+                  {isWrongPick && <X size={18} style={{ color: "var(--error-text)" }} />}
                   {isPicked && checking && <Loader2 size={16} className="animate-spin" style={{ color: "var(--ink-soft)" }} />}
                 </button>
               );
@@ -340,13 +340,13 @@ function Playing({ session, mode, submitting, error, onPick, onNext, onExit }) {
           </div>
         </Card>
       ) : (
-        <p className="flex items-center gap-2 text-sm font-semibold py-4" style={{ color: "var(--electric)" }}>
+        <p className="flex items-center gap-2 text-sm font-semibold py-4" style={{ color: "var(--electric-text)" }}>
           <CircleCheck size={18} /> Đã trả lời hết {total} câu
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-sm" style={{ color: "var(--error)" }}>
+        <p role="alert" className="mt-3 text-sm" style={{ color: "var(--error-text)" }}>
           {error}
         </p>
       )}
@@ -366,7 +366,7 @@ function verdict(percent) {
 
 function Results({ result, questions, requeued, loading, onRetryWrong, onNewRound, onChangeMode }) {
   const wrong = wrongCount(questions, result);
-  const tone = result.percent >= 80 ? "var(--electric)" : result.percent >= 50 ? "var(--sunshine-text)" : "var(--error)";
+  const tone = result.percent >= 80 ? "var(--electric-text)" : result.percent >= 50 ? "var(--sunshine-text)" : "var(--error-text)";
 
   return (
     <Card elevated padding="1.5rem">
@@ -398,9 +398,9 @@ function Results({ result, questions, requeued, loading, onRetryWrong, onNewRoun
               style={{ borderTop: i ? "1px solid var(--divider)" : "none" }}
             >
               {ok ? (
-                <Check size={16} className="shrink-0 mt-0.5" style={{ color: "var(--electric)" }} />
+                <Check size={16} className="shrink-0 mt-0.5" style={{ color: "var(--electric-text)" }} />
               ) : (
-                <X size={16} className="shrink-0 mt-0.5" style={{ color: "var(--error)" }} />
+                <X size={16} className="shrink-0 mt-0.5" style={{ color: "var(--error-text)" }} />
               )}
               <div className="min-w-0">
                 <p className="text-sm font-bold" style={{ color: "var(--ink)" }}>{q.prompt}</p>

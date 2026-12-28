@@ -53,7 +53,7 @@ function PinButton({ entryId }) {
   return (
     <div className="mt-4 flex items-center gap-3">
       <Button variant="secondary" size="sm" icon={Pin} onClick={toggle} disabled={busy}
-        style={on ? { color: "var(--electric)", borderColor: "var(--electric)" } : undefined}>
+        style={on ? { color: "var(--electric-text)", borderColor: "var(--electric)" } : undefined}>
         {pinLabel(settings, entryId)}
       </Button>
       {note && <span className="text-[13px]" style={{ color: "var(--ink-soft)" }}>{note}</span>}
@@ -95,7 +95,7 @@ export default function SavedWordDetail({ entry, onClose, pinnable = false }) {
       </div>
 
       {lookup.loading ? (
-        <div className="flex justify-center py-6" style={{ color: "var(--electric)" }}>
+        <div className="flex justify-center py-6" style={{ color: "var(--electric-text)" }}>
           <Loader2 size={20} className="animate-spin" aria-label="Đang tra từ" />
         </div>
       ) : lookup.detail ? (

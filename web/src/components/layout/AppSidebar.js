@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, setTheme } from "@/lib/ui/theme";
+import { useDialog } from "@/lib/ui/use-dialog";
 
 // Menu chia NHÓM có tiêu đề — quy ước quen thuộc của mọi ứng dụng quản lý
 // (Gmail, Notion, Linear đều làm vậy). Trước đây tất cả nằm phẳng một danh
@@ -115,7 +116,7 @@ export default function AppSidebar() {
               <img src="/favicon.png" alt="Wordly" className="w-full h-full object-cover" />
             </div>
             {!isPractice && (
-              <span className="font-black text-xl tracking-tight truncate" style={{ color: "var(--electric)" }}>Wordly</span>
+              <span className="font-black text-xl tracking-tight truncate" style={{ color: "var(--electric-text)" }}>Wordly</span>
             )}
           </button>
           <button onClick={() => setMobileOpen(false)} className="no-min-h ml-auto w-7 h-7 rounded-lg flex items-center justify-center md:hidden" style={{ color: "var(--ink-soft)" }}>
@@ -185,7 +186,7 @@ export default function AppSidebar() {
             <button
               onClick={() => router.push("/login")}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
-              style={{ color: "var(--electric)" }}
+              style={{ color: "var(--electric-text)" }}
               onMouseEnter={(e) => { e.currentTarget.style.background = "var(--hover-bg)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
@@ -200,7 +201,7 @@ export default function AppSidebar() {
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
-                style={{ color: "var(--error)" }}
+                style={{ color: "var(--error-text)" }}
                 onMouseEnter={(e) => { e.currentTarget.style.background = "var(--error-soft)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
               >
@@ -222,6 +223,7 @@ export default function AppSidebar() {
 function JournalSheet({ isOpen, onClose }) {
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const dialogRef = useDialog({ open: isOpen, onClose });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -252,7 +254,12 @@ function JournalSheet({ isOpen, onClose }) {
         onClick={onClose}
       />
       <div
-        className="fixed z-[100] animate-slide-up
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ghi chú nhanh"
+        tabIndex={-1}
+        className="fixed z-[100] animate-slide-up outline-none
           bottom-0 left-0 right-0 rounded-t-3xl px-5 pt-4
           sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2
           sm:w-full sm:max-w-sm sm:rounded-3xl sm:p-6"
@@ -267,16 +274,17 @@ function JournalSheet({ isOpen, onClose }) {
 
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <NotebookPen size={15} style={{ color: "var(--electric)" }} />
+            <NotebookPen size={15} style={{ color: "var(--electric-text)" }} />
             <span className="font-bold text-sm" style={{ color: "var(--ink)" }}>Ghi chú nhanh</span>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng"
             className="no-min-h w-8 h-8 rounded-xl flex items-center justify-center active:scale-95"
             style={{ background: "var(--hover-bg)", color: "var(--ink-soft)" }}
           >
-            <X size={14} />
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
 
@@ -326,7 +334,7 @@ function NavButton({ item, pathname, isPractice, onNavigate }) {
       title={item.label}
       style={{
         background: active ? "var(--green-subtle)" : "transparent",
-        color: active ? "var(--electric)" : "var(--ink-soft)",
+        color: active ? "var(--electric-text)" : "var(--ink-soft)",
         border: active ? "1.5px solid var(--green-subtle-border)" : "1.5px solid transparent",
       }}
       onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = "var(--hover-bg)"; }}

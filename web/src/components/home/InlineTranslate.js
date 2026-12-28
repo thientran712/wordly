@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { createQuotaKeySession } from "@/lib/translate/quota-key";
 import { canSaveText, translateErrorMessage } from "@/lib/translate/save-rules";
 import { showsLimits, remainingOf } from "@/lib/billing/pro-ui";
+import { formatNumber } from "@/lib/ui/format";
 import { openPaywall } from "@/components/pro/PaywallModal";
 import RenewalBanner from "@/components/pro/RenewalBanner";
 import { ArrowLeftRight, Volume2, X, Loader2, Search, Camera, Mic, Lock } from "lucide-react";
@@ -510,12 +511,12 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           style={{
             background: "var(--green-subtle)",
             border: "1.5px solid var(--green-subtle-border)",
-            color: "var(--electric)",
+            color: "var(--electric-text)",
           }}
         >
           <ArrowLeftRight size={15} />
         </button>
-        <span className="font-bold text-sm flex-1 text-center" style={{ color: "var(--electric)" }}>
+        <span className="font-bold text-sm flex-1 text-center" style={{ color: "var(--electric-text)" }}>
           {tgtLang}
         </span>
       </div>
@@ -551,7 +552,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
             className="w-full resize-none text-base focus:outline-none px-4 pt-3 pb-2"
             style={{
               background: "transparent",
-              color: isOverLimit ? "var(--error)" : "var(--ink)",
+              color: isOverLimit ? "var(--error-text)" : "var(--ink)",
               lineHeight: 1.7,
               minHeight: 96,
               height: "auto",
@@ -562,8 +563,8 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           {/* Char counter — only show when nearing limit */}
           {input.length > CHAR_LIMIT * 0.8 && (
             <div className="px-4 pb-1 text-right">
-              <span className="text-[11px] font-semibold tabular-nums" style={{ color: isOverLimit ? "var(--error)" : "var(--ink-ghost)" }}>
-                {input.length.toLocaleString()} / {CHAR_LIMIT.toLocaleString()}
+              <span className="text-[11px] font-semibold tabular-nums" style={{ color: isOverLimit ? "var(--error-text)" : "var(--ink-ghost)" }}>
+                {formatNumber(input.length)} / {formatNumber(CHAR_LIMIT)}
               </span>
             </div>
           )}
@@ -596,7 +597,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                   className="no-min-h relative w-8 h-8 flex items-center justify-center rounded-xl active:scale-95 transition-all"
                   style={{
                     background: isRecording ? "var(--error-soft)" : "var(--hover-bg)",
-                    color: isRecording ? "var(--error)" : "var(--ink-soft)",
+                    color: isRecording ? "var(--error-text)" : "var(--ink-soft)",
                   }}
                   title={isRecording ? "Dừng ghi âm" : voiceLeft === 0 ? "Hết lượt dịch giọng nói hôm nay" : "Ghi âm để dịch"}
                 >
@@ -646,7 +647,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                 className="no-min-h px-2 h-8 rounded-xl text-[11px] font-bold active:scale-95 transition-all"
                 style={{
                   background: saved ? "var(--green-subtle)" : "var(--hover-bg)",
-                  color: saved ? "var(--electric)" : "var(--ink-soft)",
+                  color: saved ? "var(--electric-text)" : "var(--ink-soft)",
                   border: saved ? "1px solid var(--green-subtle-border)" : "1px solid transparent",
                 }}
                 title={saved ? "Đã lưu — sẽ có trong ôn tập" : "Lưu để ôn tập sau"}
@@ -655,7 +656,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
               </button>
             )}
             {suggLoading && (
-              <Loader2 size={11} className="animate-spin" style={{ color: "var(--electric)" }} />
+              <Loader2 size={11} className="animate-spin" style={{ color: "var(--electric-text)" }} />
             )}
             {input && (
               <button
@@ -670,12 +671,12 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           </div>
 
           {(imageError || voiceError || translateError) && (
-            <p role="alert" className="px-4 pb-3 text-xs" style={{ color: "var(--error)" }}>
+            <p role="alert" className="px-4 pb-3 text-xs" style={{ color: "var(--error-text)" }}>
               {imageError || voiceError || translateError}
             </p>
           )}
           {sentenceLeft !== null && sentenceLeft <= 2 && (
-            <p className="px-4 pb-3 text-xs" style={{ color: sentenceLeft === 0 ? "var(--duo-orange)" : "var(--ink-soft)" }}>
+            <p className="px-4 pb-3 text-xs" style={{ color: sentenceLeft === 0 ? "var(--orange-text)" : "var(--ink-soft)" }}>
               {sentenceLeft === 0 ? "Hết lượt dịch câu hôm nay" : `Còn ${sentenceLeft} lượt dịch câu hôm nay`}
             </p>
           )}
@@ -706,18 +707,18 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                     style={{
                       borderTop: i > 0 ? "1px solid var(--divider)" : "none",
                       background: "transparent",
-                      color: isExact ? "var(--electric)" : "var(--ink)",
+                      color: isExact ? "var(--electric-text)" : "var(--ink)",
                       minHeight: 44,
                     }}
                     onMouseEnter={e => e.currentTarget.style.background = "var(--hover-bg)"}
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                   >
-                    <Search size={12} style={{ color: isExact ? "var(--electric)" : "var(--ink-ghost)", flexShrink: 0 }} />
+                    <Search size={12} style={{ color: isExact ? "var(--electric-text)" : "var(--ink-ghost)", flexShrink: 0 }} />
                     <span className="flex-1">{word}</span>
                     {isExact && (
                       <span
                         className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background: "var(--green-subtle)", color: "var(--electric)" }}
+                        style={{ background: "var(--green-subtle)", color: "var(--electric-text)" }}
                       >
                         Xem nghĩa chi tiết
                       </span>
@@ -726,7 +727,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                       onMouseDown={e => e.preventDefault()}
                       onClick={e => { e.stopPropagation(); speak(word); }}
                       className="p-1.5 rounded-lg opacity-40 hover:opacity-100 active:scale-90 transition-all no-min-h"
-                      style={{ color: "var(--electric)" }}
+                      style={{ color: "var(--electric-text)" }}
                     >
                       <Volume2 size={13} />
                     </button>
@@ -740,7 +741,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           {(detailLoading || wordDetail || detailError) && (
             <div className="hidden sm:block border-t px-4 py-3" style={{ borderColor: "var(--divider)" }}>
               {detailLoading ? (
-                <div className="flex items-center gap-2" style={{ color: "var(--electric)" }}>
+                <div className="flex items-center gap-2" style={{ color: "var(--electric-text)" }}>
                   <Loader2 size={13} className="animate-spin" />
                   <span className="text-xs">Đang tra từ điển...</span>
                 </div>
@@ -750,7 +751,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                   <button
                     onClick={() => { dictCache.delete(detailWord); loadWordDetail(detailWord); }}
                     className="text-xs font-bold underline"
-                    style={{ color: "var(--electric)" }}
+                    style={{ color: "var(--electric-text)" }}
                   >
                     Thử lại
                   </button>
@@ -768,11 +769,11 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
           style={{ background: "var(--whisper)", minWidth: 0, flex: 1, minHeight: 96 }}
         >
           {isOverLimit ? (
-            <p className="text-sm font-semibold" style={{ color: "var(--error)", lineHeight: 1.7 }}>
-              ⚠️ Văn bản quá dài — tối đa {CHAR_LIMIT.toLocaleString()} ký tự.
+            <p className="text-sm font-semibold" style={{ color: "var(--error-text)", lineHeight: 1.7 }}>
+              ⚠️ Văn bản quá dài — tối đa {formatNumber(CHAR_LIMIT)} ký tự.
             </p>
           ) : isTranslating ? (
-            <div className="flex items-center gap-2 pt-1" style={{ color: "var(--electric)" }}>
+            <div className="flex items-center gap-2 pt-1" style={{ color: "var(--electric-text)" }}>
               <Loader2 size={14} className="animate-spin" />
               <span className="text-sm">Đang dịch...</span>
             </div>
@@ -791,7 +792,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
         {(detailLoading || wordDetail || detailError) && (
           <div className="sm:hidden border-t px-4 py-3" style={{ borderColor: "var(--divider)" }}>
             {detailLoading ? (
-              <div className="flex items-center gap-2" style={{ color: "var(--electric)" }}>
+              <div className="flex items-center gap-2" style={{ color: "var(--electric-text)" }}>
                 <Loader2 size={13} className="animate-spin" />
                 <span className="text-xs">Đang tra từ điển...</span>
               </div>
@@ -801,7 +802,7 @@ export default function InlineTranslate({ onTranslated, initialPick, isLoggedIn 
                   <button
                     onClick={() => { dictCache.delete(detailWord); loadWordDetail(detailWord); }}
                     className="text-xs font-bold underline"
-                    style={{ color: "var(--electric)" }}
+                    style={{ color: "var(--electric-text)" }}
                   >
                     Thử lại
                   </button>

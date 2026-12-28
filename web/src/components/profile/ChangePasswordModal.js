@@ -33,7 +33,7 @@ export default function ChangePasswordModal({ onClose }) {
     <Modal onClose={onClose} maxWidth="24rem">
       <h2 className="text-xl font-bold mb-5 pr-8" style={{ color: "var(--ink)" }}>Đổi mật khẩu</h2>
       {done ? (
-        <p className="flex items-center gap-2 font-bold py-4" style={{ color: "var(--electric)" }}>
+        <p className="flex items-center gap-2 font-bold py-4" style={{ color: "var(--electric-text)" }}>
           <Check size={20} /> Mật khẩu đã được cập nhật!
         </p>
       ) : (
@@ -54,7 +54,7 @@ export default function ChangePasswordModal({ onClose }) {
             <Input type={show ? "text" : "password"} value={confirm} onChange={(e) => setConfirm(e.target.value)}
               placeholder="Nhập lại mật khẩu" required />
           </label>
-          {error && <p role="alert" className="text-sm" style={{ color: "var(--error)" }}>{error}</p>}
+          {error && <p role="alert" className="text-sm" style={{ color: "var(--error-text)" }}>{error}</p>}
           <Button type="submit" size="lg" fullWidth disabled={busy}>{busy ? "Đang lưu..." : "Lưu mật khẩu mới"}</Button>
         </form>
       )}

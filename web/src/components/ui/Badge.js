@@ -2,8 +2,8 @@
 
 const TONE_STYLES = {
   neutral: { background: "var(--hover-bg)", color: "var(--ink-soft)", border: "1px solid var(--card-border)" },
-  accent: { background: "var(--green-subtle)", color: "var(--electric)", border: "1px solid var(--green-subtle-border)" },
-  error: { background: "var(--error-soft)", color: "var(--error)", border: "1px solid var(--error-border)" },
+  accent: { background: "var(--green-subtle)", color: "var(--electric-text)", border: "1px solid var(--green-subtle-border)" },
+  error: { background: "var(--error-soft)", color: "var(--error-text)", border: "1px solid var(--error-border)" },
   warning: { background: "var(--sunshine-soft)", color: "var(--sunshine-text)", border: "1px solid var(--sunshine-border)" },
   // Wordly Pro: cam → vàng như ProBadge iOS; chỉ dùng cho Pro
   pro: { background: "linear-gradient(90deg, var(--duo-orange), var(--duo-yellow))", color: "#FFFFFF", border: "1px solid transparent" },
