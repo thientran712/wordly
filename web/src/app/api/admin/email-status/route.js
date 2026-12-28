@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateCronSecret } from "@/lib/auth/validate-cron-secret";
+import { listAllAuthUsers } from "@/lib/admin/list-all-auth-users";
 
 export async function GET(request) {
   const authHeader = request.headers.get("authorization");
@@ -19,11 +20,18 @@ export async function GET(request) {
     .from("profiles")
     .select("id, email, name, timezone");
 
-  const { data: authData } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+  // Mọi trang — một trang 1000 thì quá 1000 người dùng là thiếu email
+  let authUsers;
+  try {
+    authUsers = await listAllAuthUsers(supabase);
+  } catch (e) {
+    console.error("[admin/email-status]", e.message);
+    return Response.json({ error: "Không tải được danh sách người dùng" }, { status: 500 });
+  }
   const { data: words } = await supabase.from("words").select("id, word");
 
   const profileMap = Object.fromEntries((profiles || []).map(p => [p.id, p]));
-  const authMap = Object.fromEntries((authData?.users || []).map(u => [u.id, u]));
+  const authMap = Object.fromEntries(authUsers.map(u => [u.id, u]));
   const wordMap = Object.fromEntries((words || []).map(w => [w.id, w.word]));
 
   const rows = (prefs || []).map(pref => {
