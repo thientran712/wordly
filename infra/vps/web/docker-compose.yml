@@ -4,6 +4,7 @@ services:
     image: wordly-web:${IMAGE_TAG:?}
     pull_policy: never
     restart: unless-stopped
+    mem_limit: 512m   # VPS Contabo dùng chung với Classora — chặn web phình RAM
     env_file: .env
     ports:
       - "127.0.0.1:${HOST_PORT:?}:3000"

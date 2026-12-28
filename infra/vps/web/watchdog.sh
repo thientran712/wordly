@@ -55,7 +55,8 @@ else
 fi
 
 # 6. Sao lưu DB mới
-latest=$(ls -t "$BACKUP_DIR"/db-*.sql.gz 2>/dev/null | head -1)
+# backup.sh cũ ghi db-*.sql.gz; backup-age.sh (VPS Contabo) ghi db-*.dump.age
+latest=$(ls -t "$BACKUP_DIR"/db-*.sql.gz "$BACKUP_DIR"/db-*.dump.age 2>/dev/null | head -1)
 if [ -z "$latest" ]; then
   problems+=("Không có bản sao lưu DB nào")
 else
@@ -63,7 +64,7 @@ else
   [ "$bage" -gt "$BACKUP_MAX_H" ] && problems+=("Bản sao lưu DB mới nhất đã ${bage} giờ ($(basename "$latest"))")
   [ "$(stat -c %s "$latest")" -lt 100000 ] && problems+=("Bản sao lưu $(basename "$latest") nhỏ bất thường ($(stat -c %s "$latest") byte)")
 fi
-# Bản chép lên R2 (offsite) — chỉ kiểm khi đã bật (backup-offsite.sh ghi dấu)
+# Bản chép lên R2 (offsite) — chỉ kiểm khi đã bật (backup-age.sh ghi dấu sau khi đẩy R2)
 if [ -f "$STATE_DIR/offsite-ok" ]; then
   oage=$(( ( $(date +%s) - $(stat -c %Y "$STATE_DIR/offsite-ok") ) / 3600 ))
   [ "$oage" -gt "$BACKUP_MAX_H" ] && problems+=("Bản sao lưu trên R2 đã ${oage} giờ chưa cập nhật")
