@@ -24,6 +24,8 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 | `supabase/docker-compose.mem.yml` | `/opt/wordly/prod/supabase/` (chỉ trên VPS) | Giới hạn RAM từng container Supabase (tổng ~2,5 GB); bật bằng `COMPOSE_FILE=docker-compose.yml:docker-compose.mem.yml` trong `.env` |
 | `web/docker-compose.yml` | `/opt/wordly/prod/web/docker-compose.yml` | Container Next.js |
 | `web/send-emails-cron.sh` | `/opt/wordly/prod/web/send-emails-cron.sh` | Cron `*/5 * * * *` (`deploy-wordly`) gọi `POST /api/cron/send-emails` — thay Inngest sleepUntil, xem `web/src/lib/email/cron-send-emails.js`; chạy cả email và push (`web/src/lib/push/cron-send-push.js`), phản hồi `{ email, push }` |
+| `web/cron-log-check.sh` | `/opt/wordly/prod/web/cron-log-check.sh` | watchdog gọi để đọc log cron nhắc ôn: fatal → báo ngay; failed/budget_exhausted/job lỗi → khi 3 lượt liên tiếp |
+| `logrotate/wordly` | `/etc/logrotate.d/wordly` | Xoay log cron (`/opt/wordly/prod/web/*.log`, `backup.log`) hằng tuần, giữ 8, nén. Cài bằng root: `install -m 644 wordly /etc/logrotate.d/wordly && logrotate -d /etc/logrotate.d/wordly` |
 | `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` | **Contabo**: 2 vhost app + api trong một file, 1 cert 2 tên (certbot), `server_tokens off` cả khối 443 lẫn 80, upstream `wordly_web` ở `/etc/nginx/conf.d/wordly-upstream.conf` |
 | `nginx/wordly.prod.webapp.conf` | `/etc/nginx/sites-available/wordly.prod.webapp.conf` | vhost `app.wordly.skillproof.work`, SSL do certbot tự quản |
 | `nginx/wordly.prod.api.conf` | `/etc/nginx/sites-available/wordly.prod.api.conf` | vhost `api.wordly.skillproof.work` |

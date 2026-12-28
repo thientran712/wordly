@@ -9,6 +9,8 @@
 set -uo pipefail
 log="$1"; runs="${2:-3}"
 
+# Log rỗng (vừa logrotate copytruncate) → chưa có gì để xét; tuổi log watchdog kiểm riêng.
+[ -s "$log" ] || exit 0
 last=$(tail -n 1 "$log")
 if ! printf '%s' "$last" | jq -e 'type == "object"' >/dev/null 2>&1; then
   echo "Cron nhắc ôn lần gần nhất trả nội dung không phải JSON (web lỗi?)"

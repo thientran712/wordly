@@ -57,3 +57,9 @@ test("dòng cuối không phải JSON → báo", () => {
 test("log ít hơn N dòng → chỉ xét lượt cuối", () => {
   assert.deepEqual(check([ok({ failed: 1 })]), []);
 });
+
+test("log rỗng (vừa logrotate copytruncate) → không báo; watchdog đã kiểm tuổi log riêng", () => {
+  const f = join(dir, "empty");
+  writeFileSync(f, "");
+  assert.equal(execFileSync("bash", [SCRIPT, f, "3"], { encoding: "utf8" }), "");
+});
