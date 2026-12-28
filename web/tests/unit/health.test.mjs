@@ -33,7 +33,11 @@ test("deep: DB lỗi → ok false, db error (route trả 503)", async () => {
 });
 
 test("deep: DB treo → hết hạn sau timeoutMs, ok false", async () => {
-  const hang = (t, signal) => new Promise((resolve) => signal.addEventListener("abort", () => resolve({ data: null, error: { message: "aborted" } })));
+  // Timer AbortSignal.timeout() là unref — giữ event loop bằng timer ref tới khi abort (Node 22 CI)
+  const hang = (t, signal) => new Promise((resolve) => {
+    const keepAlive = setTimeout(() => {}, 10_000);
+    signal.addEventListener("abort", () => { clearTimeout(keepAlive); resolve({ data: null, error: { message: "aborted" } }); });
+  });
   const t0 = Date.now();
   const r = await deepHealth(dbClient(hang), {}, { timeoutMs: 30 });
   assert.equal(r.ok, false);
