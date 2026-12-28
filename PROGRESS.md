@@ -3,6 +3,13 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 28/12/2026 — iOS 1.0.3 (27) ĐÃ UPLOAD TestFlight
+
+- Archive từ main `ec1f5c0` + nâng phiên bản (PR #89; 1.0.2 đã phát hành nên phải lên 1.0.3). Upload 14:26, Apple xử lý xong → nhóm nội bộ "Team" (1 lời mời), như các build trước; nhóm ngoài "Team Thiện" không thêm.
+- Kiểm IPA: app + widget 1.0.3 (27), `aps-environment = production`, `get-task-allow = false`, AdMob ID thật, 0 cờ xem trước, server `api.wordly`.
+- Cảnh báo khi upload (không chặn): thiếu dSYM GoogleMobileAds/UMP; từ 04/2027 phải build bằng Xcode 27 (SDK iOS 27).
+- **Lần upload sau: build 28.**
+
 ### 28/12/2026 — Nhắc gia hạn Pro mua trên web — ĐÃ LÊN PRODUCTION (PR #87, `852dbb9`)
 
 - **Bối cảnh (kiểm production 28/12, chỉ đọc):** Pro web (SePay) là trả một lần, KHÔNG tự trừ tiền; Pro Apple tự gia hạn. `web_pro` chỉ có 2 tài khoản của chủ dự án. Người dùng thật duy nhất có gói Apple tháng (`99d6e71a…`, Production): hết kỳ 15/12, Apple trừ tiền thất bại → ân hạn tới 31/12 (`auto_renew=t`, `in_grace=t`). **Sau 31/12 xem lại dòng này** để biết thông báo Apple có tới Contabo không (chưa thấy thông báo nào từ khi chuyển 23/12).
