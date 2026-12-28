@@ -41,3 +41,17 @@ http://127.0.0.1:54324.
 - Web: `web/scripts/dev-local.sh` → http://localhost:49697. `next dev` **từ chối** chạy nếu
   `NEXT_PUBLIC_SUPABASE_URL` không phải local (xem `web/.env.example`).
 - iOS: bản Debug trỏ local sẵn (xem `mobile/ios/README.md`).
+
+## Diễn tập khôi phục backup production (trên Mac)
+
+`infra/vps/supabase/restore-drill.sh` — giải mã bản `db-*.dump.age` (khoá riêng
+`~/Documents/keys/wordly-backup-age.key`), khôi phục vào container Postgres TẠM (image
+`supabase/postgres` cùng bản VPS, cổng 54399 — không đụng Supabase local), in số dòng bảng
+chính + bảng chưa bật RLS, rồi (tuỳ chọn) áp migration đang chờ để thử trên dữ liệu thật:
+
+```bash
+infra/vps/supabase/restore-drill.sh --file ~/Downloads/db-20261228-020000.dump.age --since 20261228000200
+```
+
+Không có `--file` thì tự tải bản mới nhất bằng `rclone` (remote `r2:wordly-backups/prod`, cần
+cấu hình rclone trên Mac). Nên chạy mỗi tháng và trước migration lớn.
