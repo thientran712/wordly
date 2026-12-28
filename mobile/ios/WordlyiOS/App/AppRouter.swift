@@ -31,7 +31,9 @@ final class AppRouter: ObservableObject {
     @Published var widgetWord: WidgetDeepLink?
 
     /// `wordly://word?...` từ widget → tab Từ vựng, đúng chế độ, mở popup từ đó.
+    /// `wordly://pro` (push nhắc gia hạn Pro) → tab Cá nhân.
     func open(_ url: URL) {
+        if ProRenewal.isProLink(url) { selectedTab = .profile; return }
         guard let link = WidgetDeepLink(url: url) else { return }
         vocabMode = link.fromBank ? .topics : .saved
         selectedTab = .vocab

@@ -14,9 +14,11 @@ enum PushLogic {
         return now.timeIntervalSince(lastSync) >= resyncInterval
     }
 
-    /// `userInfo["link"]` → URL chỉ khi đúng dạng link widget `wordly://word?...`.
+    /// `userInfo["link"]` → URL chỉ khi đúng dạng link widget `wordly://word?...`
+    /// hoặc link nhắc gia hạn Pro `wordly://pro`.
     static func linkURL(from userInfo: [AnyHashable: Any]) -> URL? {
-        guard let s = userInfo["link"] as? String, let url = URL(string: s), WidgetDeepLink(url: url) != nil else { return nil }
+        guard let s = userInfo["link"] as? String, let url = URL(string: s) else { return nil }
+        guard WidgetDeepLink(url: url) != nil || ProRenewal.isProLink(url) else { return nil }
         return url
     }
 

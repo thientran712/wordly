@@ -3,6 +3,15 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 28/12/2026 — Nhắc gia hạn Pro mua trên web (branch `feat/pro-renewal-reminder`, CHƯA commit/deploy)
+
+- **Bối cảnh (kiểm production 28/12, chỉ đọc):** Pro web (SePay) là trả một lần, KHÔNG tự trừ tiền; Pro Apple tự gia hạn. `web_pro` chỉ có 2 tài khoản của chủ dự án. Người dùng thật duy nhất có gói Apple tháng (`99d6e71a…`, Production): hết kỳ 15/12, Apple trừ tiền thất bại → ân hạn tới 31/12 (`auto_renew=t`, `in_grace=t`). **Sau 31/12 xem lại dòng này** để biết thông báo Apple có tới Contabo không (chưa thấy thông báo nào từ khi chuyển 23/12).
+- **Làm (chủ dự án duyệt "làm cho cả 2 web và app"):** Pro web hết hạn trong 3 ngày và không có gói Apple/gift che phủ → cron 5 phút (`/api/cron/send-emails`, job `renewal`) gửi email Resend (link `/pro`) + push iOS (`wordly://pro`) MỘT lần mỗi mốc hạn (bảng `web_pro_reminders`, INSERT = giành quyền). Web: thanh nhắc trên trang chủ + dòng cam ở thẻ Pro trang Cá nhân. iOS: push mở tab Cá nhân; dòng Pro ghi "Pro hết hạn sau N ngày (dd/MM)" — không nhắc web/chuyển khoản (App Store 3.1.1).
+- File: `web/src/lib/billing/renewal-reminder.js` (logic), `renewal-senders.js` (Resend/FCM), `components/pro/RenewalBanner.js`, migration `supabase/migrations/20261228000100_web_pro_reminders.sql` (hàm `due_web_pro_reminders`, chỉ service role), iOS `ProRenewal` trong `ProLogic.swift`.
+- **Kiểm chứng:** web `npm test` 782 pass / 0 fail (53 RLS bị huỷ — Docker Desktop trên Mac lỗi API 500, có từ trước); `next build` Compiled successfully; eslint sạch (2 lỗi `set-state-in-effect` ở `InlineTranslate.js` có từ trước). iOS 335/335 test xanh (máy ảo `Wordly-Test`). Migration chạy trên Postgres 16 tạm (bảng giả lập auth.users/profiles/entitlements/web_pro): đúng 11 ca khớp bản JS, `authenticated` bị từ chối gọi hàm.
+- **Chưa kiểm:** gửi email/push thật; migration chưa chạy trên production (CẦN DUYỆT); iOS cần build mới mới có link `wordly://pro` (bản cũ bấm push chỉ mở app). Lần gửi lỗi (Resend/FCM) không tự gửi lại — xem cột `error` trong `web_pro_reminders`.
+- **Thứ tự lên production:** chạy migration → deploy web. Deploy trước thì job `renewal` báo lỗi RPC trong log cron nhưng push nhắc ôn vẫn chạy (lỗi tách riêng).
+
 ### 04/12/2026 (tối) — KẾT PHIÊN. Việc mở đầu phiên 05/12
 
 1. **Kiểm VPS sau khi khởi động lại** (hẹn `shutdown -r` 17:00 UTC 04/12 = 00:00 05/12 giờ VN): `uptime`, mọi container lên (`docker ps`), `https://app.wordly.skillproof.work/api/health` đúng `b5e7f12`, `/` 200, app iOS gọi API bình thường, log web 0 lỗi.

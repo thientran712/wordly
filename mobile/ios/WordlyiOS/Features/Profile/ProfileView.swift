@@ -23,6 +23,7 @@ struct ProfileView: View {
 
     private var proSubtitle: String {
         guard pro.isPro else { return "Nâng cấp" }
+        if let soon = ProRenewal.subtitle(pro.status) { return soon }
         if let d = ProDates.display(pro.status.expiresAt) { return "Đang dùng Pro đến \(String(d.prefix(5)))" }
         return "Đang dùng Pro"
     }

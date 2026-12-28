@@ -31,3 +31,10 @@ test("canChangePassword: chỉ tài khoản email", () => {
   assert.equal(canChangePassword("google"), false);
   assert.equal(canChangePassword("apple"), false);
 });
+
+test("proCardState: Pro web sắp hết (≤ 3 ngày) → có dòng nhắc gia hạn", () => {
+  const now = new Date("2027-01-26T03:00:00Z");
+  assert.deepEqual(proCardState({ pro: true, expires_at: "2027-01-28T03:21:37Z", source: "web" }, now),
+    { kind: "pro", until: "28/01/2027", renew: true, soon: "Hết hạn sau 2 ngày (28/01) — gói web không tự gia hạn" });
+  assert.equal(proCardState({ pro: true, expires_at: "2027-01-28T03:21:37Z", source: "app_store" }, now).soon, undefined);
+});
