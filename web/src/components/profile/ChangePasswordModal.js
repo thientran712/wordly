@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { MIN_PASSWORD, newPasswordError } from "@/lib/auth/password-reset";
 
 export default function ChangePasswordModal({ onClose }) {
   const [password, setPassword] = useState("");
@@ -19,8 +20,8 @@ export default function ChangePasswordModal({ onClose }) {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) { setError("Mật khẩu phải có ít nhất 6 ký tự"); return; }
-    if (password !== confirm) { setError("Mật khẩu xác nhận không khớp"); return; }
+    const pwErr = newPasswordError(password, confirm);
+    if (pwErr) { setError(pwErr); return; }
     setBusy(true);
     const { error: err } = await createClient().auth.updateUser({ password });
     setBusy(false);
@@ -42,7 +43,7 @@ export default function ChangePasswordModal({ onClose }) {
             Mật khẩu mới
             <div className="relative">
               <Input type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)}
-                placeholder="Tối thiểu 6 ký tự" autoFocus required className="pr-10" />
+                placeholder={`Tối thiểu ${MIN_PASSWORD} ký tự`} autoFocus required className="pr-10" />
               <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                 className="no-min-h absolute right-3 top-1/2 -translate-y-1/2 p-1" style={{ color: "var(--ink-soft)" }}>
                 {show ? <EyeOff size={15} /> : <Eye size={15} />}

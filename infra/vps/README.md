@@ -107,6 +107,36 @@ SMTP_SENDER_NAME=Wordly
 - Trước 11/10/2026 giá trị là mặc định upstream (`supabase-mail`, container không
   tồn tại) → mọi email auth đều lỗi từ lúc migrate.
 
+## Mật khẩu tối thiểu + CAPTCHA (GoTrue)
+
+**Mật khẩu ≥ 8 ký tự** (28/12/2026): `GOTRUE_PASSWORD_MIN_LENGTH: "8"` trong
+`supabase/docker-compose.yml` (service `auth`). Chỉ áp khi đăng ký / đặt mật khẩu
+mới — tài khoản cũ 6–7 ký tự vẫn đăng nhập được. Web (`lib/auth/password-reset.js`)
+và iOS (`ResetPasswordLogic.minPasswordLength`) kiểm ≥ 8 trước để báo lỗi tiếng Việt.
+Local: `supabase/config.toml` `minimum_password_length = 8` (cần `supabase stop/start`).
+
+Áp lên VPS (sau khi bản web/iOS có kiểm 8 ký tự đã chạy — không thì người dùng
+gặp lỗi `weak_password` chung chung):
+
+```bash
+cd /opt/wordly/prod/supabase
+# chép docker-compose.yml mới (hoặc thêm dòng GOTRUE_PASSWORD_MIN_LENGTH vào service auth)
+docker compose up -d --no-deps --force-recreate auth   # restart không đọc lại env
+```
+
+**CAPTCHA (Cloudflare Turnstile) — CHƯA bật, chỉ thiết kế:**
+- Cần: tài khoản Cloudflare Turnstile (miễn phí) → site key + secret.
+- GoTrue: `GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, `GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile`,
+  `GOTRUE_SECURITY_CAPTCHA_SECRET=<secret>`. Khi bật, GoTrue đòi `captcha_token`
+  cho signup/đăng nhập mật khẩu/OTP/reset.
+- Web: widget Turnstile trên form đăng ký/đăng nhập/quên mật khẩu, gửi
+  `options.captchaToken` vào `supabase.auth.*`.
+- iOS: SDK không có Turnstile native → WKWebView nhỏ lấy token, truyền
+  `captchaToken` vào `supabase-swift`. **Phải phát hành bản iOS có captcha TRƯỚC
+  khi bật ở GoTrue** — bật sớm thì bản iOS cũ không đăng ký/đăng nhập được.
+- Thứ tự: web + iOS gửi token (GoTrue chưa bật vẫn bỏ qua token) → đa số người
+  dùng lên bản mới → bật GoTrue.
+
 ## Crontab trên `deploy-wordly` (VPS)
 
 ```
