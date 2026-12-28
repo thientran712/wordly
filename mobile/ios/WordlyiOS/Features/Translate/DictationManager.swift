@@ -56,9 +56,9 @@ final class DictationManager: NSObject, ObservableObject {
             try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
             try session.setActive(true, options: .notifyOthersOnDeactivation)
 
-            recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
-            guard let recognitionRequest else { return }
-            recognitionRequest.shouldReportPartialResults = true
+            // Trên máy khi iOS hỗ trợ ngôn ngữ (thường en-US; vi-VN nhiều máy không) — SpeechRecognitionPolicy
+            let recognitionRequest = SpeechRecognitionPolicy.makeRequest(for: recognizer)
+            self.recognitionRequest = recognitionRequest
 
             let inputNode = audioEngine.inputNode
             let format = inputNode.outputFormat(forBus: 0)

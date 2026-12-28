@@ -61,7 +61,7 @@ async function sendForSlot(supabase, { user_id, slot_id }) {
   if (!email) return { skipped: "no email" };
   const name = profile?.name || email.split("@")[0] || "there";
 
-  const result = await sendDailyWordEmail({ to: email, userName: name, words, journal });
+  const result = await sendDailyWordEmail({ to: email, userId: user_id, userName: name, words, journal });
 
   const entryIds = [...words.map(w => w.id), ...(journal ? [journal.id] : [])];
   await supabase.from("email_log").insert({

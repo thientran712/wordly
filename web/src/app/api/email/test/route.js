@@ -25,6 +25,7 @@ export async function POST() {
 
   const result = await sendDailyWordEmail({
     to: user.email,
+    userId: user.id,
     userName: profile?.name || user.email.split("@")[0],
     words: content.words,
     journal: content.journal,

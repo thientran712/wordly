@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <LegalSection heading="Dữ liệu chỉ xử lý rồi bỏ, không lưu">
         <ul className="list-disc pl-5 flex flex-col gap-1">
           <li><b>Ảnh</b> bạn chụp để dịch chữ — gửi tới dịch vụ nhận diện chữ, trả kết quả ngay, không lưu lại.</li>
-          <li><b>Giọng nói</b> khi dịch bằng giọng nói trên iOS — nhận dạng ngay trên máy bằng Apple Speech, không gửi về máy chủ Wordly.</li>
+          <li><b>Giọng nói</b> khi dịch bằng giọng nói hoặc luyện nói trên iOS — nhận dạng bằng Apple Speech: ngay trên máy khi iPhone hỗ trợ ngôn ngữ đó (thường là tiếng Anh); nếu máy không hỗ trợ, iOS gửi âm thanh tới máy chủ nhận dạng của Apple. Wordly chỉ nhận chữ, không nhận âm thanh.</li>
         </ul>
       </LegalSection>
 
