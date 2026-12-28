@@ -1,11 +1,12 @@
 "use client";
 
 // Trang Cá nhân — bản web của ProfileView.swift (spec 2026-12-03 §3, Task E):
-// đầu trang hồ sơ → thẻ Pro → Học & nhắc → Giao diện → Tài khoản → Xoá tài khoản.
+// đầu trang hồ sơ → thẻ Pro → Học & nhắc → Giao diện → Tài khoản (có "Tải dữ
+// liệu của tôi" — GET /api/account/export) → Xoá tài khoản.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, BookOpen, Crown, FileText, HelpCircle, KeyRound, LogOut, Shield } from "lucide-react";
+import { Bell, BookOpen, Crown, Download, FileText, HelpCircle, KeyRound, LogOut, Shield } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -22,6 +23,22 @@ import { pinnableWords, wordSourceSummary } from "@/lib/word-source/ui";
 
 const THEMES = [{ key: "light", label: "Sáng" }, { key: "dark", label: "Tối" }];
 const PROVIDER_LABEL = { google: "Đăng nhập bằng Google", apple: "Đăng nhập bằng Apple" };
+
+/** Tải bản xuất dữ liệu cá nhân (GET /api/account/export) về máy. */
+async function downloadMyData() {
+  const res = await fetch("/api/account/export");
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || "Không tải được dữ liệu, thử lại sau");
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") || "")?.[1] || "wordly-data.json";
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
 
@@ -48,6 +65,8 @@ export default function ProfilePage() {
   const [billing, setBilling] = useState(null);
   const [summaries, setSummaries] = useState(["", ""]);
   const [modal, setModal] = useState(null); // "edit" | "password" | "delete"
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   const fetchProfile = () =>
     loadProfile().then((d) => { setData(d); setFailed(false); }).catch(() => setFailed(true));
@@ -58,6 +77,13 @@ export default function ProfilePage() {
     getJson("/api/billing/status").then(setBilling).catch(() => setBilling({}));
     loadSummaries().then(setSummaries);
   }, []);
+
+  const exportData = () => {
+    if (exporting) return;
+    setExporting(true);
+    setExportError("");
+    downloadMyData().catch((e) => setExportError(e.message)).finally(() => setExporting(false));
+  };
 
   const retry = () => { setFailed(false); fetchProfile(); };
 
@@ -173,6 +199,13 @@ export default function ProfilePage() {
         <SettingRow icon={FileText} iconColor="var(--ink-soft)" title="Điều khoản sử dụng" href="/terms" />
         <SettingRow icon={Shield} iconColor="var(--duo-blue)" title="Chính sách quyền riêng tư" href="/privacy" />
         <SettingRow icon={HelpCircle} title="Hỗ trợ & liên hệ" href="/support" />
+        <SettingRow
+          icon={Download}
+          iconColor="var(--duo-blue)"
+          title="Tải dữ liệu của tôi"
+          subtitle={exportError || (exporting ? "Đang chuẩn bị tệp…" : "Tệp JSON gồm mọi dữ liệu Wordly lưu về bạn")}
+          onClick={exportData}
+        />
         <SettingRow icon={LogOut} iconColor="var(--ink-soft)" title="Đăng xuất" onClick={signOut} />
       </SettingGroup>
 
