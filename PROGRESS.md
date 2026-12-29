@@ -3,6 +3,19 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 29/12/2026 — NFR đợt 3 (các mục "Chờ quyết định" chủ dự án duyệt "okay hết"): ĐÃ LÊN PRODUCTION
+
+- **#104** GA web chỉ nạp sau khi đồng ý: banner Đồng ý/Từ chối (không modal), "Cài đặt cookie" ở `/privacy` để đổi ý, Consent Mode v2 (quảng cáo luôn denied), rút đồng ý → `ga-disable` + xoá cookie `_ga*`. Logic: `web/src/lib/privacy/analytics-consent.js`.
+- **#105** `translate_history`: trigger `translate_history_save_gate` — lưu/khôi phục từ chỉ qua `save_translation`/`restore_translations` (nay SECURITY DEFINER). Đã kiểm: không bản iOS/web nào ghi thẳng bảng.
+- **#106** xoá `/api/widget/log-shown` (iOS ngừng gọi từ build 18; app cũ gọi bằng `try?` nên bỏ qua lỗi); hạn giữ `usage_daily` 90 ngày, `app_activity_daily` 400 ngày (job `dailyStats` trong cron, lượt đầu mỗi giờ; tính năng đọc xa nhất 37 ngày); xoá cột `email_preferences.unsubscribe_token`. iOS: xoá hàm `logWidgetShown` không ai gọi → vào build 28.
+- **#107** hạn mức do DB quyết: bảng `quota_limits` (free 30/5/5/1/1) + `quota_settings.enforced`; `consume_quota`/`reserve_quota`/`save_translation`/`restore_translations` dùng `LEAST(p_limit, hạn mức DB)`. Pro (`is_pro`) không giới hạn ở DB.
+- **QUY ƯỚC MỚI:** đổi hạn mức miễn phí → sửa **cả** `FREE_LIMITS` (`web/src/lib/billing/plan.js`) **và** bảng `quota_limits`. Bật/tắt thu phí → đổi **cả** env `BILLING_ENFORCE` **và** `quota_settings.enforced`.
+- **Migration đã chạy prod** (`migrate.sh`; `pg_dump` trước: `/var/backups/wordly/prod/pre-nfr-batch3-*.dump`, `pre-quota-limits-*.dump`): `20261229010000_translate_history_save_gate`, `20261229020000_daily_stats_ttl`, `20261229020100_drop_unsubscribe_token`, `20261229030000_quota_limits_server`. `schema_versions` = 52.
+- **Deploy** `3b12a11` (#104–#106; #107 chỉ đổi chú thích JS, chưa deploy — không cần). `check-migrations`: "migrations ok (51 file)".
+- **Kiểm chứng:** CI xanh cả 4 PR (RLS thật trên CI). Sau deploy: health `db:ok`, trang chính 200, HTML đầu không có `googletagmanager`, log web 0 lỗi, watchdog 0 sự cố; job `dailyStats` lượt 08:00 chạy sạch (xoá 0 — dữ liệu mới có từ 16/10). Trên DB prod trong transaction rồi ROLLBACK: insert thẳng `is_saved` → bị chặn; `save_translation` → lưu được; người miễn phí `consume_quota('image', 999999)` lần 2 → bị chặn; người Pro 3 lần → được.
+- **Không làm riêng:** tương phản nút `#58CC02` + `inkGhost` iOS → đã nằm trong spec UI Cozy Journey (D1: `#4E9E32`, test tương phản tự động). `APPLE_SANDBOX_POLICY` giữ `allow`, xét lại sau App Review.
+- **Còn lại:** điều khoản/chính sách (`docs/legal/`) chờ chủ dự án cho tên chủ thể, địa chỉ, MST → điền, thay trang `/terms` `/privacy`, tăng `CURRENT_TERMS_VERSION` lên 2 (tuổi tối thiểu 16 + hoàn tiền theo đề xuất trong bản nháp đã được đồng ý). Trần chống lạm dụng của Pro (`PRO_ABUSE_CAPS`) chưa đưa vào DB (rủi ro thấp). Câu chữ mục cookie trong `/privacy` nên hỏi luật sư cùng bản nháp.
+
 ### 28/12/2026 — Rà soát NFR: ĐÃ XỬ LÝ + LÊN PRODUCTION (PR #90, #96–#101), còn PENDING bên dưới
 
 Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (chưa commit — còn chi tiết lỗ hổng chưa vá ở nginx; commit sau khi áp nginx). Mỗi nhóm một PR, TDD, chủ dự án duyệt 2 đợt production.
@@ -30,7 +43,7 @@ Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (chưa commit — còn 
 - App Store Connect: cập nhật nhãn quyền riêng tư cho khớp `PrivacyInfo` mới khi nộp bản iOS sau. Bản iOS mới (build 28) chứa thay đổi #98–#101 — chưa build/upload.
 - Máy Mac: chạy `web/scripts/env-split.sh` một lần (chuyển khoá prod khỏi `web/.env.local`); Docker Desktop treo cuối phiên 28/12 (ổ trong từng đầy) — mở lại tay.
 
-**Chờ quyết định:**
+**Chờ quyết định** (→ đã duyệt và xử lý 29/12, xem mục trên; còn chờ thông tin pháp lý cho điều khoản):
 - Google Analytics tải trước khi hỏi đồng ý (cần banner/Consent Mode). Chính sách hoàn tiền gói web, độ tuổi tối thiểu, hồ sơ chuyển dữ liệu ra nước ngoài → duyệt bản nháp `docs/legal/` rồi tăng `CURRENT_TERMS_VERSION`.
 - Chữ trắng trên nút xanh `#58CC02` (~2,1:1, dưới AA); màu iOS `inkGhost` chưa đồng bộ bảng màu web mới.
 - `APPLE_SANDBOX_POLICY`: giữ `allow` hay chuyển `allowlist` sau App Review.
