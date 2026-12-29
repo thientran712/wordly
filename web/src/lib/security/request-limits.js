@@ -21,14 +21,3 @@ export function titleTranscript(messages) {
     .join("\n");
   return { transcript };
 }
-
-// iOS giữ tối đa 300 từ trong App Group (AppGroupStorage.saveWords) — một lô
-// log không bao giờ cần nhiều hơn.
-export const WIDGET_LOG_MAX_ITEMS = 300;
-
-/** @returns {string|null} câu lỗi (400) hoặc null nếu hợp lệ */
-export function validateWidgetItems(items) {
-  if (!Array.isArray(items) || items.length === 0) return "items phải là một danh sách không rỗng";
-  if (items.length > WIDGET_LOG_MAX_ITEMS) return `Tối đa ${WIDGET_LOG_MAX_ITEMS} item mỗi lần`;
-  return null;
-}

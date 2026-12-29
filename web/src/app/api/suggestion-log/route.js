@@ -32,9 +32,9 @@ export async function GET(request) {
   const bankIds = page.filter(l => l.entry_type === "bank").map(l => l.bank_word_id);
 
   // Lọc thêm user_id + deleted_at is null trên translate_history/journal_entries:
-  // entry_id trong suggestion_log không tự nó chứng minh quyền sở hữu (log-shown
-  // không kiểm điều này khi ghi), nên phải tự chặn ở đây — nếu không, 1 user có
-  // thể POST id của người khác vào log-shown rồi GET lại được nội dung đó.
+  // entry_id trong suggestion_log không tự nó chứng minh quyền sở hữu (route
+  // log-shown cũ — đã xoá 29/12 — không kiểm điều này khi ghi, dòng cũ vẫn còn),
+  // nên phải tự chặn ở đây, không thì đọc được nội dung từ của người khác.
   const [{ data: translateRows, error: tErr }, { data: journalRows, error: jErr }, { data: bankRows, error: bErr }] = await Promise.all([
     translateIds.length
       ? supabase.from("translate_history").select("id, source_text, translated_text, state, due_at, review_count")

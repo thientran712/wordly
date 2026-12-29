@@ -1,5 +1,5 @@
 // Giới hạn đầu vào cho route trước đây thiếu (rà soát NFR 28/12): tiêu đề phiên
-// luyện nói gửi cả mảng messages cho AI, log widget không giới hạn items.
+// luyện nói gửi cả mảng messages cho AI.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -7,8 +7,6 @@ import {
   titleTranscript,
   TITLE_MAX_MESSAGES,
   TITLE_MAX_CHARS_PER_MESSAGE,
-  validateWidgetItems,
-  WIDGET_LOG_MAX_ITEMS,
 } from "../../src/lib/security/request-limits.js";
 
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
@@ -47,22 +45,15 @@ test("titleTranscript: role lạ / content không phải chuỗi không làm v�
   assert.ok(transcript.length > 0);
 });
 
-test("validateWidgetItems: rỗng → lỗi, quá giới hạn → lỗi, bình thường → null", () => {
-  assert.ok(validateWidgetItems([]));
-  assert.ok(validateWidgetItems(undefined));
-  assert.ok(validateWidgetItems(Array.from({ length: WIDGET_LOG_MAX_ITEMS + 1 }, () => ({ id: "a" }))));
-  assert.equal(validateWidgetItems([{ id: "a" }]), null);
-  assert.equal(validateWidgetItems(Array.from({ length: WIDGET_LOG_MAX_ITEMS }, () => ({ id: "a" }))), null);
-});
-
-test("route tiêu đề + log widget có rate limit theo user và dùng giới hạn đầu vào", () => {
+test("route tiêu đề có rate limit theo user và dùng giới hạn đầu vào", () => {
   const title = src("app/api/practice/sessions/[id]/title/route.js");
   assert.match(title, /checkRateLimitDb\(/);
   assert.match(title, /titleTranscript\(/);
   assert.doesNotMatch(title, /messages\.map\(/);
-  const widget = src("app/api/widget/log-shown/route.js");
-  assert.match(widget, /checkRateLimitDb\(/);
-  assert.match(widget, /validateWidgetItems\(/);
+});
+
+test("/api/widget/log-shown đã xoá: iOS ngừng gọi từ 15/10 (thay bằng /api/widget/schedule)", () => {
+  assert.equal(existsSync(new URL("../../src/app/api/widget/log-shown/route.js", import.meta.url)), false);
 });
 
 test("/api/email/test đã xoá: không web/iOS nào gọi, gửi mail thật không rate limit", () => {

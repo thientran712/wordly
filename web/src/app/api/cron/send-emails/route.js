@@ -8,6 +8,7 @@ import { renewalSenders } from "@/lib/billing/renewal-senders";
 import { loadFcmConfig } from "@/lib/push/fcm-config";
 import { runTranslationCacheCleanup } from "@/lib/privacy/translation-cache-ttl";
 import { runRateLimitCleanup } from "@/lib/security/rate-limit-cleanup";
+import { runDailyStatsCleanup } from "@/lib/privacy/daily-stats-ttl";
 import { reportError } from "@/lib/observability/report-error";
 
 // Cron VPS gọi endpoint này mỗi 5 phút (xem infra/vps/README.md) — chạy thông
@@ -17,7 +18,9 @@ import { reportError } from "@/lib/observability/report-error";
 // (src/lib/widget/sync-schedule.js) + nhắc gia hạn Pro mua trên web
 // (src/lib/billing/renewal-reminder.js) + mỗi giờ xoá câu dịch > 90 ngày
 // (src/lib/privacy/translation-cache-ttl.js) + dọn rate_limit_counters mỗi giờ
-// (src/lib/security/rate-limit-cleanup.js) — lỗi bên nào không chặn bên kia.
+// (src/lib/security/rate-limit-cleanup.js) + mỗi giờ xoá usage_daily > 90 ngày,
+// app_activity_daily > 400 ngày (src/lib/privacy/daily-stats-ttl.js) — lỗi bên
+// nào không chặn bên kia.
 export async function POST(request) {
   const authHeader = request.headers.get("authorization");
   if (!validateCronSecret(authHeader)) {
@@ -34,6 +37,7 @@ export async function POST(request) {
     }),
     translationCache: () => runTranslationCacheCleanup(supabase),
     rate_limit: () => runRateLimitCleanup(supabase),
+    dailyStats: () => runDailyStatsCleanup(supabase),
   });
   // Job lỗi hẳn / push lỗi cấu hình → Sentry (no-op khi chưa có SENTRY_DSN)
   for (const [job, r] of Object.entries(result)) {

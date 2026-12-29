@@ -21,7 +21,6 @@ const ADMIN_ALLOWED = {
   "billing/sepay/route.js": "webhook SePay: không có người dùng đăng nhập, ghi web_pro qua apply_sepay_transfer sau khi kiểm Apikey",
   "cron/send-emails/route.js": "cron hệ thống (email + push), không có người dùng đăng nhập",
   "email/unsubscribe/route.js": "huỷ nhận email một chạm (RFC 8058): hộp thư gửi POST không có phiên; chỉ tắt email_preferences của user_id trong token HMAC đã kiểm",
-  "widget/log-shown/route.js": "suggestion_log chỉ service role được ghi (spec 2026-10-10)",
 };
 
 // Route NGOÀI src/app/api được dùng service role (cũng phải có lý do).
