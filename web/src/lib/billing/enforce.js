@@ -207,7 +207,9 @@ export async function withDictionaryQuota({ config, user, build, wordKey, purpos
  * save_translation / restore_translations khoá theo người rồi mới đếm + ghi
  * (đếm ở JS rồi chèn thì request song song vượt 30 từ — NFR C8).
  * → { limit: number|null } (null = không giới hạn) hoặc { blocked: Response }.
- * Đọc quyền Pro lỗi → không giới hạn (đường rẻ, không tốn tiền AI).
+ * Đọc quyền Pro lỗi → không giới hạn ở JS; DB vẫn tự áp hạn mức của nó.
+ * Hạn mức cuối cùng do DB quyết (migration 20261229030000): hàm SQL lấy
+ * LEAST(limit truyền vào, quota_limits/is_pro) — số ở đây chỉ siết thêm được.
  */
 export async function resolveSaveLimit({ config, user, build, deps, now = new Date() }) {
   if (!config.enforced || !user) return { limit: null };
