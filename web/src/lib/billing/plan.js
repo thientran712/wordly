@@ -89,6 +89,8 @@ export function effectiveBuild(buildHeader, clientHeader) {
 }
 
 /** BILLING_ENFORCE mặc định TẮT: deploy server trước, bật khi bản app có paywall lên store.
+ *  Đổi công tắc này thì đổi cả quota_settings.enforced trong DB (hạn mức lưu từ / lượt AI
+ *  do DB quyết, migration 20261229030000); FREE_LIMITS phải khớp bảng quota_limits.
  *  BILLING_ENFORCE_TEST_USERS (UUID, cách nhau dấu phẩy): chỉ những tài khoản này bị
  *  áp giới hạn như thật — chủ dự án test trước khi bật cho mọi người. */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

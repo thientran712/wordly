@@ -99,8 +99,10 @@ describe("Toàn vẹn + kiểm toán (NFR C8/C9)", { skip: skip ? `Bỏ qua: ${s
     assert.ok(same.data.id);
     const fresh = await b.client.rpc("save_translation", { p_source: "brand-new", p_translated: "x", p_direction: "EN→VI", p_limit: 30, p_mark_existing: true });
     assert.equal(fresh.data.limited, true);
-    const pro = await b.client.rpc("save_translation", { p_source: "brand-new", p_translated: "x", p_direction: "EN→VI", p_limit: null, p_mark_existing: true });
-    assert.equal(pro.data.limited, false, "không giới hạn (Pro) → lưu được");
+    // Hạn mức do DB quyết định (20261229030000): người miễn phí truyền p_limit
+    // null không thoát giới hạn. Ca Pro: quota-limits-rls.test.mjs.
+    const noLimit = await b.client.rpc("save_translation", { p_source: "brand-new", p_translated: "x", p_direction: "EN→VI", p_limit: null, p_mark_existing: true });
+    assert.equal(noLimit.data.limited, true, "miễn phí: p_limit null vẫn chặn ở 30");
   });
 
   test("restore_translations: đủ giới hạn + có từ đã lưu bị xoá mềm → limited; dòng chưa lưu → khôi phục", async () => {

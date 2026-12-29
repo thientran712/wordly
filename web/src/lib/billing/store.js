@@ -48,6 +48,8 @@ export function createBillingDeps({ supabase, sharedSupabase, userId, now = () =
     // Giữ lượt TRƯỚC khi gọi AI (hàm SQL reserve_quota = consume_quota + phiếu
     // hoàn). → { allowed, charged, charge_id, ... }; charge_id null khi không
     // trừ gì (từ đã biết, câu đang soạn đã trừ) → không có gì để hoàn.
+    // `limit` chỉ siết thêm: DB tự áp hạn mức của nó (quota_limits + is_pro,
+    // migration 20261229030000), người gọi không nới được.
     async reserve(kind, limit, wordKey, quotaKey) {
       const args = { p_kind: kind, p_limit: limit, p_word_key: wordKey ?? null };
       if (quotaKey) args.p_quota_key = quotaKey;
