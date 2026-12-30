@@ -20,6 +20,16 @@ const nextConfig = {
       { source: "/profile/email", destination: "/profile", permanent: false },
     ];
   },
+  // Sprite icon Cozy (spec 2026-12-28 §3.6): component gọi kèm ?v=<hash nội
+  // dung> (icon-names.js) nên đổi icon là đổi URL → cache vĩnh viễn an toàn.
+  async headers() {
+    return [
+      {
+        source: "/icons/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
   // Không mở CORS cho /api/*: iOS là client native (không áp CORS), web cùng
   // origin. Cần gọi từ origin khác thì liệt kê origin cụ thể, không dùng "*".
 };
