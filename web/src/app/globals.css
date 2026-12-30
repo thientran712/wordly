@@ -1,6 +1,7 @@
 @import "tailwindcss";
 /* Token UI Cozy Journey (--cz-*), sinh từ design/tokens.json — chưa màn nào dùng ở Phase 1 */
 @import "./tokens.css";
+@import "./cozy.css";
 
 @theme {
   /* ── Brand accent (Duolingo green) ── */

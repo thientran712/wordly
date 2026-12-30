@@ -1,0 +1,52 @@
+/* Hành vi dùng chung của component Cozy (spec 2026-12-28 §3.4): nhấn lún,
+   linh vật nhấp nhô, toast trượt lên, nhịp mic. Viết tay (không sinh từ
+   tokens.json). Mọi chuyển động tắt khi bật Giảm chuyển động — kiểm bởi
+   tests/unit/cozy-variants.test.mjs. Chưa màn nào dùng ở Phase 1. */
+
+.cz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--cz-radius-md);
+  font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.cz-btn:disabled {
+  cursor: not-allowed;
+}
+.cz-press:active {
+  transform: translateY(4px);
+  box-shadow: none !important;
+}
+
+@keyframes cz-bob {
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+@keyframes cz-toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cz-pulse {
+  50% { transform: scale(1.08); }
+}
+
+.cz-anim-bob { animation: cz-bob 2.6s ease-in-out infinite; }
+.cz-anim-toast-in { animation: cz-toast-in 0.22s ease-out both; }
+.cz-anim-pulse { animation: cz-pulse 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-anim-bob,
+  .cz-anim-toast-in,
+  .cz-anim-pulse {
+    animation: none;
+  }
+  .cz-btn,
+  .cz-press:active {
+    transition: none;
+    transform: none;
+  }
+}

@@ -34,6 +34,7 @@ enum Cozy {
         static let lilac600 = SwiftUI.Color(.sRGB, red: 159 / 255, green: 133 / 255, blue: 235 / 255, opacity: 1)
         static let lilac100 = SwiftUI.Color(.sRGB, red: 241 / 255, green: 235 / 255, blue: 255 / 255, opacity: 1)
         static let rose = SwiftUI.Color(.sRGB, red: 255 / 255, green: 180 / 255, blue: 194 / 255, opacity: 1)
+        static let sand = SwiftUI.Color(.sRGB, red: 239 / 255, green: 231 / 255, blue: 224 / 255, opacity: 1)
     }
 
     /// Mã hex gốc, để test đối chiếu với design/tokens.json.
@@ -67,6 +68,7 @@ enum Cozy {
         static let lilac600 = "#9F85EB"
         static let lilac100 = "#F1EBFF"
         static let rose = "#FFB4C2"
+        static let sand = "#EFE7E0"
     }
 
     enum Radius {

@@ -31,6 +31,7 @@
   --cz-lilac-600: #9F85EB;
   --cz-lilac-100: #F1EBFF;
   --cz-rose: #FFB4C2;
+  --cz-sand: #EFE7E0;
   --cz-radius-sm: 14px;
   --cz-radius-md: 18px;
   --cz-radius-lg: 24px;
@@ -78,6 +79,7 @@
   --color-cz-lilac-600: var(--cz-lilac-600);
   --color-cz-lilac-100: var(--cz-lilac-100);
   --color-cz-rose: var(--cz-rose);
+  --color-cz-sand: var(--cz-sand);
   --radius-cz-sm: var(--cz-radius-sm);
   --radius-cz-md: var(--cz-radius-md);
   --radius-cz-lg: var(--cz-radius-lg);
