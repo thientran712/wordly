@@ -133,29 +133,25 @@ Lấy từ mockup. `peach` trong mockup thực ra là xanh lá, spec đổi tên
   hoặc các màu `-600` khi chữ ≥ 15px đậm. `ink-ghost` chỉ cho placeholder và trang trí.
 - Test tương phản tự động (§8, phase 1) chạy trên mọi cặp chữ/nền khai báo trong `tokens.json`.
 
-**Giao diện tối: giữ.** Hiện cả web lẫn iOS mặc định tối và người dùng đang chọn được Sáng/Tối. Bỏ đi
-là kém đi. Mockup chỉ có bản sáng, nên spec thêm bảng tối (đã duyệt, §9-D3) "rừng đêm" dưới đây và thêm lựa chọn
-**Theo hệ thống**. Mặc định mới: Theo hệ thống. Người đã chọn Sáng hoặc Tối thì giữ lựa chọn đó.
+**Chỉ có giao diện sáng (chủ dự án chốt 29/12, §9-D3, thay quyết định 28/12).** Bỏ chế độ tối và lựa chọn Sáng/Tối:
 
-| Token | Tối |
-|---|---|
-| `bg` | `#1B2418` |
-| `card` | `#25301F` |
-| `ink` / `ink-soft` / `ink-ghost` | `#F4EEE6` / `#B9AEA4` / `#7D746C` |
-| `line` / `line-2` | `#2F3B29` / `#141B11` (bóng đặc tối hơn nền) |
-| Màu nhấn | Giữ nguyên tông, các nền `-100` đổi sang alpha 16% của màu gốc |
-
-Bảng tối cần chủ dự án xem ảnh chụp trước khi chốt (§9).
+- **Web:** bỏ nút đổi giao diện và mọi style `dark:`/`[data-theme=dark]`. Khai `color-scheme: light` để
+  form và thanh cuộn của trình duyệt không tự chuyển tối. Giá trị giao diện cũ đã lưu (cookie/localStorage) bị bỏ qua.
+- **iOS:** `.preferredColorScheme(.light)` ở gốc app, mọi sheet và `ForceUpdateView`. Widget dùng màu cố định của
+  bảng sáng. Bỏ `@AppStorage` giao diện cũ và mục Giao diện trong cài đặt.
+- Máy đặt chế độ tối thì app vẫn hiện sáng. Người trước đây chọn Tối sẽ thấy sáng, không cần thông báo riêng.
+- `tokens.json` chỉ có một bảng màu. Test tương phản chạy trên bảng sáng.
+- Spike e (29/12) đo bảng tối "rừng đêm" xong thì bị bỏ, không cần token `on-accent` riêng.
 
 ### 3.3 Chữ
 
 | Vai trò | Font | Cỡ / dòng (px) | Dùng cho |
 |---|---|---|---|
-| `display` | Baloo 2 ExtraBold 800 | 38/38 | Từ đang tra (`.word`) |
-| `title-1` | Baloo 2 800 | 28/28 | Tiêu đề màn ("Tra gì nè?", "Tin nhắn") |
-| `title-2` | Baloo 2 800 | 20/24 | Nghĩa chính, tiêu đề sheet |
-| `title-3` | Baloo 2 800 | 17/20 | Tiêu đề mục, nút |
-| `body` | Nunito 800 | 14–15/20 | Nội dung |
+| `display` | Baloo 2 ExtraBold 800 | 38/56 | Từ đang tra (`.word`) |
+| `title-1` | Baloo 2 800 | 28/42 | Tiêu đề màn ("Tra gì nè?", "Tin nhắn") |
+| `title-2` | Baloo 2 800 | 20/30 | Nghĩa chính, tiêu đề sheet |
+| `title-3` | Baloo 2 800 | 17/26 | Tiêu đề mục, nút |
+| `body` | Nunito 800 | 14–15/21 | Nội dung |
 | `body-soft` | Nunito 700 | 12.5–13/18 | Mô tả phụ |
 | `label` | Nunito 900, chữ hoa, giãn 0.7px | 11.5 | Nhãn nhóm ("SẮC THÁI CÂU") |
 
@@ -164,8 +160,12 @@ Bảng tối cần chủ dự án xem ảnh chụp trước khi chốt (§9).
   Bỏ Plus Jakarta Sans.
 - **iOS:** bundle file TTF (Baloo2 600/700/800, Nunito 700/800/900) vào `Resources/Fonts`, khai báo `UIAppFonts`.
   Dùng `Font.custom(name, size:, relativeTo:)` để vẫn theo **Dynamic Type**. Widget extension dùng chung font như hiện nay.
-- Phase 1 phải kiểm chữ có dấu chồng ("Thử", "Ưỡn", "Kiểm") không bị cắt dòng trong Baloo 2 (Baloo có
-  ascender cao). Nếu bị cắt thì tăng line-height của `title-*`.
+- **Chiều cao dòng tối thiểu (spike a, 29/12):** Baloo 2 **≥ 1,55** cỡ chữ, Nunito **≥ 1,4**. Hộp chữ tự nhiên
+  của Baloo cao 1,6 lần cỡ chữ. Dòng thấp hơn mà chữ bị cắt (dấu ba chấm, khung cố định) thì mất dấu chồng
+  và **đổi nghĩa**: "Kiểm" → "Kiếm", "Ổn" → "Ốn", "Ỗ" → "Ô" (thấy cả trên Chrome và iOS). Bảng trên đã nâng theo.
+  iOS để line spacing mặc định (không ép `lineHeight`) thì không bị cắt. Muốn ôm sát thì dùng margin âm quanh
+  khối chữ, không hạ line-height.
+- Test phase 1 kiểm `lineHeight / size` của mọi token Baloo ≥ 1,55 và Nunito ≥ 1,4.
 
 ### 3.4 Hình khối, bóng, chuyển động
 
@@ -206,7 +206,7 @@ component hiện có sẽ được thay.
 | `Toast` | `.toast` | `ToastView` | Có hoàn tác khi xoá |
 | `ProBadge`, `ProCounterLine`, `LockedOverlay` | (mới, §5) | `Badge tone="pro"`, `ProCounterLine` | |
 | `ListState` (đang tải / trống / lỗi) | — | `ui/ListState` / `LoadableView` | Có hình linh vật cho mỗi trạng thái |
-| `Modal`/`Sheet` | `.sheet` | `ui/Modal` | **Sửa luôn lỗi đã biết:** đóng bằng Esc, nút X có `aria-label`, mọi hộp thoại đóng cùng một cách (PROGRESS 04/12) |
+| `Modal`/`Sheet` | `.sheet` | `ui/Modal` | Esc và `aria-label` nút X đã sửa ở #100: **giữ** hành vi đó (có test). Mọi hộp thoại đóng cùng một cách |
 
 ### 3.6 Bộ icon và nhân vật
 
@@ -248,7 +248,9 @@ Một số icon hệ thống (`chevron`, mũi tên quay lại, dấu tích trong
 **iOS: PDF vector asset.**
 - Mỗi icon là một imageset trong `Icons.xcassets`, `preserves-vector-representation: true`.
 - Icon màu: `template-rendering-intent: original`. Icon nét: `template`, nhuộm bằng `foregroundStyle`.
-- Script dùng `rsvg-convert -f pdf` (hoặc `cairosvg`). Ghi rõ lệnh trong README.
+- Script dùng `rsvg-convert -f pdf --dpi-x 72 --dpi-y 72` (bắt buộc đặt dpi: mặc định 90 làm icon ra 36pt thay vì 48pt).
+  Ghi rõ lệnh trong README. Spike b (29/12): PDF khớp SVG trên Chrome (lệch ≤ 0,02% điểm ảnh), nét bo và
+  `clipPath` của cờ đúng, Xcode biên dịch đủ 59 icon, tổng khoảng 720 KB.
 - Swift có `enum WordlyIcon: String, CaseIterable` sinh tự động, cùng `Image(wordly: .translate)`.
 - Widget extension được thêm `Icons.xcassets` vào target. Chỉ thêm icon widget cần để không tăng dung lượng extension.
 - **Thay SF Symbols ở mọi màn.** Riêng một số chỗ hệ thống giữ SF Symbols: nút chia sẻ hệ thống,
@@ -455,9 +457,8 @@ giải mã, sắc thái, hoặc `WordCard`) · cột phụ (mục tiêu ngày, "
      - **Widget** (iOS): kiểu màn khoá / màn chính, xem trước, tần suất đổi, giờ hiển thị, ẩn nghĩa,
        theme (Free 6 theme, Pro đủ + màu riêng + ảnh nền riêng), hướng dẫn thêm widget.
      - Giọng đọc mặc định US/UK (★ tuỳ chọn mới, lưu ở máy).
-  4. **Giao diện**: Sáng / Tối / Theo hệ thống.
-  5. **Tài khoản**: đổi mật khẩu, đăng xuất, nhãn nhà cung cấp đăng nhập, xoá tài khoản (cảnh báo khi còn gói Apple, đăng nhập lại Apple trước khi xoá).
-  6. **Thông tin**: Điều khoản, Quyền riêng tư, tuỳ chọn quảng cáo (UMP, iOS), Hỗ trợ, phiên bản, "Có gì mới".
+  4. **Tài khoản**: đổi mật khẩu, đăng xuất, nhãn nhà cung cấp đăng nhập, xoá tài khoản (cảnh báo khi còn gói Apple, đăng nhập lại Apple trước khi xoá).
+  5. **Thông tin**: Điều khoản, Quyền riêng tư, tuỳ chọn quảng cáo (UMP, iOS), Hỗ trợ, phiên bản, "Có gì mới".
 
 ### 4.6 ⑪⑫⑬ Thi đấu
 
@@ -492,13 +493,16 @@ Giữ đúng luật mockup:
 | Apple ASSN V2 | `/api/billing/notifications` |
 | Trạng thái | `GET /api/billing/status`, `getEntitlement`/`mergeWebPro` (mốc xa hơn thắng), `is_pro()` SQL, ân hạn = vẫn Pro |
 | Hạn mức Free | `FREE_LIMITS`: 30 từ lưu, 5 dịch câu/ngày, 5 tra từ mới/ngày, 1 ảnh/ngày, 1 giọng nói/ngày, 1 khung giờ nhắc (Pro 10). Theme widget: 6 miễn phí. Pro có trần chống lạm dụng 200/30/50. Đặt lại 0:00 giờ VN. Chỉ trừ khi thành công |
-| Phản hồi | 402 `{error, code, limit, abuse?}` → paywall theo mã. `abuse:true` thì chỉ báo, không mời mua. 426 cho iOS quá cũ. Web gửi `X-Wordly-Client: web` |
+| Phản hồi | 402 `{error, code, limit, abuse?}` → paywall theo mã. `abuse:true` thì chỉ báo, không mời mua. 503 `billing_unavailable` (DB billing lỗi) → báo "thử lại sau", **không** mở paywall. 426 cho iOS quá cũ. Web gửi `X-Wordly-Client: web` |
 | Nhắc gia hạn | `renewal-reminder.js` (3 ngày, chỉ Pro web, mỗi mốc hạn gửi một lần), cron 5 phút, email Resend + push `wordly://pro` |
 | Luật App Store | iOS không nhắc web/chuyển khoản (3.1.1). Giá gia hạn nổi bật nhất, ghi rõ tự gia hạn (3.1.2). Có Khôi phục, Điều khoản, Quyền riêng tư |
 | Nguyên tắc sản phẩm | Khoe tính năng Pro chứ không ẩn. Không khoá dữ liệu đã có. Paywall đúng ngữ cảnh + mềm ngày 1/ngày 7 (tối đa 2 lần). Pro không có quảng cáo |
 
 Thay đổi duy nhất ở tầng logic: **thêm** mã hạn mức mới cho tính năng mới (§5.5), sau khi chủ dự án chốt.
-Mỗi mã mới phải thêm đồng thời vào `FREE_LIMITS`, `paywallCopy` (web), `PaywallReason` (iOS), có test cả ba.
+Mỗi mã mới phải thêm đồng thời vào:
+- migration mới: sửa `CHECK (kind IN (…))` của bảng `quota_limits` và thêm dòng `free_limit` (DB là nơi quyết định hạn mức từ #107);
+- `FREE_LIMITS` (`lib/billing/plan.js`, test đối chiếu với `quota_limits` có sẵn phải xanh);
+- `paywallCopy` (web), `PaywallReason` (iOS), có test cả ba.
 
 ### 5.2 P1 Paywall (sheet, dùng chung mọi chỗ khoá)
 
@@ -624,7 +628,7 @@ Cột "Chỗ mới" ghi đường đi trong UI mới.
 | Tính năng | Hiện có | Chỗ mới | |
 |---|---|---|---|
 | `WordlyWidget`: `accessoryRectangular/Circular/Inline`, `systemSmall/Medium` | extension | Không đổi chức năng | = |
-| Lịch từ qua App Group + `/api/widget/schedule`, `/api/widget/log-shown` | cả hai | Không đổi | = |
+| Lịch từ qua App Group + `/api/widget/schedule` (`/api/widget/log-shown` đã xoá ở đợt NFR) | cả hai | Không đổi | = |
 | Theme widget (6 miễn phí), màu riêng, **ảnh nền riêng** (`WidgetBackgroundEditorView`, `PhotosPicker`), thử theme (`ThemeTryOnSheet`) | Cá nhân → Widget | Tôi → Học & nhắc → Widget | = (vẽ lại khung màn cài đặt) |
 | Theme mặc định "wordly" | tông Duolingo | **+ thêm theme "Cozy"** theo token mới, đặt làm mặc định cho người **chưa từng chọn** theme. Người đã chọn thì giữ | + |
 | Deep link `wordly://word?…` mở popup từ | tab Từ vựng | Ôn tập → Sổ từ → sheet chi tiết | = |
@@ -646,12 +650,12 @@ Cột "Chỗ mới" ghi đường đi trong UI mới.
 | Đồng ý điều khoản (`TermsGate`, `/api/consent`) | cả hai | = | = |
 | Giới thiệu 4 màn, `SetupFlowView` 3 bước, "Có gì mới" | iOS | Giữ, vẽ lại; thêm **Chọn mục tiêu** | + |
 | Sửa hồ sơ: tên, trình độ, mục tiêu | Cá nhân | Tôi → `IdCard` (tên) + Mục tiêu | = |
-| Sáng / Tối | cả hai | Tôi → Giao diện (+ Theo hệ thống) | + |
+| Sáng / Tối | cả hai | **Bỏ**, chỉ còn giao diện sáng (§9-D3) | − |
 | Đổi mật khẩu, đăng xuất, xoá tài khoản (cảnh báo gói Apple, đăng nhập lại Apple) | cả hai | Tôi → Tài khoản | = |
 | Điều khoản, Quyền riêng tư, Hỗ trợ, phiên bản, tuỳ chọn quảng cáo UMP | cả hai | Tôi → Thông tin | = |
 | Quảng cáo app-open (Free, giới hạn ngày, ATT, UMP) | iOS | Không đổi | = |
 | Bắt cập nhật (426 / `min_build`) `ForceUpdateView` | iOS | Vẽ lại | = |
-| Chuỗi ngày (streak) | đã bỏ UI | HUD + Ôn tập + `IdCard` (phase 5) | + đưa lại (§9-D2) |
+| Chuỗi ngày (streak) | đã bỏ UI **và API** (`/api/stats/streak` đã xoá ở đợt NFR) | HUD + Ôn tập + `IdCard` (phase 5) | + đưa lại (§9-D2), API mới theo §7.6 |
 | Admin `/admin`, email báo cáo ngày | web | Không đổi (ngoài phạm vi) | = |
 
 ### 6.6 Pro
@@ -677,7 +681,10 @@ Nguyên tắc chung:
 
 - Bảng **riêng người dùng**: có `user_id uuid not null references auth.users on delete cascade`, bật RLS,
   policy `auth.uid() = user_id` cho select/insert/update/delete theo đúng nhu cầu. Có test RLS trong
-  `web/tests/rls/` (người A không đọc/ghi được của người B).
+  `web/tests/rls/` (người A không đọc/ghi được của người B). Tài khoản test: `test1@` / `test2@wordly.local`
+  (seed ở `web/scripts/lib/seed-sql.mjs`). CI đã chạy test RLS.
+- Mọi bảng riêng người dùng mới phải thêm vào `EXPORT_TABLES` (`lib/privacy/account-export.js`) để người
+  dùng xuất được dữ liệu của mình, có test trong `account-export.test.mjs`.
 - Bảng **nội dung dùng chung** (con đường, kịch bản): bật RLS, chỉ cho `authenticated` đọc, ghi bằng
   migration hoặc service role. Đọc qua `createSharedClient()`.
 - **Không** dùng service role cho request người dùng. Job tạo tin ôn chạy ở cron dùng `createAdminClient()`
@@ -688,7 +695,9 @@ Nguyên tắc chung:
 ### 7.1 Mục tiêu
 
 - `alter table profiles add column journey_goal text check (journey_goal in ('study','work','travel','daily'))`.
-- RLS profiles hiện có đã đủ. `PUT /api/profile` nhận thêm `journey_goal`.
+- Bảng `profiles` cấp quyền theo cột (`20261228010500_profiles_column_grants.sql`). Migration phải thêm
+  `GRANT UPDATE (journey_goal) ON public.profiles TO authenticated`, nếu không client sửa sẽ bị từ chối.
+- `PUT /api/profile`: thêm `journey_goal` vào `allowedFields` (có validate giá trị).
 - Hàm thuần `inferJourneyGoal(learning_goal)` có test.
 
 ### 7.2 Hành trình
@@ -755,6 +764,11 @@ Nguyên tắc chung:
 - **Chỉ số:**
   - Độ khớp câu mẫu: tỉ lệ từ trùng sau chuẩn hoá (hàm thuần, server tính lại từ chữ).
   - Trôi chảy: số từ/phút + số lần ngập ngừng, lấy từ mốc thời gian của bộ nhận giọng trên máy. Server chỉ kiểm khoảng hợp lệ.
+    - **Ngập ngừng = khoảng lặng > 0,5 giây giữa hai từ.** Không đếm "um/uh": bộ nhận giọng bỏ hoặc đọc sai thành từ khác ("um" → "him").
+    - Số từ/phút chỉ dùng để **so sánh** hai lần của cùng người (đổi đúng chiều nhưng bị nén, xem spike d), không hiện như con số tuyệt đối.
+  - Spike d (29/12, macOS, nhận giọng trên máy, giọng tổng hợp `say`): chạy 5 lần cùng file ra **giống hệt**; tốc độ đặt 120→240
+    đo được 216→306 từ/phút (đúng chiều, bị nén); chèn 1/2/3 khoảng lặng 0,9 giây đếm đúng 1/2/3; đổi 4 giọng lệch ±7%.
+    Máy ảo iOS không chạy được nhận giọng. **Phase 4 phải thử lại bằng giọng người thật trên iPhone thật** trước khi hiện %.
   - Đây là **chỉ số tương đối** giữa hai lần của chính người đó, không phải điểm phát âm chuẩn. Nếu spike (d)
     cho thấy không ổn định thì chỉ hiện chữ trước/sau, không hiện %.
 - **Xoá:** nút xoá từng bản. Xoá tài khoản thì cascade theo `user_id` (có test).
@@ -806,7 +820,7 @@ yêu cầu. iOS chạy test **tuần tự trên đúng một máy ảo** (`-para
   - (b) Script SVG → PDF giữ đúng nét bo và `clipPath` của cờ.
   - (c) Realtime trên Contabo chịu được kênh theo trận, có RLS kênh.
   - (d) Chỉ số giọng nói trên máy có ổn định không (§7.5).
-  - (e) Ảnh chụp bảng màu tối.
+  - (e) Ảnh chụp bảng màu tối (đã làm, sau đó chủ dự án bỏ hẳn chế độ tối).
 - Xong khi: có báo cáo spike + quyết định ghi vào PROGRESS.
 
 **Phase 1: Nền tảng** (token, font, icon, component)
@@ -814,6 +828,7 @@ yêu cầu. iOS chạy test **tuần tự trên đúng một máy ảo** (`-para
 - TDD:
   - `tokens.test.mjs`: `tokens.json` hợp lệ. File CSS/Swift sinh ra **khớp từng byte** với chạy lại script.
   - `contrast.test.mjs`: hàm thuần tính tỉ lệ WCAG. Mọi cặp chữ/nền khai báo đạt ngưỡng (4.5 chữ thường, 3 chữ lớn).
+    `ui-contrast.test.mjs` hiện có vẫn khẳng định `electric = #58CC02`: sửa kỳ vọng theo token mới (§9-D1), dùng lại `parseColor`.
   - `icons.test.mjs`: mỗi file có `viewBox="0 0 48 48"`, id duy nhất, không trùng id `<defs>`.
     `icon-names.js` khớp danh sách. Không còn tham chiếu tới icon không tồn tại (quét `name="…"` trong `src`).
   - iOS: `DesignSystemTests` sửa theo token mới, `IconCatalogTests` (mọi case của `WordlyIcon` có asset),
@@ -836,7 +851,7 @@ yêu cầu. iOS chạy test **tuần tự trên đúng một máy ảo** (`-para
     (Free / Đang Pro / Sắp hết / Ân hạn / Hết hạn) dưới dạng hàm thuần **web + iOS**.
   - `paywallCopy`/`PaywallReason` đủ mã.
   - RLS: `journey_goal` chỉ chính chủ sửa (test RLS profiles có sẵn mở rộng).
-  - iOS UI test preview cho từng màn mới: Free, Pro, hết lượt, trống, tối/sáng.
+  - iOS UI test preview cho từng màn mới: Free, Pro, hết lượt, trống. Máy đặt chế độ tối thì app vẫn sáng.
 - Hồi quy:
   - Toàn bộ test billing (plan, enforce, sepay, web-pro, renewal-reminder, routes, status, store, apple, pro-ui) **không được sửa kỳ vọng**.
     Nếu một test billing phải đổi kỳ vọng thì dừng lại hỏi chủ dự án.
@@ -919,13 +934,13 @@ cd mobile/ios && xcodebuild … -destination 'platform=iOS Simulator,name=Wordly
 ```
 
 - Migration mới chạy sạch trên Supabase local (`supabase db reset`). Nếu không chạy được Postgres thì nói rõ là **chưa kiểm**.
-- Lỗi lint/test có từ trước thì ghi "có từ trước" (ví dụ 2 lỗi `set-state-in-effect` ở `InlineTranslate.js`).
+- CI đã chạy lint toàn bộ với baseline: lỗi mới ngoài baseline làm CI đỏ. Lỗi có từ trước thì ghi "có từ trước".
   Không nhận là mình gây ra, không lặng lẽ sửa ngoài phạm vi.
 - Cập nhật `PROGRESS.md` kèm bằng chứng.
 
 ### 8.3 Checklist kiểm thủ công (chạy hết ở phase 2, chạy phần liên quan ở các phase sau)
 
-Web (`dev-local.sh`, cả khổ 1280×800 và iPhone 13, cả sáng và tối) và iOS (máy ảo):
+Web (`dev-local.sh`, cả khổ 1280×800 và iPhone 13, chỉ giao diện sáng, kiểm thêm máy đặt chế độ tối thì app vẫn sáng) và iOS (máy ảo):
 
 1. Khách: dịch từ + câu, tra từ, nghe US/UK, bấm Lưu → mời đăng nhập, `/speak`.
 2. Đăng ký (ô điều khoản, mã 6 số) → Chọn mục tiêu → (iOS) SetupFlow 3 bước → Dịch.
@@ -942,7 +957,7 @@ Web (`dev-local.sh`, cả khổ 1280×800 và iPhone 13, cả sáng và tối) v
    Giả lập còn 2 ngày → banner + dòng cam. Hết hạn → Free, dữ liệu > 30 từ vẫn xem được.
 9. Pro iOS: mua tháng/năm bằng StoreKit config, khôi phục, quản lý gói. Trạng thái ân hạn (preview `-WordlyProPlan`).
    Không có chữ nào về web/chuyển khoản.
-10. Tôi: sửa tên, đổi mục tiêu/trình độ, Sáng/Tối/Hệ thống, đổi mật khẩu, đăng xuất, xoá tài khoản (có gói Apple → cảnh báo).
+10. Tôi: sửa tên, đổi mục tiêu/trình độ, đổi mật khẩu, đăng xuất, xoá tài khoản (có gói Apple → cảnh báo).
 11. Bàn phím + trình đọc màn hình: tab qua 5 mục, Esc đóng hộp thoại, VoiceOver đọc được icon có nghĩa, Dynamic Type cỡ lớn không vỡ.
 12. iOS cũ (build 27) gọi API sau khi deploy backend mới vẫn chạy (không đổi hợp đồng).
 
@@ -954,7 +969,7 @@ Web (`dev-local.sh`, cả khổ 1280×800 và iPhone 13, cả sáng và tối) v
 |---|---|---|
 | D1 | Tương phản: nút chính `#4E9E32` chữ trắng ≥ 18px, nút màu phụ chữ nâu | **Duyệt** |
 | D2 | Đưa lại chuỗi ngày + XP + Lv | **Có.** Làm ở phase 5 (sau Tin nhắn đến). Phase 2–4 HUD chỉ có hộp thư |
-| D3 | Bảng màu tối "rừng đêm" + "Theo hệ thống" | **Duyệt** |
+| D3 | Giao diện tối | **Bỏ**: chỉ giao diện sáng (đổi 29/12, trước đó duyệt bảng tối 28/12) |
 | D4 | Bật lại Alex | **Không.** Bước 3 Hành trình nói theo kịch bản, không AI. "Hỏi Alex" ẩn |
 | D5 | Hạn mức Free cho tính năng mới | **Miễn phí hết, tạm thời.** Chỉ có trần chống lạm dụng chung. Hạn mức Pro cũ giữ nguyên |
 | D6 | Lưu ghi âm giọng nói | **Không, chỉ lưu chữ** (`speech_attempts`) |

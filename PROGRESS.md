@@ -3,6 +3,25 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 29/12/2026 — UI Cozy Journey, Phase 0 (spike): ĐANG LÀM, chờ duyệt trước Phase 1 (nhánh `feat/ui-cozy-spec`, chưa commit phần sửa)
+
+- **Spec đối chiếu với `origin/main` sau đợt NFR, đã sửa 7 chỗ:** bỏ `/api/stats/streak`, `/api/widget/log-shown` (đã xoá);
+  mã hạn mức mới phải sửa cả `quota_limits` (CHECK + dòng) chứ không chỉ `FREE_LIMITS`; `journey_goal` cần
+  `GRANT UPDATE` theo cột + `allowedFields`; bảng người dùng mới vào `EXPORT_TABLES`; xử lý 503 `billing_unavailable`;
+  tài khoản test `test1@`/`test2@wordly.local`, CI chạy RLS + lint baseline; Modal đã sửa ở #100; `ui-contrast.test.mjs` còn kiểm `#58CC02`.
+- **(a) Baloo 2 + tiếng Việt: CÓ VẤN ĐỀ, đã sửa spec.** Dòng 38/38, 28/28 làm chữ bị cắt mất dấu, đổi nghĩa ("Kiểm" → "Kiếm",
+  "Ổn" → "Ốn"), thấy trên Chrome và máy ảo iOS. Tối thiểu Baloo ≥ 1,55, Nunito ≥ 1,4. Spec §3.3 đã nâng line-height + thêm test.
+- **(b) SVG → PDF: ĐẠT.** Lệch ≤ 0,02% điểm ảnh so với Chrome, nét bo + `clipPath` cờ đúng, Xcode biên dịch 59 icon (~720 KB).
+  Bắt buộc `rsvg-convert --dpi-x 72 --dpi-y 72` (mặc định ra 36pt).
+- **(c) Realtime: CHƯA KIỂM.** Production `realtime v2.134.10` (có kênh riêng + RLS), nginx đã chuyển WebSocket.
+  Supabase local đang `enabled = false`, chưa code nào dùng. Thử thật cần Docker. Chỉ cần trước Phase 6 (Thi đấu), không chặn Phase 1.
+- **(d) Chỉ số giọng nói: ĐẠT CÓ ĐIỀU KIỆN** (macOS, nhận giọng trên máy, 16 file giọng `say`). Lặp 5 lần ra giống hệt.
+  Khoảng lặng 0,9 giây đếm đúng 1/2/3. Từ/phút đổi đúng chiều nhưng bị nén (đặt 120→240, đo 216→306). Không bắt được "um/uh"
+  ("um" thành "him"). Spec §7.5: ngập ngừng = lặng > 0,5 giây, từ/phút chỉ để so sánh. Máy ảo iOS không chạy nhận giọng;
+  chưa thử giọng người thật/có tiếng ồn → làm ở Phase 4 trên iPhone thật.
+- **(e) Bảng màu tối:** đã đo và dựng mockup tối. **Chủ dự án quyết 29/12: bỏ hẳn chế độ tối, chỉ giao diện sáng** (spec §3.2, D3 đã sửa).
+- **Chờ quyết định:** duyệt Phase 0 để sang Phase 1; commit spec + PROGRESS lên `feat/ui-cozy-spec`.
+
 ### 29/12/2026 — NFR đợt 3 (các mục "Chờ quyết định" chủ dự án duyệt "okay hết"): ĐÃ LÊN PRODUCTION
 
 - **#104** GA web chỉ nạp sau khi đồng ý: banner Đồng ý/Từ chối (không modal), "Cài đặt cookie" ở `/privacy` để đổi ý, Consent Mode v2 (quảng cáo luôn denied), rút đồng ý → `ga-disable` + xoá cookie `_ga*`. Logic: `web/src/lib/privacy/analytics-consent.js`.
