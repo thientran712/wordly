@@ -89,43 +89,43 @@
 
 @layer components {
   .cz-text-display {
-    font-family: var(--font-cz-display);
+    font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
     font-size: 38px;
     line-height: 59px;
     font-weight: 800;
   }
   .cz-text-title-1 {
-    font-family: var(--font-cz-display);
+    font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
     font-size: 28px;
     line-height: 44px;
     font-weight: 800;
   }
   .cz-text-title-2 {
-    font-family: var(--font-cz-display);
+    font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
     font-size: 20px;
     line-height: 31px;
     font-weight: 800;
   }
   .cz-text-title-3 {
-    font-family: var(--font-cz-display);
+    font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
     font-size: 17px;
     line-height: 27px;
     font-weight: 800;
   }
   .cz-text-body {
-    font-family: var(--font-cz-body);
+    font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
     font-size: 15px;
     line-height: 21px;
     font-weight: 800;
   }
   .cz-text-body-soft {
-    font-family: var(--font-cz-body);
+    font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
     font-size: 13px;
     line-height: 19px;
     font-weight: 700;
   }
   .cz-text-label {
-    font-family: var(--font-cz-body);
+    font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
     font-size: 11.5px;
     line-height: 17px;
     font-weight: 900;

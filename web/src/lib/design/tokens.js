@@ -85,7 +85,7 @@ export function renderCss(t) {
   L.push("@layer components {");
   for (const [n, s] of Object.entries(t.type)) {
     L.push(`  .cz-text-${n} {`);
-    L.push(`    font-family: var(--font-cz-${FONT_ROLE[s.font] ?? s.font});`);
+    L.push(`    font-family: ${fontStack(t.font[s.font])};`);
     L.push(`    font-size: ${px(s.size)};`);
     L.push(`    line-height: ${px(s.lineHeight)};`);
     L.push(`    font-weight: ${s.weight};`);

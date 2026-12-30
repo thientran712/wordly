@@ -101,6 +101,14 @@ test("CSS có class Tailwind bg-cz-leaf (biến --color-cz-leaf) và màu đúng
   assert.match(cssFile, /--cz-leaf-600:\s*#4E9E32;/);
 });
 
+// next/font đặt --cz-font-baloo ở thẻ bọc trang, không phải :root. Biến khai ở
+// :root mà tham chiếu nó thì không giải được → class mất font. Class chữ phải
+// dùng thẳng biến của next/font.
+test("class .cz-text-* dùng thẳng biến font của next/font", () => {
+  assert.match(cssFile, /\.cz-text-display \{\n    font-family: var\(--cz-font-baloo\), "Baloo 2"/);
+  assert.match(cssFile, /\.cz-text-body \{\n    font-family: var\(--cz-font-nunito\), "Nunito"/);
+});
+
 test("Swift: Cozy.Color có đủ màu, tên camelCase", () => {
   assert.match(swiftFile, /enum Cozy \{/);
   assert.match(swiftFile, /static let leaf600 = SwiftUI\.Color\(/);
