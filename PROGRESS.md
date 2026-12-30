@@ -3,6 +3,21 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 30/12/2026 — UI Cozy Journey Phase 1 web (Task 1–6): XONG, CHỜ DUYỆT màu/chữ/icon trước iOS (nhánh `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-p1-web`, chưa push)
+
+- **Đã làm (7 commit `8b93694`…`31f987f`, TDD từng task):** `design/tokens.json` → `web/src/app/tokens.css` + `Tokens.generated.swift` (script `web/scripts/gen-tokens.mjs`, test khớp từng byte); test tương phản mọi cặp trong `tokens.json > pairs`; Baloo 2 + Nunito chỉ nạp ở `/dev/design` (`lib/design/fonts.js`); 76 icon `design/icons/` (59 mockup + 17 vẽ mới) → `public/icons/sprite.svg?v=<hash>` (cache `immutable` trong `next.config.mjs`) + `components/ui/icon-names.js`; 14 component ở `components/ui/cozy/` (logic ở `lib/design/variants.js`); trang `/dev/design` chỉ chạy ở `next dev`.
+- **Bằng chứng:** `npm test` 1043/1043 pass; `npx next build` "Compiled successfully" (env giả như CI), `/dev/design` bản production dựng ra **404** (đã đọc `.next/server/app/dev/design.meta`); eslint sạch trên 35 file đã sửa; `swiftc -typecheck` file Swift sinh ra đạt. Header sprite trên dev: `Cache-Control: public, max-age=31536000, immutable`. BottomSheet: mở → focus trong sheet, `aria-labelledby` đúng tiêu đề, Esc đóng.
+- **Ảnh chụp** (Chrome headless qua CDP — tiện ích Claude in Chrome không kết nối): `../wordly-wt/ui-cozy-p1-shots/` — `design-1280*.png` (khổ 1280), `design-iphone13*.png` (390×844 @3x), `design-iphone13-sheet.png`, `type-zoom.png` (thang chữ @3x: dấu chồng đủ, không bị cắt).
+- **Khác spec/mockup (cần duyệt):**
+  - `ink-soft` #8C7B74 → **#7F6E67**: màu mockup chỉ 3,82:1 trên nền `bg` (plan yêu cầu ≥ 4); màu mới đạt AA 4,5 trên cả `bg` và `card`.
+  - Chiều cao dòng bảng §3.3 (38/56, 28/42, 20/30, 17/26, 13/18) chưa đạt chính luật spike a → nâng lên 38/59, 28/44, 20/31, 17/27, 13/19, nhãn 11.5/17.
+  - Các màu `-600` làm chữ trên nền trắng chỉ 1,9–3,35:1 (spec §3.2 nói dùng được cho chữ ≥ 15px đậm — **không đạt**). Chữ nhấn màu lá dùng `leaf-700` (4,74:1); chữ trên nền màu dùng `ink`.
+  - `CefrTag`: chữ `ink` trên nền màu gốc (sky/lilac/butter) thay vì chữ `-600` trên nền `-100` của mockup (~2,5:1). Thêm token `sand #EFE7E0` (nâu nhạt mockup) cho A1/A2.
+  - `MemoryBar`: `relearning` lùi 2 vạch (spec chỉ ghi "giảm vạch").
+- **Chưa kiểm được:** chưa xem trên Safari/iPhone thật (chỉ Chrome giả lập iPhone 13); `<use>` sprite ngoài file có `clipPath` (cờ) chỉ thấy đúng trên Chrome. Chưa đăng nhập được để xem trang như người dùng: **Docker Desktop đang lỗi** (container `supabase_kong_wordly` dừng từ 28/12, `docker start` báo "read-only file system") → auth local `:54321` không chạy. Để chụp, đã **tạm** thêm `/dev/design` vào trang công khai trong middleware rồi `git checkout` lại ngay — không commit. Khởi động lại Docker Desktop là chạy lại được.
+- **Ghi chú:** `next dev` tự sinh `web/AGENTS.md` (đã xoá, không commit). Worktree có `web/.env.development.local` (copy env Supabase **local**, gitignore) để chạy `next dev -p 3100`.
+- **Việc tiếp:** chủ dự án duyệt màu, chữ, 17 icon mới trên ảnh/`/dev/design` → sửa nếu cần → Task 7–9 (iOS) trên `feat/ui-cozy-ios`.
+
 ### 30/12/2026 — UI Cozy Journey: Phase 0 ĐÃ DUYỆT, plan Phase 1 ĐÃ DUYỆT, chưa code
 
 - Chủ dự án duyệt Phase 0 + plan `docs/superpowers/plans/2026-12-30-ui-cozy-phase1-foundation.md` kèm 5 quyết định:
