@@ -1,0 +1,93 @@
+// SINH TỰ ĐỘNG từ design/icons/ bởi web/scripts/gen-icons.mjs. Đừng sửa tay.
+// Ảnh nằm ở Resources/Icons.xcassets (PDF vector, lưới 48).
+
+import SwiftUI
+
+enum WordlyIcon: String, CaseIterable {
+    case cAlex = "c-alex"
+    case cBun = "c-bun"
+    case cCat = "c-cat"
+    case cHana = "c-hana"
+    case cMinh = "c-minh"
+    case cMochi = "c-mochi"
+    case cMochiCheer = "c-mochi-cheer"
+    case fUk = "f-uk"
+    case fUs = "f-us"
+    case fVn = "f-vn"
+    case kArrow = "k-arrow"
+    case kBack = "k-back"
+    case kBell = "k-bell"
+    case kBolt = "k-bolt"
+    case kBook = "k-book"
+    case kBookmark = "k-bookmark"
+    case kBulb = "k-bulb"
+    case kCamera = "k-camera"
+    case kChat = "k-chat"
+    case kCheck = "k-check"
+    case kCheckbox = "k-checkbox"
+    case kChevron = "k-chevron"
+    case kClose = "k-close"
+    case kCopy = "k-copy"
+    case kCross = "k-cross"
+    case kCrown = "k-crown"
+    case kDuel = "k-duel"
+    case kFlame = "k-flame"
+    case kGift = "k-gift"
+    case kHeadphones = "k-headphones"
+    case kHistory = "k-history"
+    case kImage = "k-image"
+    case kInbox = "k-inbox"
+    case kLock = "k-lock"
+    case kLogout = "k-logout"
+    case kMedal = "k-medal"
+    case kMic = "k-mic"
+    case kPaste = "k-paste"
+    case kPath = "k-path"
+    case kPencil = "k-pencil"
+    case kPin = "k-pin"
+    case kPlus = "k-plus"
+    case kPro = "k-pro"
+    case kQr = "k-qr"
+    case kRefresh = "k-refresh"
+    case kScan = "k-scan"
+    case kSearch = "k-search"
+    case kSettings = "k-settings"
+    case kShare = "k-share"
+    case kSparkle = "k-sparkle"
+    case kSpeaker = "k-speaker"
+    case kSpinner = "k-spinner"
+    case kStar = "k-star"
+    case kStarOff = "k-star-off"
+    case kSwap = "k-swap"
+    case kTarget = "k-target"
+    case kTimer = "k-timer"
+    case kTranslate = "k-translate"
+    case kTrash = "k-trash"
+    case kTrophy = "k-trophy"
+    case kUndo = "k-undo"
+    case kUser = "k-user"
+    case kWarning = "k-warning"
+    case kWave = "k-wave"
+    case kWidget = "k-widget"
+    case pCafe = "p-cafe"
+    case pClass = "p-class"
+    case pHello = "p-hello"
+    case pHotel = "p-hotel"
+    case pInterview = "p-interview"
+    case pMeeting = "p-meeting"
+    case pNoodle = "p-noodle"
+    case pOffice = "p-office"
+    case pPlane = "p-plane"
+    case pPresent = "p-present"
+    case pShop = "p-shop"
+
+    /// Icon nét (template): nhuộm theo foregroundStyle. Còn lại giữ màu gốc.
+    var isTemplate: Bool {
+        switch self {
+        case .kArrow, .kBack, .kChevron, .kClose, .kCopy, .kPlus, .kShare, .kSwap:
+            true
+        default:
+            false
+        }
+    }
+}

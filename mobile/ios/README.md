@@ -57,6 +57,9 @@ open WordlyiOS.xcodeproj
   Dùng `Text(…).cozyText(.title1)` hoặc `.font(.cozy(.body))` (`Shared/Theme/CozyFont.swift`), màu `Cozy.Color.*`
   (`Tokens.generated.swift`, sinh từ `design/tokens.json`: `cd web && node scripts/gen-tokens.mjs`, đừng sửa tay).
   Plus Jakarta giữ tới Phase 2 vì màn cũ còn dùng.
+- **Icon Cozy:** `Resources/Icons.xcassets` (PDF vector) + `Shared/Theme/WordlyIcon.generated.swift` sinh từ
+  `design/icons/*.svg` bởi `cd web && node scripts/gen-icons.mjs` (cần `brew install librsvg`). Đừng sửa tay;
+  thêm icon thì thêm SVG rồi chạy lại. Icon nét (`k-close`, `k-back`…) là template, nhuộm theo `foregroundStyle`.
 - **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile>`
   → bỏ qua đăng nhập, API trả dữ liệu mẫu (`Core/Debug/PreviewMode.swift`). Thêm `-wordly-theme light` để xem chế độ sáng.
   Không có trong bản Release/TestFlight.

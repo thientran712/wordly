@@ -14,6 +14,9 @@ import {
   renderIconNames,
   spriteVersion,
   findIconRefs,
+  imagesetContents,
+  swiftCaseName,
+  renderSwiftIcons,
 } from "../../src/lib/design/icons.js";
 
 const web = fileURLToPath(new URL("../../", import.meta.url));
@@ -135,4 +138,45 @@ test("iconProps: có title → icon có nghĩa (role=img + <title>), không có 
   assert.equal(meaning.svg.width, 24); // mặc định
 
   assert.throws(() => iconProps({ name: "k-khong-co" }), /k-khong-co/);
+});
+
+// ---- iOS (plan Task 8): Icons.xcassets/<tên>.imageset/<tên>.pdf + WordlyIcon.generated.swift
+const iosDir = join(web, "../mobile/ios/WordlyiOS/Resources/Icons.xcassets");
+const iosSwift = join(web, "../mobile/ios/WordlyiOS/Shared/Theme/WordlyIcon.generated.swift");
+
+test("imagesetContents: icon nét = template, icon màu = original, giữ vector", () => {
+  const line = JSON.parse(imagesetContents("k-close"));
+  assert.equal(line.properties["template-rendering-intent"], "template");
+  assert.equal(line.properties["preserves-vector-representation"], true);
+  assert.deepEqual(line.images, [{ filename: "k-close.pdf", idiom: "universal" }]);
+  const color = JSON.parse(imagesetContents("f-vn"));
+  assert.equal(color.properties["template-rendering-intent"], "original");
+  assert.match(imagesetContents("k-close"), /\n$/);
+});
+
+test("swiftCaseName: k-search → kSearch, c-mochi → cMochi, f-vn → fVn", () => {
+  assert.equal(swiftCaseName("k-search"), "kSearch");
+  assert.equal(swiftCaseName("c-mochi"), "cMochi");
+  assert.equal(swiftCaseName("f-vn"), "fVn");
+  assert.equal(swiftCaseName("p-word-check"), "pWordCheck");
+});
+
+test("Icons.xcassets: mỗi icon một imageset có PDF + Contents.json đúng loại", () => {
+  const sets = readdirSync(iosDir).filter((f) => f.endsWith(".imageset")).sort();
+  assert.deepEqual(sets, names.map((n) => `${n}.imageset`));
+  for (const n of names) {
+    const contents = readFileSync(join(iosDir, `${n}.imageset/Contents.json`), "utf8");
+    assert.equal(contents, imagesetContents(n), `${n}: chạy lại gen-icons.mjs`);
+    const pdf = readFileSync(join(iosDir, `${n}.imageset/${n}.pdf`));
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-", `${n}.pdf hỏng`);
+  }
+});
+
+test("WordlyIcon.generated.swift khớp từng byte, đủ case theo thư mục", () => {
+  const swift = renderSwiftIcons(names);
+  assert.equal(readFileSync(iosSwift, "utf8"), swift, "chạy: cd web && node scripts/gen-icons.mjs");
+  assert.match(swift, /enum WordlyIcon: String, CaseIterable \{/);
+  for (const n of names) assert.ok(swift.includes(`case ${swiftCaseName(n)} = "${n}"`), n);
+  assert.match(swift, /var isTemplate: Bool/);
+  assert.ok(swift.includes("case .kArrow, .kBack, .kChevron, .kClose, .kCopy, .kPlus, .kShare, .kSwap:"));
 });

@@ -68,3 +68,47 @@ export function findIconRefs(source) {
   }
   return out;
 }
+
+// ---- iOS (plan Task 8): asset catalog + enum Swift
+
+/** Contents.json của <tên>.imageset: PDF vector, icon nét nhuộm theo tint (template). */
+export function imagesetContents(name) {
+  const json = {
+    images: [{ filename: `${name}.pdf`, idiom: "universal" }],
+    info: { author: "xcode", version: 1 },
+    properties: {
+      "preserves-vector-representation": true,
+      "template-rendering-intent": iconKind(name) === "line" ? "template" : "original",
+    },
+  };
+  return JSON.stringify(json, null, 2) + "\n";
+}
+
+/** "k-search" → "kSearch" (tên case Swift). */
+export const swiftCaseName = (name) => name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+export function renderSwiftIcons(names) {
+  const sorted = [...names].sort();
+  const lines = sorted.filter((n) => LINE_ICONS.has(n)).map((n) => `.${swiftCaseName(n)}`);
+  return [
+    "// SINH TỰ ĐỘNG từ design/icons/ bởi web/scripts/gen-icons.mjs. Đừng sửa tay.",
+    "// Ảnh nằm ở Resources/Icons.xcassets (PDF vector, lưới 48).",
+    "",
+    "import SwiftUI",
+    "",
+    "enum WordlyIcon: String, CaseIterable {",
+    ...sorted.map((n) => `    case ${swiftCaseName(n)} = "${n}"`),
+    "",
+    "    /// Icon nét (template): nhuộm theo foregroundStyle. Còn lại giữ màu gốc.",
+    "    var isTemplate: Bool {",
+    "        switch self {",
+    `        case ${lines.join(", ")}:`,
+    "            true",
+    "        default:",
+    "            false",
+    "        }",
+    "    }",
+    "}",
+    "",
+  ].join("\n");
+}
