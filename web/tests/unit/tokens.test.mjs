@@ -118,3 +118,14 @@ test("Swift: Cozy.Color có đủ màu, tên camelCase", () => {
     assert.match(swiftFile, new RegExp(`static let ${camel} = `), `thiếu ${camel}`);
   }
 });
+
+test("Swift: Cozy.Color.all và ColorHex.all theo khoá tokens.json (test iOS duyệt hết màu)", () => {
+  const swift = renderSwift(tokens);
+  for (const [n, v] of Object.entries(tokens.color)) {
+    assert.ok(swift.includes(`"${n}": "${v}",`), `ColorHex.all thiếu ${n}`);
+    const id = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    assert.ok(swift.includes(`"${n}": ${id},`), `Color.all thiếu ${n}`);
+  }
+  assert.match(swift, /static let all: \[String: SwiftUI\.Color\] = \[/);
+  assert.match(swift, /static let all: \[String: String\] = \[/);
+});

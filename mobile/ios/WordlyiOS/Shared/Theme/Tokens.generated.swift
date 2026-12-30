@@ -35,6 +35,40 @@ enum Cozy {
         static let lilac100 = SwiftUI.Color(.sRGB, red: 241 / 255, green: 235 / 255, blue: 255 / 255, opacity: 1)
         static let rose = SwiftUI.Color(.sRGB, red: 255 / 255, green: 180 / 255, blue: 194 / 255, opacity: 1)
         static let sand = SwiftUI.Color(.sRGB, red: 239 / 255, green: 231 / 255, blue: 224 / 255, opacity: 1)
+
+        /// Theo khoá tokens.json, cho test và màn xem thử duyệt hết màu.
+        static let all: [String: SwiftUI.Color] = [
+            "bg": bg,
+            "card": card,
+            "ink": ink,
+            "ink-soft": inkSoft,
+            "ink-ghost": inkGhost,
+            "line": line,
+            "line-2": line2,
+            "stroke": stroke,
+            "leaf": leaf,
+            "leaf-600": leaf600,
+            "leaf-700": leaf700,
+            "leaf-100": leaf100,
+            "honey": honey,
+            "coral": coral,
+            "coral-600": coral600,
+            "coral-100": coral100,
+            "mint": mint,
+            "mint-600": mint600,
+            "mint-100": mint100,
+            "sky": sky,
+            "sky-600": sky600,
+            "sky-100": sky100,
+            "butter": butter,
+            "butter-600": butter600,
+            "butter-100": butter100,
+            "lilac": lilac,
+            "lilac-600": lilac600,
+            "lilac-100": lilac100,
+            "rose": rose,
+            "sand": sand,
+        ]
     }
 
     /// Mã hex gốc, để test đối chiếu với design/tokens.json.
@@ -69,6 +103,39 @@ enum Cozy {
         static let lilac100 = "#F1EBFF"
         static let rose = "#FFB4C2"
         static let sand = "#EFE7E0"
+
+        static let all: [String: String] = [
+            "bg": "#F7FAEE",
+            "card": "#FFFFFF",
+            "ink": "#4A3A35",
+            "ink-soft": "#7F6E67",
+            "ink-ghost": "#BFAFA6",
+            "line": "#E7EEDA",
+            "line-2": "#D9E4C8",
+            "stroke": "#5A4038",
+            "leaf": "#7BC950",
+            "leaf-600": "#4E9E32",
+            "leaf-700": "#3E8227",
+            "leaf-100": "#E4F5D6",
+            "honey": "#F2A93B",
+            "coral": "#FF9F80",
+            "coral-600": "#E8795A",
+            "coral-100": "#FFE7DC",
+            "mint": "#5FCB9A",
+            "mint-600": "#36A877",
+            "mint-100": "#E0F6EA",
+            "sky": "#8EC5FF",
+            "sky-600": "#5A9FE8",
+            "sky-100": "#E6F2FF",
+            "butter": "#FFD66B",
+            "butter-600": "#E8B53A",
+            "butter-100": "#FFF3CC",
+            "lilac": "#C9B4FF",
+            "lilac-600": "#9F85EB",
+            "lilac-100": "#F1EBFF",
+            "rose": "#FFB4C2",
+            "sand": "#EFE7E0",
+        ]
     }
 
     enum Radius {

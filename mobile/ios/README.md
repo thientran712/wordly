@@ -44,6 +44,19 @@ open WordlyiOS.xcodeproj
   (tự đổi sáng/tối), font Plus Jakarta Sans ở `Resources/Fonts` (OFL), logo ở `Resources/Brand.xcassets`.
   Web đổi màu → sửa `DesignSystem.swift` + `DesignSystemTests`. Dùng `WordlyColors.*` / `WordlyFonts.*`,
   không viết `Color(hex:)` hay `.system(size:)` trong màn hình.
+- **Font Cozy (UI Cozy Journey, spec 2026-12-28 §3.3):** Baloo 2 (600/700/800) + Nunito (700/800/900) trong
+  `Resources/Fonts` (OFL: `OFL-Baloo2.txt`, `OFL-Nunito.txt`). google/fonts chỉ có bản biến thiên nên cắt thành file tĩnh:
+  ```bash
+  curl -LO "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf"
+  curl -LO "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+  for w in 600:SemiBold 700:Bold 800:ExtraBold; do
+    fonttools varLib.instancer "Baloo2[wght].ttf" wght=${w%%:*} --update-name-table -o Baloo2-${w##*:}.ttf; done
+  for w in 700:Bold 800:ExtraBold 900:Black; do
+    fonttools varLib.instancer "Nunito[wght].ttf" wght=${w%%:*} --update-name-table -o Nunito-${w##*:}.ttf; done
+  ```
+  Dùng `Text(…).cozyText(.title1)` hoặc `.font(.cozy(.body))` (`Shared/Theme/CozyFont.swift`), màu `Cozy.Color.*`
+  (`Tokens.generated.swift`, sinh từ `design/tokens.json`: `cd web && node scripts/gen-tokens.mjs`, đừng sửa tay).
+  Plus Jakarta giữ tới Phase 2 vì màn cũ còn dùng.
 - **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile>`
   → bỏ qua đăng nhập, API trả dữ liệu mẫu (`Core/Debug/PreviewMode.swift`). Thêm `-wordly-theme light` để xem chế độ sáng.
   Không có trong bản Release/TestFlight.
