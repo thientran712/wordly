@@ -186,6 +186,9 @@ targets:
       # Nguồn token UI Cozy: CozyTokensTests đối chiếu Tokens.generated.swift với file này
       - path: ../../design/tokens.json
         buildPhase: resources
+      # Bảng ca chung web/iOS cho logic biến thể component (CozyVariantsTests)
+      - path: ../../design/variant-cases.json
+        buildPhase: resources
     dependencies:
       - target: WordlyiOS
     settings:

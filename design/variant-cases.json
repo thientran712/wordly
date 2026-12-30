@@ -1,0 +1,51 @@
+{
+  "$comment": "Bảng ca dùng chung cho logic biến thể component Cozy. Web: web/tests/unit/cozy-variants.test.mjs; iOS: WordlyiOSTests/CozyVariantsTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh.",
+  "memoryBars": [
+    { "count": 0, "state": "new", "bars": 0 },
+    { "count": 1, "state": "review", "bars": 1 },
+    { "count": 3, "state": "review", "bars": 3 },
+    { "count": 5, "state": "review", "bars": 5 },
+    { "count": 42, "state": "review", "bars": 5 },
+    { "count": -3, "state": "review", "bars": 0 },
+    { "count": null, "state": null, "bars": 0 },
+    { "count": 2.7, "state": "review", "bars": 2 },
+    { "count": 4, "state": "relearning", "bars": 2 },
+    { "count": 5, "state": "relearning", "bars": 3 },
+    { "count": 1, "state": "relearning", "bars": 0 }
+  ],
+  "cefrTone": [
+    { "level": "A1", "tone": "sand", "bg": "sand", "label": "A1", "name": "Sơ cấp" },
+    { "level": "a2", "tone": "sand", "bg": "sand", "label": "A2", "name": "Sơ cấp" },
+    { "level": "B1", "tone": "sky", "bg": "sky", "label": "B1", "name": "Trung cấp" },
+    { "level": "B2", "tone": "lilac", "bg": "lilac", "label": "B2", "name": "Trung cao" },
+    { "level": "C1", "tone": "butter", "bg": "butter", "label": "C1", "name": "Cao cấp" },
+    { "level": " c2 ", "tone": "butter", "bg": "butter", "label": "C2", "name": "Thành thạo" },
+    { "level": "intermediate", "tone": "neutral", "bg": "line", "label": null, "name": null },
+    { "level": "", "tone": "neutral", "bg": "line", "label": null, "name": null },
+    { "level": null, "tone": "neutral", "bg": "line", "label": null, "name": null },
+    { "level": "D1", "tone": "neutral", "bg": "line", "label": null, "name": null }
+  ],
+  "progressWidth": [
+    { "value": 3, "max": 5, "pct": 60 },
+    { "value": 0, "max": 5, "pct": 0 },
+    { "value": 7, "max": 5, "pct": 100 },
+    { "value": -1, "max": 5, "pct": 0 },
+    { "value": 1, "max": 0, "pct": 0 },
+    { "value": 1, "max": -2, "pct": 0 },
+    { "value": 1, "max": 3, "pct": 33.33 }
+  ],
+  "buttonTones": {
+    "primary": { "bg": "leaf-600", "fg": "card", "shadow": "leaf-700" },
+    "sky": { "bg": "sky", "fg": "ink", "shadow": "sky-600" },
+    "mint": { "bg": "mint", "fg": "ink", "shadow": "mint-600" },
+    "lilac": { "bg": "lilac", "fg": "ink", "shadow": "lilac-600" },
+    "butter": { "bg": "butter", "fg": "ink", "shadow": "butter-600" },
+    "coral": { "bg": "coral", "fg": "ink", "shadow": "coral-600" },
+    "white": { "bg": "card", "fg": "ink", "shadow": "line-2" },
+    "ghost": { "bg": null, "fg": "leaf-700", "shadow": null }
+  },
+  "buttonSizes": {
+    "md": { "minHeight": 48, "fontSize": 18, "iconSize": 24 },
+    "lg": { "minHeight": 56, "fontSize": 20, "iconSize": 28 }
+  }
+}

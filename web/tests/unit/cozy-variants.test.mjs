@@ -152,3 +152,35 @@ test("cozy.css: mọi hoạt ảnh + nhấn lún tắt khi bật Giảm chuyển
   }
   assert.match(reduce, /\.cz-press/);
 });
+
+// ── Bảng ca chung web/iOS (design/variant-cases.json) ───────────────────────
+const cases = JSON.parse(readFileSync(new URL("../../../design/variant-cases.json", import.meta.url), "utf8"));
+
+test("variant-cases.json: memoryBars, cefrTone, progressWidth khớp bảng ca chung với iOS", () => {
+  for (const c of cases.memoryBars) assert.equal(memoryBars(c.count, c.state), c.bars, JSON.stringify(c));
+  for (const c of cases.cefrTone) {
+    const r = cefrTone(c.level);
+    assert.deepEqual(
+      { tone: r.tone, bg: r.bg, label: r.label, name: r.name },
+      { tone: c.tone, bg: `var(--cz-${c.bg})`, label: c.label, name: c.name },
+      JSON.stringify(c.level),
+    );
+  }
+  for (const c of cases.progressWidth) assert.equal(progressWidth(c.value, c.max), c.pct, JSON.stringify(c));
+});
+
+test("variant-cases.json: màu + cỡ nút khớp buttonVariant", () => {
+  assert.deepEqual(Object.keys(cases.buttonTones).sort(), [...BUTTON_TONES].sort());
+  for (const [tone, t] of Object.entries(cases.buttonTones)) {
+    const v = buttonVariant({ tone });
+    assert.equal(v.style.background, t.bg ? `var(--cz-${t.bg})` : "transparent", tone);
+    assert.equal(v.style.color, `var(--cz-${t.fg})`, tone);
+    assert.equal(v.style.boxShadow, t.shadow ? `0 5px 0 var(--cz-${t.shadow})` : "none", tone);
+  }
+  for (const [size, s] of Object.entries(cases.buttonSizes)) {
+    const v = buttonVariant({ size });
+    assert.equal(v.style.minHeight, s.minHeight);
+    assert.equal(v.style.fontSize, s.fontSize);
+    assert.equal(v.iconSize, s.iconSize);
+  }
+});

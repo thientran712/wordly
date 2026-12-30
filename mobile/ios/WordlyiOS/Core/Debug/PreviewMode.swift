@@ -20,6 +20,10 @@ enum PreviewMode {
 
     static func isEnabled(in arguments: [String]) -> Bool { arguments.contains(flag) }
 
+    /// `-WordlyUIPreview design` → màn xem thử token/icon/component UI Cozy (CozyDesignCatalogView).
+    static var showsDesignCatalog: Bool { showsDesignCatalog(in: CommandLine.arguments) }
+    static func showsDesignCatalog(in arguments: [String]) -> Bool { initialTab(from: arguments) == "design" }
+
     /// `-WordlyNeedsConsent` → hồ sơ mẫu chưa đồng ý Điều khoản (thấy màn đồng ý)
     static var needsConsent: Bool { CommandLine.arguments.contains("-WordlyNeedsConsent") }
     /// `-WordlyTermsOutdated` → đã đồng ý bản cũ, Điều khoản vừa lên bản mới (thấy màn đồng ý lại)

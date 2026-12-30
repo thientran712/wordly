@@ -60,7 +60,13 @@ open WordlyiOS.xcodeproj
 - **Icon Cozy:** `Resources/Icons.xcassets` (PDF vector) + `Shared/Theme/WordlyIcon.generated.swift` sinh từ
   `design/icons/*.svg` bởi `cd web && node scripts/gen-icons.mjs` (cần `brew install librsvg`). Đừng sửa tay;
   thêm icon thì thêm SVG rồi chạy lại. Icon nét (`k-close`, `k-back`…) là template, nhuộm theo `foregroundStyle`.
-- **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile>`
+  Hiển thị bằng `CozyIcon(icon: .kSearch, size: 24)`, **không** `Image("k-…")`: SwiftUI vẽ thẳng PDF vector bị lem
+  nét trắng (k-undo, k-wave), nên `CozyIconBitmap` nhờ UIKit vẽ ra bitmap đúng cỡ × scale màn hình.
+- **Component Cozy** (`Shared/Components/Cozy/`): `CozyButtonStyle`, `CozyIconButton` (bắt buộc nhãn), `CozyCard`,
+  `CozyChip`/`CozyPill`/`CozyFilterChips`, `CefrTag`, `MemoryBar`, `CozyProgressBar`, `CozyProBadge`, `SpeechBubble`,
+  `CozyToast`. Logic chọn biến thể ở `Shared/Theme/CozyVariants.swift`, cùng bảng ca `design/variant-cases.json`
+  với web. Hoạt ảnh tắt khi bật Giảm chuyển động. Xem đủ ở `-WordlyUIPreview design` (chỉ Debug).
+- **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile|design>`
   → bỏ qua đăng nhập, API trả dữ liệu mẫu (`Core/Debug/PreviewMode.swift`). Thêm `-wordly-theme light` để xem chế độ sáng.
   Không có trong bản Release/TestFlight.
 - `PrivacyInfo.xcprivacy` (app + widget): khai báo dữ liệu thu thập + lý do dùng UserDefaults.

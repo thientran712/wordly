@@ -86,6 +86,11 @@ extension Font {
     static func cozy(_ role: CozyTextRole) -> Font {
         .custom(CozyFont.name(role), size: role.style.size, relativeTo: role.relativeTo)
     }
+
+    /// Cỡ riêng của component (chip 14, nhãn CEFR 11…) vẫn co giãn theo Dynamic Type.
+    static func cozy(_ font: String, weight: Int, size: CGFloat, relativeTo: Font.TextStyle) -> Font {
+        .custom(CozyFont.postScriptName(font: font, weight: weight), size: size, relativeTo: relativeTo)
+    }
 }
 
 private struct CozyTextModifier: ViewModifier {

@@ -9,6 +9,27 @@ struct ContentView: View {
 
     var body: some View {
         Group {
+            #if DEBUG
+            if PreviewMode.showsDesignCatalog {
+                // Màn xem thử UI Cozy: không cần đăng nhập/Điều khoản
+                CozyDesignCatalogView()
+            } else {
+                appBody
+            }
+            #else
+            appBody
+            #endif
+        }
+        .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
+        .animation(.easeInOut(duration: 0.3), value: authManager.isLoading)
+        // Mất mạng → banner trên cùng mọi màn (NetworkMonitor)
+        .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
+        .animation(.easeInOut(duration: 0.25), value: network.isOnline)
+        .task { await updateGate.check() }
+    }
+
+    @ViewBuilder private var appBody: some View {
+        Group {
             if updateGate.required {
                 ForceUpdateView()
             } else if authManager.isLoading {
@@ -35,12 +56,6 @@ struct ContentView: View {
                 LoginView(startWithSignup: loginStartsWithSignup)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
-        .animation(.easeInOut(duration: 0.3), value: authManager.isLoading)
-        // Mất mạng → banner trên cùng mọi màn (NetworkMonitor)
-        .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
-        .animation(.easeInOut(duration: 0.25), value: network.isOnline)
-        .task { await updateGate.check() }
     }
 }
 
