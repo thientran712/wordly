@@ -3,6 +3,15 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 30/12/2026 — UI Cozy Journey: Phase 0 ĐÃ DUYỆT, plan Phase 1 ĐÃ DUYỆT, chưa code
+
+- Chủ dự án duyệt Phase 0 + plan `docs/superpowers/plans/2026-12-30-ui-cozy-phase1-foundation.md` kèm 5 quyết định:
+  Q1 token mới có tiền tố `--cz-*` / `Cozy.*` (chạy song song bảng cũ tới Phase 2); Q2 giữ `ui-contrast.test.mjs` cũ,
+  viết `contrast.test.mjs` mới; Q3 font mới chỉ nạp ở `/dev/design`; Q4 Claude vẽ ~17 icon mới, duyệt trên `/dev/design`;
+  Q5 Phase 1 chỉ làm component dùng chung.
+- **Việc tiếp:** Task 1 trên nhánh `feat/ui-cozy-p1-web`; dừng sau Task 6 gửi ảnh `/dev/design`.
+- Máy Mac 30/12: ổ hệ thống từng còn 9,3 GB → đã dọn cache (npm, pnpm, Yarn, Homebrew, Chrome, hyperframes…) còn ~28 GB.
+
 ### 29/12/2026 — UI Cozy Journey, Phase 0 (spike): ĐANG LÀM, chờ duyệt trước Phase 1 (nhánh `feat/ui-cozy-spec`, chưa commit phần sửa)
 
 - **Spec đối chiếu với `origin/main` sau đợt NFR, đã sửa 7 chỗ:** bỏ `/api/stats/streak`, `/api/widget/log-shown` (đã xoá);
