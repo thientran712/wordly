@@ -1,0 +1,135 @@
+/* SINH TỰ ĐỘNG từ design/tokens.json bởi web/scripts/gen-tokens.mjs. Đừng sửa tay. */
+/* UI Cozy Journey (spec 2026-12-28 §3). Tiền tố cz: chạy song song bảng màu cũ tới Phase 2. */
+
+:root {
+  --cz-bg: #F7FAEE;
+  --cz-card: #FFFFFF;
+  --cz-ink: #4A3A35;
+  --cz-ink-soft: #7F6E67;
+  --cz-ink-ghost: #BFAFA6;
+  --cz-line: #E7EEDA;
+  --cz-line-2: #D9E4C8;
+  --cz-stroke: #5A4038;
+  --cz-leaf: #7BC950;
+  --cz-leaf-600: #4E9E32;
+  --cz-leaf-700: #3E8227;
+  --cz-leaf-100: #E4F5D6;
+  --cz-honey: #F2A93B;
+  --cz-coral: #FF9F80;
+  --cz-coral-600: #E8795A;
+  --cz-coral-100: #FFE7DC;
+  --cz-mint: #5FCB9A;
+  --cz-mint-600: #36A877;
+  --cz-mint-100: #E0F6EA;
+  --cz-sky: #8EC5FF;
+  --cz-sky-600: #5A9FE8;
+  --cz-sky-100: #E6F2FF;
+  --cz-butter: #FFD66B;
+  --cz-butter-600: #E8B53A;
+  --cz-butter-100: #FFF3CC;
+  --cz-lilac: #C9B4FF;
+  --cz-lilac-600: #9F85EB;
+  --cz-lilac-100: #F1EBFF;
+  --cz-rose: #FFB4C2;
+  --cz-radius-sm: 14px;
+  --cz-radius-md: 18px;
+  --cz-radius-lg: 24px;
+  --cz-radius-xl: 28px;
+  --cz-radius-pill: 999px;
+  --cz-space-1: 4px;
+  --cz-space-2: 8px;
+  --cz-space-3: 12px;
+  --cz-space-4: 16px;
+  --cz-space-5: 20px;
+  --cz-space-6: 24px;
+  --cz-space-screen: 16px;
+  --cz-shadow-chip: 0 3px 0 var(--cz-line-2);
+  --cz-shadow-card: 0 5px 0 var(--cz-line-2);
+  --cz-shadow-button: 0 5px 0 var(--cz-leaf-700);
+}
+
+@theme inline {
+  --color-cz-bg: var(--cz-bg);
+  --color-cz-card: var(--cz-card);
+  --color-cz-ink: var(--cz-ink);
+  --color-cz-ink-soft: var(--cz-ink-soft);
+  --color-cz-ink-ghost: var(--cz-ink-ghost);
+  --color-cz-line: var(--cz-line);
+  --color-cz-line-2: var(--cz-line-2);
+  --color-cz-stroke: var(--cz-stroke);
+  --color-cz-leaf: var(--cz-leaf);
+  --color-cz-leaf-600: var(--cz-leaf-600);
+  --color-cz-leaf-700: var(--cz-leaf-700);
+  --color-cz-leaf-100: var(--cz-leaf-100);
+  --color-cz-honey: var(--cz-honey);
+  --color-cz-coral: var(--cz-coral);
+  --color-cz-coral-600: var(--cz-coral-600);
+  --color-cz-coral-100: var(--cz-coral-100);
+  --color-cz-mint: var(--cz-mint);
+  --color-cz-mint-600: var(--cz-mint-600);
+  --color-cz-mint-100: var(--cz-mint-100);
+  --color-cz-sky: var(--cz-sky);
+  --color-cz-sky-600: var(--cz-sky-600);
+  --color-cz-sky-100: var(--cz-sky-100);
+  --color-cz-butter: var(--cz-butter);
+  --color-cz-butter-600: var(--cz-butter-600);
+  --color-cz-butter-100: var(--cz-butter-100);
+  --color-cz-lilac: var(--cz-lilac);
+  --color-cz-lilac-600: var(--cz-lilac-600);
+  --color-cz-lilac-100: var(--cz-lilac-100);
+  --color-cz-rose: var(--cz-rose);
+  --radius-cz-sm: var(--cz-radius-sm);
+  --radius-cz-md: var(--cz-radius-md);
+  --radius-cz-lg: var(--cz-radius-lg);
+  --radius-cz-xl: var(--cz-radius-xl);
+  --radius-cz-pill: var(--cz-radius-pill);
+  --font-cz-display: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
+  --font-cz-body: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
+}
+
+@layer components {
+  .cz-text-display {
+    font-family: var(--font-cz-display);
+    font-size: 38px;
+    line-height: 59px;
+    font-weight: 800;
+  }
+  .cz-text-title-1 {
+    font-family: var(--font-cz-display);
+    font-size: 28px;
+    line-height: 44px;
+    font-weight: 800;
+  }
+  .cz-text-title-2 {
+    font-family: var(--font-cz-display);
+    font-size: 20px;
+    line-height: 31px;
+    font-weight: 800;
+  }
+  .cz-text-title-3 {
+    font-family: var(--font-cz-display);
+    font-size: 17px;
+    line-height: 27px;
+    font-weight: 800;
+  }
+  .cz-text-body {
+    font-family: var(--font-cz-body);
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 800;
+  }
+  .cz-text-body-soft {
+    font-family: var(--font-cz-body);
+    font-size: 13px;
+    line-height: 19px;
+    font-weight: 700;
+  }
+  .cz-text-label {
+    font-family: var(--font-cz-body);
+    font-size: 11.5px;
+    line-height: 17px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+}
