@@ -5,8 +5,6 @@ import SwiftUI
 struct ProfileView: View {
     @StateObject private var vm = ProfileViewModel()
     @EnvironmentObject var authManager: AuthManager
-    @EnvironmentObject var themeManager: ThemeManager
-    @AppStorage("wordly-theme") private var savedTheme: String = "dark"
     @ObservedObject private var wordSource = WordSourceStore.shared
     @State private var showChangePassword = false
     @State private var confirmSignOut = false
@@ -89,17 +87,6 @@ struct ProfileView: View {
                         settingRow("square.grid.2x2.fill", WordlyColors.duoOrange, "Widget", "Màn hình khoá & màn hình chính")
                     }
                     .accessibilityIdentifier("entryWidget")
-                }
-
-                Section("Giao diện") {
-                    Picker("Chế độ", selection: Binding(get: { savedTheme }, set: { new in
-                        savedTheme = new
-                        themeManager.apply(new)
-                    })) {
-                        Label("Tối", systemImage: "moon.fill").tag("dark")
-                        Label("Sáng", systemImage: "sun.max.fill").tag("light")
-                    }
-                    .pickerStyle(.segmented)
                 }
 
                 Section {

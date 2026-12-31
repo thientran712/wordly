@@ -3,7 +3,7 @@ import UIKit
 
 // MARK: - Colors
 // Khớp web/src/app/globals.css (bảng màu kiểu Duolingo). Màu tự đổi theo chế độ
-// sáng/tối của hệ thống — ThemeManager đặt preferredColorScheme cho cả app.
+// sáng/tối; app luôn sáng (AppAppearance, spec §9-D3) nên chỉ dùng bản sáng.
 // Sửa màu ở web thì sửa ở đây, và cập nhật DesignSystemTests.
 enum WordlyColors {
     // Brand — cùng màu ở cả hai chế độ
@@ -303,22 +303,6 @@ extension Color {
         let rgb = String(format: "%02X%02X%02X", byte(red), byte(green), byte(blue))
         let a = byte(alpha)
         return a == 255 ? "#\(rgb)" : String(format: "#%02X", a) + rgb
-    }
-}
-
-// MARK: - ThemeManager
-@MainActor
-final class ThemeManager: ObservableObject {
-    static let shared = ThemeManager()
-    @Published var colorScheme: ColorScheme? = .dark
-
-    func apply(_ name: String) {
-        colorScheme = name == "light" ? .light : .dark
-    }
-    func toggle() -> String {
-        let next: ColorScheme = colorScheme == .dark ? .light : .dark
-        colorScheme = next
-        return next == .dark ? "dark" : "light"
     }
 }
 

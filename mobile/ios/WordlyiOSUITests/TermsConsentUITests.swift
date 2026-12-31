@@ -20,7 +20,7 @@ final class TermsConsentUITests: XCTestCase {
 
     func testNeverConsentedUserGoesStraightInWithoutScreen() {
         let app = launch(["-WordlyNeedsConsent"])
-        XCTAssertTrue(app.tabBars.buttons["Dịch"].waitForExistence(timeout: 10), "chưa đồng ý lần nào → tự ghi, vào thẳng")
+        XCTAssertTrue(app.buttons["tab.translate"].waitForExistence(timeout: 10), "chưa đồng ý lần nào → tự ghi, vào thẳng")
         XCTAssertFalse(app.buttons["termsAccept"].exists, "không hiện màn đồng ý")
     }
 
@@ -28,10 +28,10 @@ final class TermsConsentUITests: XCTestCase {
         let app = launch(["-WordlyTermsOutdated"])
         let accept = app.buttons["termsAccept"]
         XCTAssertTrue(accept.waitForExistence(timeout: 10), "Điều khoản đổi phiên bản → thấy màn đồng ý lại")
-        XCTAssertFalse(app.tabBars.buttons["Dịch"].exists, "chưa đồng ý thì chưa vào app")
+        XCTAssertFalse(app.buttons["tab.translate"].exists, "chưa đồng ý thì chưa vào app")
         shot(app, "terms-consent-gate")
         accept.tap()
-        XCTAssertTrue(app.tabBars.buttons["Dịch"].waitForExistence(timeout: 5), "đồng ý xong vào app")
+        XCTAssertTrue(app.buttons["tab.translate"].waitForExistence(timeout: 5), "đồng ý xong vào app")
     }
 
     func testDeclineOffersSignOutOrDeleteNotSilentDelete() {
@@ -46,7 +46,7 @@ final class TermsConsentUITests: XCTestCase {
 
     func testConsentedUserGoesStraightIn() {
         let app = launch([])
-        XCTAssertTrue(app.tabBars.buttons["Dịch"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["tab.translate"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["termsAccept"].exists)
     }
 

@@ -121,7 +121,7 @@ struct SavedWordsView: View {
                 if pro.showsLimits { savedQuota }
                 // Hành động là nút, có số từ (S2) — quiz lấy tối đa 10 từ
                 if !vm.saved.isEmpty {
-                    Button { router.selectedTab = .review } label: {
+                    Button { router.openPractice() } label: {
                         Label("Ôn \(min(vm.saved.count, 10)) từ này", systemImage: "bolt.fill")
                     }
                     .buttonStyle(ElectricButtonStyle(isFullWidth: true))

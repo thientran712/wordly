@@ -193,8 +193,9 @@ struct QuizView: View {
                 }
             }
         }
-        // Đang làm bài: ẩn thanh tab + nút chọn loại (ReviewHubView đọc preference)
-        .toolbar(inSession ? .hidden : .visible, for: .tabBar)
+        // Đang làm bài: ẩn thanh tab Cozy + nút chọn loại (ReviewHubView đọc preference)
+        .onChange(of: inSession, initial: true) { _, hidden in router.tabBarHidden = hidden }
+        .onDisappear { router.tabBarHidden = false }
         .preference(key: ReviewSessionActiveKey.self, value: inSession)
         .animation(.snappy, value: vm.phase)
     }

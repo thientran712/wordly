@@ -46,7 +46,7 @@ struct RemindedWordsView: View {
                 SectionHeader(title: "Đã nhắc 7 ngày qua")
                 // Hành động là nút (S2)
                 if !vm.sections.isEmpty {
-                    Button { router.selectedTab = .review } label: {
+                    Button { router.openPractice() } label: {
                         Label("Ôn bằng quiz", systemImage: "bolt.fill")
                     }
                     .buttonStyle(ElectricButtonStyle(isFullWidth: true))

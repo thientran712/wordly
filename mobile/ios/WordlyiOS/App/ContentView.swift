@@ -86,28 +86,31 @@ struct MainTabView: View {
     @ObservedObject private var pro = ProStore.shared
 
     var body: some View {
+        // 5 tab UI Cozy (spec §4.0): giữ TabView để mỗi tab giữ trạng thái, ẩn thanh tab hệ thống,
+        // vẽ CozyTabBar ở đáy TỪNG tab (cozyTabChrome) — gắn ngoài TabView thì vùng an toàn không
+        // truyền vào nội dung tab, thanh che mất dòng cuối danh sách. Quiz ẩn bằng router.tabBarHidden.
         TabView(selection: $router.selectedTab) {
             TranslateView()
-                .tabItem { Label("Dịch", systemImage: "character.bubble.fill") }
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.translate)
 
-            VocabularyHubView()
-                .tabItem { Label("Từ vựng", systemImage: "books.vertical.fill") }
-                .tag(AppRouter.Tab.vocab)
+            JourneyTabView()
+                .cozyTabChrome()
+                .tag(AppRouter.Tab.journey)
 
-            ReviewHubView()
-                .tabItem { Label("Ôn tập", systemImage: "bolt.fill") }
+            ReviewTabView()
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.review)
 
-            SpeakHubView()
-                .tabItem { Label("Luyện nói", systemImage: "mic.fill") }
-                .tag(AppRouter.Tab.speak)
+            ArenaTabView()
+                .cozyTabChrome()
+                .tag(AppRouter.Tab.arena)
 
             ProfileView()
-                .tabItem { Label("Cá nhân", systemImage: "person.crop.circle.fill") }
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.profile)
         }
-        .tint(WordlyColors.electric)
+        .tint(Cozy.Color.leaf600)
         // Đăng nhập (kể cả người khác trên cùng máy) → token chuyển sang người này
         .task { await PushManager.shared.syncIfNeeded(force: true) }
         // Nghe giao dịch Apple (gia hạn, Ask to Buy duyệt) + đồng bộ quyền Pro
