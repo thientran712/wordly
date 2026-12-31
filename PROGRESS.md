@@ -3,13 +3,31 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
-### 31/12/2026–01/01/2027 — UI Cozy Phase 2 lát A (vỏ 5 tab + mục tiêu): ĐANG LÀM (nhánh web `feat/ui-cozy-p2-web`, iOS `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2-web`, `../wordly-wt/ui-cozy-p2-ios`; chưa push)
+### 01/01/2027 — UI Cozy Phase 2 lát B (màn Dịch ①②③): XONG, **CHỜ DUYỆT ẢNH A+B** (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/` — `web/` (1280 + iPhone 13 390×844, đã đăng nhập `test1@` và khách, `UI_V2=all`), `ios/` (`Wordly-Test`: 5 tab, máy tối vẫn sáng, Dịch Free còn lượt / hết lượt ảnh-giọng / Pro / thẻ từ / sheet Lịch sử).
+- **Web:** `85ffd67` + `9be2941` tách logic ra hook `useTranslate` / `useTranslateHistory` (refactor riêng, JSX v1 giữ từng ký tự, mục baseline eslint có từ trước dời theo file). `3a790b2` + `a9c488a` hàm thuần `lib/ui/translate-view.js` (`dailyGoalProgress`, `cefrFromLevel`, `toolState`, `savedTodayCount`, `recentLookups`) đối chiếu `design/phase2-cases.json`. `11035fb` màn `components/v2/translate/` sau cờ: `/` thành server component chọn `TranslateScreen` (v2) / `HomeV1` (giao diện cũ, nguyên vẹn).
+- **iOS:** `dbc1cdb` `TranslateCozy` (cùng bảng ca, 5 test). `0d2a2c9` vẽ lại `TranslateView` + `TranslateCozyViews.swift`; `TranslateViewModel` không đổi. UI test mới `TranslateCozyUITests` (4). UI test cũ chỉ đổi đường đi: lịch sử nằm trong sheet "Xem hết" (`HistoryClear`, `HistoryPick`), ảnh App Store ẩn bàn phím bằng chạm ra ngoài.
+- **Sửa lát A khi chạy đủ test:** thanh tab iOS che dòng cuối danh sách (`safeAreaInset` gắn ngoài `NavigationStack` không tới ScrollView bên trong) → chừa chỗ bằng `contentMargins` ở từng tab. Web: nhãn tab mobile bỏ viết hoa ("Hành trình" bị xuống dòng ở 390px).
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - Thẻ mục tiêu ngày + chip "Vừa tra" lấy từ `/api/translate-history` có sẵn (`saved_at` theo giờ VN) — không thêm API.
+  - **CEFR ở gợi ý/thẻ từ chưa hiện**: gợi ý lấy từ Datamuse, kết quả từ điển không có `level` → cần truy vấn mới bảng `words` (để chung với ★ Phase 4). Component đã sẵn, có dữ liệu là hiện.
+  - "Đã lưu ✓" chỉ là trạng thái (web và iOS hiện đều chưa có bỏ lưu — giữ hành vi cũ, không tự thêm).
+  - Web: gợi ý từ chỉ hiện khi gõ 1 từ (trước đây câu cũng hiện "Xem nghĩa"). Khách bấm Lưu → sheet mời đăng nhập; thẻ mời đăng ký Cozy thay `GuestBanner`.
+  - iOS: sheet Lịch sử dùng lại `HistoryView` (giao diện cũ bên trong sheet) — vẽ lại cùng Sổ từ ở lát C.
+  - Lưới 3 cột ≥ 1100px viết bằng CSS (`.cz-translate-grid` trong `cozy.css`) vì biến thể `min-[1100px]` của Tailwind không thắng `md:col-span-2`.
+- **Bằng chứng (web):** `npm test` 1156/1156; eslint toàn repo 0 lỗi (2 cảnh báo `<img>` có từ trước); `next build` "Compiled successfully"; chạy bản build thật `UI_V2=all` + Supabase local, đăng nhập Bearer `test1@`, dịch câu/từ thật (dùng 3 khoá DeepL/Gemini/Groq từ `.env.local`, vài lượt).
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 456 test: 455 đạt, 1 fail (`AppStoreScreenshotTests.test01Translate` bấm thanh điều hướng đã bỏ) → sửa đường đi, chạy lại đạt.
+- **Ghi chú test:** `RemindedTabUITests` **fail nếu chạy trong 0h–1h sáng** (dữ liệu mẫu "cách đây 1 giờ" rơi sang hôm qua → 'resilient' 2 dòng) — có từ trước, không do Cozy; chạy lại sau 1h đạt.
+- **Việc tiếp:** chủ dự án duyệt ảnh A+B → sửa theo góp ý → lát C (Ôn tập + Sổ từ).
+
+### 31/12/2026–01/01/2027 — UI Cozy Phase 2 lát A (vỏ 5 tab + mục tiêu): XONG (nhánh web `feat/ui-cozy-p2-web`, iOS `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2-web`, `../wordly-wt/ui-cozy-p2-ios`; chưa push)
 
 - **PR #109** `feat/ui-cozy-p1-web` → `main`, **PR #110 draft** `feat/ui-cozy-ios` → base `feat/ui-cozy-p1-web`. Chưa merge. Deploy là bấm tay (`deploy-production.yml` chỉ `workflow_dispatch`), merge không tự deploy.
 - **Chủ dự án duyệt 31/12** ("Okay"): plan `docs/superpowers/plans/2026-12-31-ui-cozy-phase2-shell.md` + Q1–Q7; ảnh màn xem thử iOS Phase 1 không có góp ý.
 - **Nhánh iOS Phase 2** `feat/ui-cozy-p2-ios` tách từ `feat/ui-cozy-ios` + merge `feat/ui-cozy-p2-web` (cần `design/phase2-cases.json`) — PR #110 giữ sạch để duyệt Phase 1.
 - **Web (TDD):** `a7865ef` cờ `UI_V2` off/test/all + `lib/routes.js` (5 tab, mọi URL cũ). `a9424a9` migration `20261231000000_journey_goal` (cột + `GRANT UPDATE (journey_goal)`), validate `PUT /api/profile` tách ra `lib/profile/journey-goal.js`, bảng ca chung `design/phase2-cases.json`. `d65cec2` vỏ v2 (`components/v2/shell`), `/journey` `/arena` "sắp có" (v1 → 404).
-- **iOS (TDD):** `46056cd` sửa onboarding test chập chờn (Q6). `ba76c3a` `JourneyGoal`/`ComfortLevel` + `journey_goal` trong hồ sơ. Vỏ 5 tab `CozyTabBar` (chưa commit lúc ghi).
+- **iOS (TDD):** `46056cd` sửa onboarding test chập chờn (Q6). `ba76c3a` `JourneyGoal`/`ComfortLevel` + `journey_goal` trong hồ sơ. `73cf53a` vỏ 5 tab `CozyTabBar`.
 - **Q6 — onboarding UI test fail có từ trước: lỗi TEST, không phải app.** App cố ý chờ `WidgetSync.refresh()` xong mới sang bước 2 (`SetupFlowView.save`); máy nặng mất 6–7 giây > chờ 5 giây. Chế độ xem trước còn gọi Supabase thật ở `BankWords.fetch` → chặn ở Debug + chờ 15 giây. Chạy 2 lượt liền: 4/4 test onboarding đạt.
 - **Quyết định mới (tự quyết, đảo lại được):**
   - Layout gốc web đọc cờ theo từng request → **mọi trang thành động** (trước: 18 trang tĩnh). Lý do: build Docker không thấy env runtime (`UI_V2` chỉ có trong container), dựng tĩnh sẽ "đóng băng" ở v1.
@@ -21,7 +39,7 @@
 - **Bằng chứng (web):** `npm test` 1148/1148; `npm run test:rls` 80/80 sau `supabase db reset` (migration mới chạy sạch từ đầu); `next build` "Compiled successfully"; eslint sạch file sửa. Chạy bản build thật + đăng nhập `test1@`/`test2@wordly.local` (Bearer): off → không ai thấy v2, `/journey` 404; test → chỉ test1 thấy v2; all → mọi người kể cả khách; `/dev/design` 404 mọi chế độ.
 - **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** `JourneyGoalTests` 7/7, `AppRouterTests` 5/5, `LightOnlyTests`, `ProRenewalTests` không đổi; UI `ShellUITests` (5 tab, máy tối vẫn sáng — đã kiểm test fail khi tạm cho app tối), Quiz/Terms/Keyboard 11/11.
 - **Môi trường:** Supabase local lần trước khởi động từ worktree `security` đã xoá → `kong` không lên. Đã `supabase stop`/`start` từ `ui-cozy-p2-web` (giữ dữ liệu) rồi `db reset`. Worktree có `web/.env.test.local` + `web/.env.development.local` (local, gitignore) và `mobile/ios/Config/Secrets.xcconfig` (gitignore, KHÔNG commit). Shell của Claude: Node qua `~/.nvm/versions/node/v24.19.0/bin`, xcodegen `/opt/homebrew/bin`, xcodebuild phải `env -u GIT_CONFIG_*` + ngoài sandbox.
-- **Việc tiếp:** chạy đủ test iOS → commit vỏ iOS → lát B (Dịch) → **dừng gửi ảnh A+B**.
+- **Việc tiếp:** xem mục lát B.
 
 ### 30/12/2026 — UI Cozy Journey Phase 1 iOS (Task 7–9): XONG, CHỜ DUYỆT ảnh màn xem thử (nhánh `feat/ui-cozy-ios` tách từ `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-ios`, chưa push)
 
