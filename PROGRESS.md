@@ -3,6 +3,19 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 30/12/2026 — UI Cozy Journey Phase 1 iOS (Task 7–9): XONG, CHỜ DUYỆT ảnh màn xem thử (nhánh `feat/ui-cozy-ios` tách từ `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-ios`, chưa push)
+
+- **Chủ dự án duyệt hết phần web 30/12** (màu, chữ, 17 icon mới, 5 điểm lệch spec bên dưới).
+- **Đã làm (3 commit, TDD):** `62f1452` font Baloo 2 (600/700/800) + Nunito (700/800/900) cắt tĩnh từ google/fonts bằng `fonttools varLib.instancer` (lệnh trong `mobile/ios/README.md`), `UIAppFonts` app + widget, `CozyFont`/`Font.cozy(.title1)`/`.cozyText(_:)` theo Dynamic Type; `Tokens.generated.swift` có thêm `Cozy.Color.all`/`ColorHex.all` để test duyệt hết màu với `tokens.json` (đính kèm bundle test). `dadc990` `gen-icons.mjs` sinh thêm `Icons.xcassets` (76 PDF, icon nét `template`, màu `original`, `SOURCE_DATE_EPOCH=0` → PDF tất định) + `WordlyIcon.generated.swift`. `691a6e8` component `Shared/Components/Cozy/` (CozyButtonStyle, CozyIconButton, CozyCard, CozyChip/Pill/FilterChips, CefrTag, MemoryBar, CozyProgressBar, CozyProBadge, SpeechBubble, CozyToast), logic `Shared/Theme/CozyVariants.swift`, màn `-WordlyUIPreview design` (chỉ Debug).
+- **Bảng ca chung web/iOS:** `design/variant-cases.json` (vạch nhớ, CEFR, tiến độ, màu/cỡ nút) — `cozy-variants.test.mjs` và `CozyVariantsTests.swift` cùng đọc. Đổi luật thì sửa file này.
+- **Lỗi tìm ra khi chụp:** SwiftUI vẽ thẳng PDF vector lên màn hình làm lem nét trắng (`k-undo`, `k-wave`); UIKit vẽ cùng PDF thì đúng (đã so 76 icon với bản rsvg). → `CozyIcon` vẽ bằng UIKit ra bitmap đúng cỡ × scale (`CozyIconBitmap`, có cache). **Quy ước: luôn dùng `CozyIcon`, không `Image("k-…")`.**
+- **Đặt tên:** `ProBadge` trùng huy hiệu cũ ở `PaywallView` → bản mới là `CozyProBadge` (Phase 2 bỏ bản cũ).
+- **Bằng chứng:** iOS unit test 381 (1 skip, 0 fail) gồm `CozyTokensTests`, `CozyFontTests`, `IconCatalogTests`, `CozyVariantsTests`, `PreviewModeTests`; UI test 49, **1 fail có từ trước**: `OnboardingUITests/testNewAccountWalksSetupThenMainScreen` ("bước 2") — chạy trên commit gốc `1b2e253` (chưa có thay đổi iOS) cũng fail y hệt. `DesignPreviewUITests` (2 ca) đạt. Build Debug `generic/platform=iOS Simulator`: BUILD SUCCEEDED. Web: `npm test` 1050/1050, `next build` "Compiled successfully", eslint sạch trên 6 file web đã sửa.
+- **Ảnh:** `../wordly-wt/ui-cozy-p1-shots/ios/` — `page-01…09.png` (cuộn cả màn, iPhone simulator `Wordly-Test` 1206×2622), `design-01…06.png` (theo từng phần).
+- **Chưa kiểm được:** chưa chạy trên iPhone thật; chỉ simulator iOS 26. Widget chưa dùng font/icon mới (plan: Phase 1 chưa đổi widget). Lỗi vẽ PDF của SwiftUI chỉ thấy trên simulator, chưa rõ máy thật có bị không (đã tránh bằng bitmap nên không ảnh hưởng). Chưa kiểm bằng VoiceOver thật, mới kiểm qua nhãn trong UI test.
+- **Việc tiếp:** chủ dự án duyệt ảnh màn xem thử iOS → Task 10 (đã chạy phần lớn kiểm chứng ở trên) → push/PR khi được bảo.
+- **Chờ quyết định:** onboarding UI test fail có từ trước — sửa riêng hay để.
+
 ### 30/12/2026 — UI Cozy Journey Phase 1 web (Task 1–6): XONG, CHỜ DUYỆT màu/chữ/icon trước iOS (nhánh `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-p1-web`, chưa push)
 
 - **Đã làm (7 commit `8b93694`…`31f987f`, TDD từng task):** `design/tokens.json` → `web/src/app/tokens.css` + `Tokens.generated.swift` (script `web/scripts/gen-tokens.mjs`, test khớp từng byte); test tương phản mọi cặp trong `tokens.json > pairs`; Baloo 2 + Nunito chỉ nạp ở `/dev/design` (`lib/design/fonts.js`); 76 icon `design/icons/` (59 mockup + 17 vẽ mới) → `public/icons/sprite.svg?v=<hash>` (cache `immutable` trong `next.config.mjs`) + `components/ui/icon-names.js`; 14 component ở `components/ui/cozy/` (logic ở `lib/design/variants.js`); trang `/dev/design` chỉ chạy ở `next dev`.
