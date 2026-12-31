@@ -189,6 +189,9 @@ targets:
       # Bảng ca chung web/iOS cho logic biến thể component (CozyVariantsTests)
       - path: ../../design/variant-cases.json
         buildPhase: resources
+      # Bảng ca chung web/iOS cho logic Phase 2 (JourneyGoalTests…)
+      - path: ../../design/phase2-cases.json
+        buildPhase: resources
     dependencies:
       - target: WordlyiOS
     settings:

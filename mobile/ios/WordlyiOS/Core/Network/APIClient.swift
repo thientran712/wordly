@@ -228,17 +228,19 @@ final class APIClient: ObservableObject {
         try await request(path: "/api/profile", responseType: ProfileResponse.self)
     }
 
-    func updateProfile(name: String?, skillLevel: String?, learningGoal: String?) async throws -> UserProfile {
+    func updateProfile(name: String?, skillLevel: String?, learningGoal: String?, journeyGoal: String? = nil) async throws -> UserProfile {
         struct Body: Encodable {
             let name: String?
             let skill_level: String?
             let learning_goal: String?
+            /// nil → không gửi (Encodable bỏ khoá nil), không đụng cột
+            let journey_goal: String?
         }
         struct Resp: Decodable { let profile: UserProfile? }
         let resp = try await request(
             path: "/api/profile",
             method: "PUT",
-            body: Body(name: name, skill_level: skillLevel, learning_goal: learningGoal),
+            body: Body(name: name, skill_level: skillLevel, learning_goal: learningGoal, journey_goal: journeyGoal),
             responseType: Resp.self
         )
         guard let profile = resp.profile else { throw APIError.noData }

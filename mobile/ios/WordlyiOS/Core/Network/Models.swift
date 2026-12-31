@@ -9,6 +9,8 @@ struct UserProfile: Codable, Identifiable {
     var timezone: String?
     /// Phiên bản Điều khoản đã đồng ý (nil = chưa)
     var termsVersion: Int?
+    /// Mục tiêu Hành trình (study|work|travel|daily), nil = chưa chọn / server cũ chưa có cột
+    var journeyGoal: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -17,6 +19,7 @@ struct UserProfile: Codable, Identifiable {
         case learningGoal = "learning_goal"
         case timezone
         case termsVersion = "terms_version"
+        case journeyGoal = "journey_goal"
     }
 }
 
