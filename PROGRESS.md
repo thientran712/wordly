@@ -3,6 +3,13 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 31/12/2026 — UI Cozy: mở PR Phase 1, plan Phase 2 CHỜ DUYỆT (nhánh `feat/ui-cozy-p2-web`, worktree `../wordly-wt/ui-cozy-p2-web`, chưa commit)
+
+- **PR #109** `feat/ui-cozy-p1-web` → `main` (chỉ thêm, 121 file, chưa màn nào dùng). **PR #110 draft** `feat/ui-cozy-ios` → base `feat/ui-cozy-p1-web`; merge #109 trước rồi đổi base #110 sang `main`. Chưa merge — chờ chủ dự án. Deploy production là bấm tay (`deploy-production.yml` chỉ `workflow_dispatch`), merge không tự deploy.
+- Ảnh màn xem thử iOS (`../wordly-wt/ui-cozy-p1-shots/ios/`) đã gửi chủ dự án, **chờ góp ý**. Tự soát: không thấy lỗi cắt dấu/vỡ icon; thanh trạng thái đè nội dung khi cuộn là do màn xem thử không có nền vùng an toàn (chỉ Debug).
+- **Plan Phase 2:** `docs/superpowers/plans/2026-12-31-ui-cozy-phase2-shell.md` — 6 lát A–F (vỏ+mục tiêu, Dịch, Ôn tập/Sổ từ, Tôi, Pro, Auth/onboarding/widget), Q1–Q7 chờ duyệt.
+- **Chờ quyết định:** duyệt plan + Q1–Q7; onboarding UI test fail có từ trước (plan đề xuất điều tra ở lát A); mở lại Docker Desktop (cần cho migration `journey_goal` + test RLS).
+
 ### 30/12/2026 — UI Cozy Journey Phase 1 iOS (Task 7–9): XONG, CHỜ DUYỆT ảnh màn xem thử (nhánh `feat/ui-cozy-ios` tách từ `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-ios`, chưa push)
 
 - **Chủ dự án duyệt hết phần web 30/12** (màu, chữ, 17 icon mới, 5 điểm lệch spec bên dưới).
