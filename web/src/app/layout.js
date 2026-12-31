@@ -7,6 +7,8 @@ import PaywallModal from "@/components/pro/PaywallModal";
 import TermsGate from "@/components/auth/TermsGate";
 import AnalyticsConsent from "@/components/privacy/AnalyticsConsent";
 import { webProConfig } from "@/lib/billing/web-pro";
+import V2Root from "@/components/v2/shell/V2Root";
+import { currentUiContext } from "@/lib/ui/ui-version-server";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
@@ -31,7 +33,17 @@ export const viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }) {
+// Cờ UI_V2 đọc theo từng request (lib/ui/ui-version-server.js) → layout gốc động.
+// v1 (mặc định) giữ nguyên như cũ; v2 = vỏ UI Cozy (plan Phase 2 Q1).
+export default async function RootLayout({ children }) {
+  const ui = await currentUiContext();
+  if (ui.version === "v2") {
+    return (
+      <V2Root signedIn={ui.signedIn} monthPrice={webProConfig().prices.month} gaId={GA_MEASUREMENT_ID}>
+        {children}
+      </V2Root>
+    );
+  }
   return (
     <html lang="vi" className={jakarta.variable} suppressHydrationWarning>
       <head>

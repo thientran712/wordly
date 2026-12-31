@@ -43,8 +43,10 @@ for (const [key, fn] of Object.entries(BY_TOKEN)) {
   });
 }
 
-// Q3: Phase 1 chỉ nạp font mới ở /dev/design, trang production không tải thêm.
-test("font Cozy chỉ được import ở app/dev/design (không vào layout gốc)", () => {
+// Q3 (Phase 1) → plan Phase 2 Q1: font Cozy chỉ vào qua /dev/design và vỏ v2 (components/v2/shell/).
+// Vỏ v2 nằm trong cây layout gốc → next/font sẽ chèn preload ở MỌI trang (kể cả v1) nếu để mặc định;
+// preload: false để trang v1 không tải font không dùng (trình duyệt chỉ tải khi có chữ dùng font đó).
+test("font Cozy chỉ được import ở app/dev/design và components/v2/shell (không vào layout gốc)", () => {
   const files = [];
   const walk = (d) => {
     for (const n of readdirSync(d)) {
@@ -58,6 +60,11 @@ test("font Cozy chỉ được import ở app/dev/design (không vào layout g�
     .filter((f) => /lib\/design\/fonts["']/.test(readFileSync(f, "utf8")))
     .map((f) => f.slice(join(web, "src").length + 1));
   assert.ok(importers.length >= 1, "chưa nơi nào nạp font");
-  for (const f of importers) assert.match(f, /^app\/dev\/design\//, `font Cozy bị nạp ở ${f}`);
+  for (const f of importers) assert.match(f, /^(app\/dev\/design\/|components\/v2\/shell\/)/, `font Cozy bị nạp ở ${f}`);
   assert.doesNotMatch(readFileSync(join(web, "src/app/layout.js"), "utf8"), /Baloo|Nunito/);
+});
+
+test("font Cozy không preload (trang v1 không tải thêm)", () => {
+  const n = (src.match(/preload:\s*false/g) || []).length;
+  assert.equal(n, 2, "cả Baloo_2 và Nunito phải có preload: false");
 });
