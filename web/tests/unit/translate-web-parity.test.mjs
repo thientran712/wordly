@@ -32,7 +32,8 @@ test("trang Dịch: bỏ thẻ streak và mọi chữ 'email' (đã bỏ nhắc 
 });
 
 test("InlineTranslate: dùng canSaveText, câu lỗi, và ổ khoá ảnh/giọng nói theo hạn mức", () => {
-  const s = src("components/home/InlineTranslate.js");
+  // Logic ở useTranslate.js, giao diện ở InlineTranslate.js (plan Phase 2 lát B): kiểm cả hai
+  const s = src("components/home/InlineTranslate.js") + src("components/home/useTranslate.js");
   assert.match(s, /canSaveText\(/);
   assert.match(s, /translateErrorMessage\(/);
   assert.match(s, /remainingOf\(/);

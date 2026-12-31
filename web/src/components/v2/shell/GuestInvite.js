@@ -12,6 +12,7 @@ const LINES = {
   review: "Sổ từ và tin nhắn ôn cần tài khoản để nhớ từ bạn đã lưu.",
   arena: "Đăng nhập để vào giải đấu cùng mọi người nhé.",
   me: "Đăng nhập để xem hồ sơ và cài đặt của bạn.",
+  save: "Đăng nhập để lưu từ vào Sổ từ và được nhắc ôn nha!",
 };
 
 export default function GuestInvite({ tab, onClose }) {

@@ -91,7 +91,7 @@ function TabLink({ tab, active, onClick, layout }) {
       >
         <Icon name={tab.icon} size={stack ? 26 : 26} />
       </span>
-      <span className={stack ? "cz-text-label" : "cz-text-body"} style={{ fontWeight: active ? 900 : 800 }}>
+      <span className={stack ? "cz-text-action whitespace-nowrap" : "cz-text-body"} style={{ fontWeight: active ? 900 : 800, fontSize: stack ? 12 : undefined }}>
         {tab.label}
       </span>
     </Link>
