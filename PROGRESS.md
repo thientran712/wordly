@@ -3,6 +3,14 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 31/12/2026 — nginx + logrotate Contabo ĐÃ ÁP (rà soát NFR A6/C1/C5/C6)
+
+- Chủ dự án cấp sudo hẹp cho `deploy-wordly` (`/etc/sudoers.d/deploy-wordly`): chỉ áp nginx/logrotate Wordly + `nginx -t` + reload. Từ nay Claude tự áp được (README mục "nginx Contabo").
+- nginx: lưu bản cũ ở `~deploy-wordly/nginx-backup/`, `nginx -t` ok → reload. **Kiểm sau khi áp:** `app.` 200, `/api/health?deep=1` `db:ok`; có đủ header bảo mật; `/_next/static` cache 1 năm + gzip; `api.` chỉ còn auth/rest/storage/realtime (có anon key: auth 200, rest 200, storage 200, realtime WebSocket 101), các đường khác 404; log web 0 lỗi. Web/iOS không gọi đường nào bị chặn (đã grep).
+- logrotate: `logrotate -d` đạt, đã cài, `logrotate.timer` active. Lượt xoay đầu chưa thấy (xoay hằng tuần).
+- **Chưa kiểm:** mở app iOS thật sau khi áp (mới thử bằng curl theo cách iOS gọi).
+- Còn cần root: reboot kernel (hẹn giờ, chung Classora).
+
 ### 31/12/2026 — Vá lỗ hổng phụ thuộc web (PR #111, merge `263c082`) — chưa deploy (không cần)
 
 - Dependabot báo 21 lỗ hổng trên main (1 critical `cross-spawn`, đều là gói dev). `npm audit fix` không `--force`, chỉ đổi `web/package-lock.json`.
@@ -25,7 +33,7 @@
 
 ### 28/12/2026 — Rà soát NFR: ĐÃ XỬ LÝ + LÊN PRODUCTION (PR #90, #96–#101), còn PENDING bên dưới
 
-Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (chưa commit — còn chi tiết lỗ hổng chưa vá ở nginx; commit sau khi áp nginx). Mỗi nhóm một PR, TDD, chủ dự án duyệt 2 đợt production.
+Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (KHÔNG commit — repo public, báo cáo có chi tiết lỗ hổng; bản đã cập nhật 31/12 chỉ nằm ở máy chủ dự án). Mỗi nhóm một PR, TDD, chủ dự án duyệt 2 đợt production.
 
 **Đợt 1 (PR #90 `a5623b9`, deploy 28/12 chiều):** A1 giá Pro web do server quyết (`20261228000200`, đã kiểm trên prod trong transaction rồi rollback: `p_amount=1000` → đơn 249.000); A2 Next 16.5.3, gỡ Inngest; A4 xoá `/api/ai/word-content` (code chết). A3 đã xoá 30 dump không mã hoá ở R2 `wordly-backups/db/` (còn `prod/` mã hoá age). A5 GitHub: bảo vệ `main` (bắt buộc check "Test · Build · Lint", cấm force-push/xoá; `enforce_admins=false`), Dependabot alerts + security updates, secret scanning + push protection. A6 một phần: container `supabase-edge-functions` đã tắt (`restart=no`).
 
@@ -42,8 +50,7 @@ Báo cáo gốc: `docs/reviews/2026-12-28-nfr-review.md` (chưa commit — còn 
 - **Kiểm chứng:** CI `main` 1036/1036 test (gồm RLS trên Supabase dựng mới + seed); gộp thử cục bộ 967/967; `next build` sạch; `eslint .` 0 lỗi. iOS: 352 test (#100), 342 (#99), 337 (#101) xanh trên `Wordly-Test`. Sau deploy: `/api/health?deep=1` `db:ok`, cron 0 lỗi, watchdog 0 sự cố, log web 0 lỗi.
 
 **PENDING (cần chủ dự án — root/tài khoản/tiền):**
-- **nginx** (`infra/vps/nginx/wordly.contabo.conf`, README mục "nginx Contabo"): cần root → Studio vẫn mở qua basic auth tới khi áp. **Ưu tiên cao.**
-- logrotate (`infra/vps/logrotate/wordly`, cần root). Reboot kernel (VPS dùng chung Classora — hẹn giờ).
+- ~~nginx~~, ~~logrotate~~ → đã áp 31/12 (xem mục 31/12). Reboot kernel (VPS dùng chung Classora — hẹn giờ).
 - Tài khoản ngoài: Sentry (điền `SENTRY_DSN`), UptimeRobot/Better Stack (đã có thay thế: GitHub Actions), Cloudflare Turnstile (thiết kế ở README; iOS phải gửi token trước khi bật).
 - Tốn tiền (để sau): tách Classora khỏi VPS, staging riêng, PITR/WAL, iOS CI macOS runner, hoá đơn điện tử, tư vấn luật sư (Luật 91/2025).
 - B6 E2E Playwright (chưa đưa vào repo); cache offline iOS; `loading.js`; tách file lớn (`practice/page.js`, `InlineTranslate.js`, `LoginView.swift`); JSDoc/checkJs hợp đồng API; nâng client Supabase.
