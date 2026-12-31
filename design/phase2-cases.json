@@ -331,61 +331,75 @@
     "entries": [
       {
         "source_text": "Apple",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "quả táo"
       },
       {
         "source_text": "apple ",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "táo"
       },
       {
         "source_text": "táo",
-        "direction": "VI→EN"
+        "direction": "VI→EN",
+        "translated_text": "apple"
       },
       {
         "source_text": "run",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "chạy"
       },
       {
         "source_text": "apple",
-        "direction": "VI→EN"
+        "direction": "VI→EN",
+        "translated_text": "Apple (VI)"
       },
       {
         "source_text": "",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": ""
       },
       {
         "source_text": "go",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "đi"
       },
       {
         "source_text": "see",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "thấy"
       },
       {
         "source_text": "eat",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated_text": "ăn"
       }
     ],
     "result": [
       {
         "text": "Apple",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated": "quả táo"
       },
       {
         "text": "táo",
-        "direction": "VI→EN"
+        "direction": "VI→EN",
+        "translated": "apple"
       },
       {
         "text": "run",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated": "chạy"
       },
       {
         "text": "apple",
-        "direction": "VI→EN"
+        "direction": "VI→EN",
+        "translated": "Apple (VI)"
       },
       {
         "text": "go",
-        "direction": "EN→VI"
+        "direction": "EN→VI",
+        "translated": "đi"
       }
     ]
   }

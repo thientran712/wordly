@@ -50,3 +50,35 @@
     transform: none;
   }
 }
+
+/* Chữ trên nút/chip (Nunito 14 đậm, KHÔNG viết hoa như .cz-text-label). */
+.cz-text-action {
+  font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+/* Màn Dịch (spec §4.2): < 768px 1 cột · 768–1100px 2 cột, cột phụ xuống dưới · ≥ 1100px 3 cột. */
+.cz-translate-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .cz-translate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cz-translate-grid > .cz-translate-side { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .cz-translate-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px; }
+  .cz-translate-grid > .cz-translate-side { grid-column: auto; }
+}
+
+/* Ô nhập: viền focus bo theo thẻ thay vì khung vuông của :focus-visible chung. */
+.cz-input-card:focus-within {
+  box-shadow: 0 0 0 3px var(--cz-leaf-600), var(--cz-shadow-card) !important;
+}
+.cz-input-card textarea:focus-visible {
+  outline: none;
+}

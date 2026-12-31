@@ -48,7 +48,7 @@ export function recentLookups(entries, limit = 5) {
     const key = `${e.direction}|${text.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ text, direction: e.direction });
+    out.push({ text, direction: e.direction, translated: e.translated_text || "" });
     if (out.length === limit) break;
   }
   return out;
