@@ -36,8 +36,17 @@ enum BankWords {
         let def_en: String?
     }
 
+    #if DEBUG
+    static func usesNetwork(arguments: [String]) -> Bool { !PreviewMode.isEnabled(in: arguments) }
+    #endif
+
     /// Tải lô từ kho cho trình độ `skill`. Lỗi mạng → ném lỗi, bên gọi giữ lô cũ.
     static func fetch(skill: String?, now: Date = Date()) async throws -> [WidgetWordItem] {
+        #if DEBUG
+        // Chế độ xem trước: mọi API khác trả dữ liệu mẫu, riêng hàm này gọi thẳng Supabase →
+        // UI test phụ thuộc DB local (chậm/không chạy) — xem OnboardingUITests bước 2.
+        if !usesNetwork(arguments: CommandLine.arguments) { return [] }
+        #endif
         let client = await MainActor.run { AuthManager.shared.supabase }
         let levels = levels(for: skill)
         let total = try await client.from("words")
