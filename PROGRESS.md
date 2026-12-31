@@ -3,6 +3,13 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 31/12/2026 — Vá lỗ hổng phụ thuộc web (PR #111, merge `263c082`) — chưa deploy (không cần)
+
+- Dependabot báo 21 lỗ hổng trên main (1 critical `cross-spawn`, đều là gói dev). `npm audit fix` không `--force`, chỉ đổi `web/package-lock.json`.
+- **Còn lại:** `domutils` (5 high, qua `@react-email/render` → `html-to-text`) chưa có bản vá tương thích. Lỗi DoS khi phân tích HTML lồng sâu do kẻ tấn công đưa vào; Wordly chỉ dựng email từ mẫu nội bộ → không khai thác được. Xem lại khi `@react-email/render` lên bản mới.
+- **Kiểm chứng:** máy local `npm test` 990 pass / 0 fail (75 RLS huỷ — không có Supabase local); `next build` Compiled successfully; CI "Test · Build · Lint" xanh (có RLS).
+- UI Cozy Phase 1: 2 nhánh `feat/ui-cozy-p1-web`, `feat/ui-cozy-ios` đã push, chưa PR — làm tiếp ở phiên riêng (xem PROGRESS trên nhánh `feat/ui-cozy-ios`).
+
 ### 29/12/2026 — NFR đợt 3 (các mục "Chờ quyết định" chủ dự án duyệt "okay hết"): ĐÃ LÊN PRODUCTION
 
 - **#104** GA web chỉ nạp sau khi đồng ý: banner Đồng ý/Từ chối (không modal), "Cài đặt cookie" ở `/privacy` để đổi ý, Consent Mode v2 (quảng cáo luôn denied), rút đồng ý → `ga-disable` + xoá cookie `_ga*`. Logic: `web/src/lib/privacy/analytics-consent.js`.
