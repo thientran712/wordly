@@ -16,8 +16,9 @@ test("quota key giữ nguyên trong một lần soạn, đổi sau reset", () =>
   assert.notEqual(b, a);
 });
 
-test("InlineTranslate gửi quota_key và đổi key khi xoá / đổi chiều", () => {
-  const src = readFileSync(new URL("../../src/components/home/InlineTranslate.js", import.meta.url), "utf8");
+test("màn Dịch gửi quota_key và đổi key khi xoá / đổi chiều", () => {
+  // Logic màn Dịch nằm ở useTranslate.js (dùng chung giao diện cũ + UI Cozy, plan Phase 2 lát B)
+  const src = readFileSync(new URL("../../src/components/home/useTranslate.js", import.meta.url), "utf8");
   assert.match(src, /quota_key:\s*quotaKeyRef\.current\.current\(\)/);
   const clearFn = src.slice(src.indexOf("const clear = () =>"), src.indexOf("const clear = () =>") + 400);
   assert.match(clearFn, /quotaKeyRef\.current\.reset\(\)/);
