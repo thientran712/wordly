@@ -1,5 +1,6 @@
 // Logic thuần của màn Dịch Cozy (plan Phase 2 lát B). iOS: TranslateLogic (TranslateCozy).
 import { showsLimits, remainingOf } from "../billing/pro-ui.js";
+import { vnDayKey } from "./vn-day.js";
 
 /** Thẻ mục tiêu ngày: "Lưu 3 từ mới hôm nay". */
 export const DAILY_GOAL_TARGET = 3;
@@ -29,4 +30,26 @@ export function toolState(status, key) {
   if (left == null) return { state: "open", left: null };
   if (left === 0) return { state: "locked", left: 0 };
   return { state: left <= LOW_LEFT ? "low" : "open", left };
+}
+
+/** Số mục lịch sử đã Lưu trong hôm nay (giờ VN) — dùng cho thẻ mục tiêu ngày. */
+export function savedTodayCount(entries, now = new Date()) {
+  const today = vnDayKey(now);
+  return (entries || []).filter((e) => e?.is_saved && e.saved_at && vnDayKey(e.saved_at) === today).length;
+}
+
+/** Chip "Vừa tra": mới nhất trước, bỏ trùng theo (chiều dịch, chữ thường đã trim). */
+export function recentLookups(entries, limit = 5) {
+  const seen = new Set();
+  const out = [];
+  for (const e of entries || []) {
+    const text = (e?.source_text || "").trim();
+    if (!text) continue;
+    const key = `${e.direction}|${text.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ text, direction: e.direction });
+    if (out.length === limit) break;
+  }
+  return out;
 }

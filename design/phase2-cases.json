@@ -293,5 +293,100 @@
       "state": "locked",
       "left": 0
     }
-  ]
+  ],
+  "savedTodayCount": {
+    "$comment": "now = 2027-01-01T03:00:00Z (10h sáng VN). Ngày tính theo giờ VN.",
+    "now": "2027-01-01T03:00:00Z",
+    "entries": [
+      {
+        "source_text": "apple",
+        "is_saved": true,
+        "saved_at": "2027-01-01T02:00:00Z"
+      },
+      {
+        "source_text": "pear",
+        "is_saved": true,
+        "saved_at": "2026-12-31T17:30:00Z"
+      },
+      {
+        "source_text": "kiwi",
+        "is_saved": false,
+        "saved_at": "2027-01-01T01:00:00Z"
+      },
+      {
+        "source_text": "plum",
+        "is_saved": true,
+        "saved_at": "2026-12-31T16:30:00Z"
+      },
+      {
+        "source_text": "fig",
+        "is_saved": true,
+        "saved_at": null
+      }
+    ],
+    "count": 2
+  },
+  "recentLookups": {
+    "limit": 5,
+    "entries": [
+      {
+        "source_text": "Apple",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "apple ",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "táo",
+        "direction": "VI→EN"
+      },
+      {
+        "source_text": "run",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "apple",
+        "direction": "VI→EN"
+      },
+      {
+        "source_text": "",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "go",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "see",
+        "direction": "EN→VI"
+      },
+      {
+        "source_text": "eat",
+        "direction": "EN→VI"
+      }
+    ],
+    "result": [
+      {
+        "text": "Apple",
+        "direction": "EN→VI"
+      },
+      {
+        "text": "táo",
+        "direction": "VI→EN"
+      },
+      {
+        "text": "run",
+        "direction": "EN→VI"
+      },
+      {
+        "text": "apple",
+        "direction": "VI→EN"
+      },
+      {
+        "text": "go",
+        "direction": "EN→VI"
+      }
+    ]
+  }
 }
