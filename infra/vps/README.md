@@ -153,6 +153,14 @@ docker compose up -d --no-deps --force-recreate auth   # restart không đọc l
 - Thứ tự: web + iOS gửi token (GoTrue chưa bật vẫn bỏ qua token) → đa số người
   dùng lên bản mới → bật GoTrue.
 
+## Cập nhật hệ điều hành (Contabo, cả máy — Wordly + Classora)
+
+- `unattended-upgrades` tự cài bản vá bảo mật mỗi ngày.
+- Từ 31/12/2026 tự reboot khi bản vá cần (`/etc/apt/apt.conf.d/52auto-reboot`): `Automatic-Reboot "true"`,
+  giờ `21:30` UTC = 04:30 VN — sau backup Classora (19:30 UTC) và Wordly (20:30 UTC). Chỉ reboot khi có
+  `/var/run/reboot-required`. Mọi container `unless-stopped`, docker + nginx enabled → tự lên lại.
+- Tắt: root xoá file `52auto-reboot`.
+
 ## Cron trên VPS Contabo: `/etc/cron.d/wordly` (root sở hữu, chạy bằng `deploy-wordly`)
 
 ```

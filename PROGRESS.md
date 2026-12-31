@@ -8,8 +8,8 @@
 - Chủ dự án cấp sudo hẹp cho `deploy-wordly` (`/etc/sudoers.d/deploy-wordly`): chỉ áp nginx/logrotate Wordly + `nginx -t` + reload. Từ nay Claude tự áp được (README mục "nginx Contabo").
 - nginx: lưu bản cũ ở `~deploy-wordly/nginx-backup/`, `nginx -t` ok → reload. **Kiểm sau khi áp:** `app.` 200, `/api/health?deep=1` `db:ok`; có đủ header bảo mật; `/_next/static` cache 1 năm + gzip; `api.` chỉ còn auth/rest/storage/realtime (có anon key: auth 200, rest 200, storage 200, realtime WebSocket 101), các đường khác 404; log web 0 lỗi. Web/iOS không gọi đường nào bị chặn (đã grep).
 - logrotate: `logrotate -d` đạt, đã cài, `logrotate.timer` active. Lượt xoay đầu chưa thấy (xoay hằng tuần).
-- **Chưa kiểm:** mở app iOS thật sau khi áp (mới thử bằng curl theo cách iOS gọi).
-- Còn cần root: reboot kernel (hẹn giờ, chung Classora).
+- Reboot kernel: không cần nữa (máy đã reboot ~30/12, đang chạy kernel mới nhất 6.8.0-163). Chủ dự án bật tự reboot khi có bản vá lúc 04:30 VN cho cả máy (README mục "Cập nhật hệ điều hành"), đã kiểm bằng `apt-config dump`.
+- App iOS thật: chủ dự án mở sau khi áp nginx — chạy bình thường.
 
 ### 31/12/2026 — Vá lỗ hổng phụ thuộc web (PR #111, merge `263c082`) — chưa deploy (không cần)
 
