@@ -27,7 +27,7 @@ final class AppStoreScreenshotTests: XCTestCase {
         input.tap()
         input.typeText("resilient")
         XCTAssertTrue(app.staticTexts["kiên cường, mau phục hồi"].waitForExistence(timeout: 10))
-        app.navigationBars.firstMatch.tap()   // ẩn bàn phím
+        app.staticTexts["English"].tap()   // ẩn bàn phím (UI Cozy bỏ thanh điều hướng — chỉ đổi đường đi)
         let lookUp = app.buttons["Tra nghĩa"]
         if lookUp.waitForExistence(timeout: 5) { lookUp.tap() }
         sleep(2)

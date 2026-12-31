@@ -15,26 +15,16 @@ struct TranslateView: View {
     @ObservedObject private var onboarding = OnboardingCenter.shared
     @ObservedObject private var pro = ProStore.shared
 
-    /// Bản miễn phí đã dùng hết lượt hôm nay → ổ khoá nhỏ trên nút (T2), bấm vẫn mở paywall
-    @ViewBuilder
-    private func usedUpLock(_ c: BillingStatus.Counter) -> some View {
-        if ProGate.blocks(c, showsLimits: pro.showsLimits) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 15, height: 15)
-                .background(WordlyColors.duoOrange, in: Circle())
-                .offset(x: 3, y: -3)
-                .accessibilityHidden(true)
-        }
-    }
+    @State private var showHistory = false
+    @State private var recent: [TranslateCozy.Recent] = []
+    @State private var savedToday = 0
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 14) {
-                    languageBar.id("translateTop")
+                    TranslateHeader().id("translateTop")
                     inputCard
                     if pro.showsLimits, let line = ProCopy.advanced(pro.status.limits.advancedTranslate) {
                         ProCounterLine(text: line) { pro.present(.limit(.advancedTranslate, pro.status.limits.advancedTranslate.limit)) }
@@ -42,28 +32,26 @@ struct TranslateView: View {
                     if !vm.suggestions.isEmpty, inputFocused { suggestionBar }
                     if vm.isTranslating || !vm.translatedText.isEmpty { resultCard }
                     dictionarySection
-                    HistoryView(isEmbedded: true, reloadToken: vm.historyVersion) { entry in
-                        vm.load(entry: entry)
-                        inputFocused = false
-                        // Mục lịch sử nằm dưới cùng — cuộn lên để thấy ngay bản dịch vừa mở
-                        withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("translateTop", anchor: .top) }
-                    }
+                    DailyGoalCard(savedToday: savedToday)
+                    RecentLookupsCard(items: recent, onPick: { r in
+                        open(TranslateHistoryEntry(id: "recent", sourceText: r.text, translatedText: r.translated,
+                                                   direction: r.direction, savedAt: "", isSaved: nil), proxy: proxy)
+                    }, onSeeAll: { showHistory = true })
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 16)
+                .padding(.vertical, 12)
+            }
+            .sheet(isPresented: $showHistory) {
+                TranslateHistorySheet(reloadToken: vm.historyVersion) { entry in
+                    showHistory = false
+                    open(entry, proxy: proxy)
+                }
             }
             }
             .scrollDismissesKeyboard(.interactively)
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 8) {
-                        WordlyLogo(size: 26)
-                        Text("Wordly Dịch").font(WordlyFonts.display(18)).foregroundStyle(WordlyColors.ink)
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
+            .background(Cozy.Color.bg.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .task(id: vm.historyVersion) { await loadRecent() }
             .toast($vm.toast)
             .toast($vm.imageError, systemImage: "exclamationmark.triangle.fill", color: WordlyColors.error, duration: 5)
             .toast(Binding(get: { vm.dictation.error }, set: { vm.dictation.error = $0 }),
@@ -89,195 +77,179 @@ struct TranslateView: View {
         }
     }
 
-    // MARK: Thanh ngôn ngữ
-    private var languageBar: some View {
-        HStack(spacing: 10) {
-            languagePill(vm.direction.sourceName)
-            Button {
-                withAnimation(.spring(response: 0.3)) { vm.flipDirection() }
-            } label: {
-                Image(systemName: "arrow.left.arrow.right")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(WordlyColors.onElectric)
-                    .frame(width: 40, height: 40)
-                    .background(WordlyColors.electric)
-                    .clipShape(Circle())
-            }
-            .accessibilityLabel("Đổi chiều dịch")
-            languagePill(vm.direction.targetName)
+    /// Mở lại một mục lịch sử / chip Vừa tra: nạp vào ô nhập, cuộn lên đầu (không tự tra từ điển).
+    private func open(_ entry: TranslateHistoryEntry, proxy: ScrollViewProxy) {
+        vm.load(entry: entry)
+        inputFocused = false
+        withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("translateTop", anchor: .top) }
+    }
+
+    /// Chip Vừa tra + thẻ mục tiêu ngày lấy từ API lịch sử có sẵn (giống web).
+    private func loadRecent() async {
+        if let page = try? await APIClient.shared.fetchHistory(limit: 20) {
+            recent = TranslateCozy.recentLookups(page.history)
         }
-        .padding(.top, 4)
+        if let saved = try? await APIClient.shared.fetchSavedHistory() {
+            savedToday = TranslateCozy.savedTodayCount(saved)
+        }
     }
 
-    private func languagePill(_ name: String) -> some View {
-        Text(name)
-            .font(WordlyFonts.body(15, weight: .bold))
-            .foregroundStyle(WordlyColors.ink)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 11)
-            .background(WordlyColors.cardBG)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(WordlyColors.cardBorder, lineWidth: 1))
-    }
+    private var directionCodes: (String, String) { vm.direction == .enToVi ? ("EN", "VI") : ("VI", "EN") }
 
-    // MARK: Ô nhập
+    // MARK: ① Ô nhập + công cụ
     private var inputCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .topLeading) {
-                if vm.inputText.isEmpty {
-                    Text(vm.direction == .enToVi ? "Nhập từ hoặc câu tiếng Anh" : "Nhập văn bản tiếng Việt")
-                        .font(WordlyFonts.body(22))
-                        .foregroundStyle(WordlyColors.inkGhost)
-                        .padding(.top, 8)
-                        .padding(.leading, 5)
+        CozyCard(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                CozyLangSwitch(source: vm.direction.sourceName, target: vm.direction.targetName,
+                               sourceCode: directionCodes.0, targetCode: directionCodes.1) {
+                    withAnimation(.spring(response: 0.3)) { vm.flipDirection() }
                 }
-                TextEditor(text: $vm.inputText)
-                    .font(WordlyFonts.body(22, weight: .medium))
-                    .foregroundStyle(WordlyColors.ink)
-                    .scrollContentBackground(.hidden)
-                    // Trong ScrollView TextEditor tự giãn theo nội dung: tối thiểu ~3 dòng (T3, trước 130pt trống)
-                    .frame(minHeight: 96, maxHeight: 220)
-                    .focused($inputFocused)
-            }
-            if vm.isDictating {
-                recordingPill
-            } else {
-                HStack(spacing: 8) {
-                    if !vm.inputText.isEmpty {
-                        if vm.direction == .enToVi {
-                            speakChip("US", lang: "en-US", text: vm.inputText)
-                            speakChip("UK", lang: "en-GB", text: vm.inputText)
-                        } else {
-                            speakChip("VI", lang: "vi-VN", text: vm.inputText)
-                        }
-                    } else {
-                        if UIPasteboard.general.hasStrings {
-                            Button {
-                                vm.inputText = UIPasteboard.general.string ?? ""
-                            } label: {
-                                Label("Dán", systemImage: "doc.on.clipboard")
-                                    .font(WordlyFonts.body(13, weight: .bold))
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(WordlyColors.hoverBG)
-                                    .foregroundStyle(WordlyColors.inkSoft)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        Button {
-                            // Hết lượt dịch ảnh hôm nay (bản miễn phí) → paywall, không mở camera
-                            if !pro.gate(.image) { showImageSourceDialog = true }
-                        } label: {
-                            if vm.isReadingImage {
-                                ProgressView().frame(width: 34, height: 34)
-                            } else {
-                                Image(systemName: "camera.fill").frame(width: 34, height: 34)
-                            }
-                        }
-                        .background(WordlyColors.hoverBG)
-                        .foregroundStyle(WordlyColors.inkSoft)
-                        .clipShape(Circle())
-                        .overlay(alignment: .topTrailing) { usedUpLock(pro.status.limits.image) }
-                        .disabled(vm.isReadingImage)
-                        .accessibilityLabel("Chụp hoặc chọn ảnh để dịch")
-                        Button {
-                            Task { await vm.toggleDictation() }
-                        } label: {
-                            Image(systemName: "mic").frame(width: 34, height: 34)
-                        }
-                        .background(WordlyColors.hoverBG)
-                        .foregroundStyle(WordlyColors.inkSoft)
-                        .clipShape(Circle())
-                        .overlay(alignment: .topTrailing) { usedUpLock(pro.status.limits.voice) }
-                        .accessibilityLabel("Ghi âm để dịch")
+                .padding(10)
+                Rectangle().fill(Cozy.Color.line).frame(height: 2)
+                ZStack(alignment: .topLeading) {
+                    if vm.inputText.isEmpty {
+                        Text(vm.direction == .enToVi ? "Nhập từ hoặc câu tiếng Anh" : "Nhập văn bản tiếng Việt")
+                            .font(.cozy("baloo", weight: 700, size: 22, relativeTo: .title2))
+                            .foregroundStyle(Cozy.Color.inkGhost)
+                            .padding(.top, 8)
+                            .padding(.leading, 5)
                     }
-                    Spacer()
-                    Text("\(vm.inputText.count)/\(vm.charLimit)")
-                        .font(WordlyFonts.body(11))
-                        .foregroundStyle(vm.isOverLimit ? WordlyColors.error : WordlyColors.inkGhost)
-                        .monospacedDigit()
+                    TextEditor(text: $vm.inputText)
+                        .font(.cozy("baloo", weight: 700, size: 22, relativeTo: .title2))
+                        .foregroundStyle(vm.isOverLimit ? Cozy.Color.coral600 : Cozy.Color.ink)
+                        .tint(Cozy.Color.leaf600)
+                        .scrollContentBackground(.hidden)
+                        // Trong ScrollView TextEditor tự giãn theo nội dung: tối thiểu ~3 dòng
+                        .frame(minHeight: 96, maxHeight: 220)
+                        .focused($inputFocused)
+                        .padding(.trailing, vm.inputText.isEmpty ? 0 : 40)
                     if !vm.inputText.isEmpty {
-                        Button { vm.clear() } label: {
-                            Image(systemName: "xmark.circle.fill").scaledSystemFont(size: 20).foregroundStyle(WordlyColors.inkGhost)
+                        HStack {
+                            Spacer()
+                            CozyIconButton(.kClose, label: "Xoá", size: 36, iconSize: 18) { vm.clear() }
                         }
-                        .accessibilityLabel("Xoá")
                     }
+                }
+                .padding(12)
+                if vm.isDictating {
+                    recordingPill.padding([.horizontal, .bottom], 12)
+                } else {
+                    toolRow.padding([.horizontal, .bottom], 12)
                 }
             }
         }
-        .padding(14)
-        .background(WordlyColors.cardBG)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .stroke(inputFocused ? WordlyColors.electric : WordlyColors.cardBorder, lineWidth: inputFocused ? 2 : 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous)
+                .stroke(inputFocused ? Cozy.Color.leaf600 : .clear, lineWidth: 3)
+                .padding(.bottom, Cozy.Shadow.cardY)
+        )
     }
 
-    // MARK: Kết quả
-    private var resultCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(vm.direction.targetName.uppercased())
-                .font(WordlyFonts.body(11, weight: .bold))
-                .foregroundStyle(WordlyColors.electric)
-            if vm.isTranslating && vm.translatedText.isEmpty {
-                ProgressView().tint(WordlyColors.electric).frame(maxWidth: .infinity, minHeight: 44)
+    private var toolRow: some View {
+        let image = TranslateCozy.toolState(pro.status.limits.image, showsLimits: pro.showsLimits)
+        let voice = TranslateCozy.toolState(pro.status.limits.voice, showsLimits: pro.showsLimits)
+        return HStack(spacing: 8) {
+            if !vm.inputText.isEmpty {
+                if vm.direction == .enToVi {
+                    speakChip("US", lang: "en-US", text: vm.inputText)
+                    speakChip("UK", lang: "en-GB", text: vm.inputText)
+                } else {
+                    speakChip("VI", lang: "vi-VN", text: vm.inputText)
+                }
             } else {
-                Text(vm.translatedText)
-                    .font(WordlyFonts.body(22, weight: .semibold))
-                    .foregroundStyle(WordlyColors.ink)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 8) {
-                    speakChip("", lang: vm.direction == .enToVi ? "vi-VN" : "en-US", text: vm.translatedText)
-                    Button {
-                        UIPasteboard.general.string = vm.translatedText
-                        vm.toast = "Đã sao chép"
-                    } label: {
-                        Image(systemName: "doc.on.doc")
-                            .frame(width: 34, height: 34)
-                            .background(WordlyColors.cardBG)
-                            .clipShape(Circle())
-                    }
-                    .foregroundStyle(WordlyColors.inkSoft)
-                    .accessibilityLabel("Sao chép")
-                    if vm.canLookUp && !vm.dictionaryLocked {
-                        Button { vm.retryLookup() } label: {
-                            // Hành động phụ: nút viền, không tranh với nút Lưu (T1)
-                            Label("Tra nghĩa", systemImage: "book")
-                                .font(WordlyFonts.body(13, weight: .semibold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .foregroundStyle(WordlyColors.inkSoft)
-                                .overlay(Capsule().stroke(WordlyColors.cardBorder, lineWidth: 1))
-                        }
-                    }
-                    Spacer()
-                    if vm.isTooLongToSave {
-                        // Câu dài chỉ vào lịch sử — widget/quiz/nhắc ôn dành cho từ, cụm ngắn
-                        Text("Câu dài chỉ lưu trong lịch sử")
-                            .font(WordlyFonts.body(11, weight: .medium))
-                            .foregroundStyle(WordlyColors.inkSoft)
-                            .multilineTextAlignment(.trailing)
+                CozyToolButton(icon: .kPaste, title: "Dán", accessibility: "Dán") {
+                    vm.inputText = UIPasteboard.general.string ?? ""
+                }
+                CozyToolButton(icon: .kMic, title: "Nói", accessibility: "Ghi âm để dịch",
+                               locked: voice.state == .locked) {
+                    Task { await vm.toggleDictation() }
+                }
+                // Hết lượt dịch ảnh hôm nay (bản miễn phí) → paywall, không mở camera
+                CozyToolButton(icon: .kCamera, title: "Ảnh", accessibility: "Chụp hoặc chọn ảnh để dịch",
+                               locked: image.state == .locked, busy: vm.isReadingImage) {
+                    if !pro.gate(.image) { showImageSourceDialog = true }
+                }
+            }
+            Spacer(minLength: 0)
+            if vm.inputText.count > vm.charLimit * 8 / 10 {
+                Text("\(vm.inputText.count)/\(vm.charLimit)")
+                    .cozyText(.label)
+                    .foregroundStyle(vm.isOverLimit ? Cozy.Color.coral600 : Cozy.Color.inkSoft)
+                    .monospacedDigit()
+            }
+        }
+    }
+
+    // MARK: ②③ Kết quả
+    private var resultCard: some View {
+        CozyCard(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(vm.direction.targetName).cozyText(.label).foregroundStyle(Cozy.Color.leaf700)
+                    if vm.isTranslating && vm.translatedText.isEmpty {
+                        ProgressView().tint(Cozy.Color.leaf600).frame(maxWidth: .infinity, minHeight: 44)
                     } else {
-                        Button {
-                            Task { await vm.save() }
-                        } label: {
-                            Label(vm.saved ? "Đã lưu" : "Lưu", systemImage: vm.saved ? "bookmark.fill" : "bookmark")
-                                .font(WordlyFonts.body(13, weight: .bold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                // "Lưu" là hành động chính duy nhất trên thẻ → nền đặc; đã lưu thì lùi về nền thường (T1)
-                                .background(vm.saved ? WordlyColors.cardBG : WordlyColors.electric)
-                                .foregroundStyle(vm.saved ? WordlyColors.electric : WordlyColors.onElectric)
-                                .clipShape(Capsule())
+                        HStack(alignment: .top, spacing: 8) {
+                            Text(vm.translatedText)
+                                .cozyText(.title2)
+                                .foregroundStyle(Cozy.Color.ink)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            speakChip("", lang: vm.direction == .enToVi ? "vi-VN" : "en-US", text: vm.translatedText)
                         }
-                        .disabled(!vm.canSave)
+                        if vm.canLookUp && !vm.dictionaryLocked {
+                            Button { vm.retryLookup() } label: {
+                                Label { Text("Tra nghĩa") } icon: { CozyIcon(icon: .kBook, size: 22) }
+                            }
+                            .buttonStyle(CozyButtonStyle(tone: .sky))
+                        }
                     }
+                }
+                .padding(16)
+                if !(vm.isTranslating && vm.translatedText.isEmpty) {
+                    Rectangle().fill(Cozy.Color.line).frame(height: 2)
+                    actionBar.padding(12)
                 }
             }
         }
-        .padding(16)
-        .background(WordlyColors.electricSubtle)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(WordlyColors.electricBorder, lineWidth: 1))
+    }
+
+    /// Thanh hành động: Lưu từ / Đã lưu ✓ · Sao chép · Chia sẻ (ShareLink).
+    private var actionBar: some View {
+        HStack(spacing: 8) {
+            if vm.isTooLongToSave {
+                // Câu dài chỉ vào lịch sử — widget/quiz/nhắc ôn dành cho từ, cụm ngắn
+                Text("Câu dài chỉ lưu trong lịch sử")
+                    .cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Button {
+                    Task { await vm.save() }
+                } label: {
+                    Label { Text(vm.saved ? "Đã lưu ✓" : "Lưu từ") } icon: {
+                        CozyIcon(icon: vm.saved ? .kCheck : .kBookmark, size: 22)
+                    }
+                    .accessibilityLabel(vm.saved ? "Đã lưu" : "Lưu")
+                }
+                .buttonStyle(CozyButtonStyle(tone: vm.saved ? .mint : .primary, block: true))
+                // Đã lưu: giữ màu (không mờ như nút tắt), chỉ chặn bấm — chưa có bỏ lưu (giữ hành vi cũ)
+                .disabled(!vm.canSave && !vm.saved)
+                .allowsHitTesting(!vm.saved)
+            }
+            CozyIconButton(.kCopy, label: "Sao chép") {
+                UIPasteboard.general.string = vm.translatedText
+                vm.toast = "Đã sao chép"
+            }
+            ShareLink(item: "\(vm.inputText.trimmingCharacters(in: .whitespacesAndNewlines))\n→ \(vm.translatedText)") {
+                CozyIcon(icon: .kShare, size: 22)
+                    .foregroundStyle(Cozy.Color.inkSoft)
+                    .frame(width: 44, height: 44)
+                    .background(RoundedRectangle(cornerRadius: Cozy.Radius.sm, style: .continuous).fill(Cozy.Color.card))
+                    .background(RoundedRectangle(cornerRadius: Cozy.Radius.sm, style: .continuous)
+                        .fill(Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
+            }
+            .accessibilityLabel("Chia sẻ bản dịch")
+        }
     }
 
     // MARK: Ghi âm đang chạy — sóng âm động theo dictationLevel, thay cho
@@ -285,14 +257,14 @@ struct TranslateView: View {
     private var recordingPill: some View {
         HStack(spacing: 10) {
             Circle()
-                .fill(WordlyColors.error)
+                .fill(Cozy.Color.coral600)
                 .frame(width: 9, height: 9)
                 .scaleEffect(micPulse ? 1.25 : 0.8)
                 .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: micPulse)
             HStack(spacing: 3) {
                 ForEach(0..<5, id: \.self) { i in
                     Capsule()
-                        .fill(WordlyColors.error)
+                        .fill(Cozy.Color.coral600)
                         .frame(width: 3, height: barHeight(i))
                 }
             }
@@ -300,12 +272,12 @@ struct TranslateView: View {
             .animation(.easeOut(duration: 0.1), value: vm.dictationLevel)
             Text("Đang nghe…")
                 .font(WordlyFonts.body(13, weight: .semibold))
-                .foregroundStyle(WordlyColors.error)
+                .foregroundStyle(Cozy.Color.coral600)
             Spacer()
             // Tối đa 30 giây rồi tự dừng
             Text(DictationLimit.label(remaining: vm.dictationRemaining))
                 .font(WordlyFonts.body(13, weight: .bold))
-                .foregroundStyle(WordlyColors.error)
+                .foregroundStyle(Cozy.Color.coral600)
                 .monospacedDigit()
                 .accessibilityLabel("Còn \(vm.dictationRemaining) giây")
             Button {
@@ -315,14 +287,14 @@ struct TranslateView: View {
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
-                    .background(WordlyColors.error)
+                    .background(Cozy.Color.coral600)
                     .clipShape(Circle())
             }
             .accessibilityLabel("Dừng ghi âm")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(WordlyColors.error.opacity(0.08))
+        .background(Cozy.Color.coral600.opacity(0.08))
         .clipShape(Capsule())
         .onAppear { micPulse = true }
         .onDisappear { micPulse = false }
@@ -339,16 +311,15 @@ struct TranslateView: View {
             tts.toggle(text, lang: lang)
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: "speaker.wave.2.fill")
-                if !label.isEmpty { Text(label) }
+                CozyIcon(icon: .kSpeaker, size: 22)
+                if !label.isEmpty { Text(label).cozyText(.label) }
             }
-            .font(WordlyFonts.body(12, weight: .bold))
+            .foregroundStyle(Cozy.Color.leaf700)
             .padding(.horizontal, label.isEmpty ? 0 : 10)
-            .frame(minWidth: 34, minHeight: 34)
-            .background(WordlyColors.electricSubtle)
-            .foregroundStyle(WordlyColors.electric)
-            .clipShape(Capsule())
+            .frame(minWidth: 44, minHeight: 44)
+            .background(Capsule().fill(Cozy.Color.leaf100))
         }
+        .buttonStyle(.plain)
         .speakLocked(tts, text: text, lang: lang)
         .accessibilityLabel("Phát âm \(label)")
     }
@@ -358,70 +329,54 @@ struct TranslateView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(vm.suggestions, id: \.self) { word in
-                    FilterChip(label: word, isSelected: false) { vm.pickSuggestion(word) }
+                    Button { vm.pickSuggestion(word) } label: {
+                        HStack(spacing: 4) {
+                            CozyIcon(icon: .kSearch, size: 18)
+                            Text(word).font(.cozy("nunito", weight: 800, size: 14, relativeTo: .subheadline))
+                        }
+                        .foregroundStyle(Cozy.Color.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(Cozy.Color.card))
+                        .overlay(Capsule().stroke(Cozy.Color.line, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(word)
                 }
             }
         }
     }
 
-    // MARK: Từ điển AI
-    /// Hết lượt tra từ mới: nghĩa ngắn vẫn ở trên, thẻ chi tiết mờ + mở khoá (spec Pro §3)
-    private var lockedDictionaryCard: some View {
-        Button { pro.present(.limit(.dictionary, pro.status.limits.dictionary.limit)) } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Từ điển chi tiết").font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(WordlyColors.ink)
-                    Spacer()
-                    ProBadge(locked: true)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("/ˈsæmpəl/ · noun").font(WordlyFonts.body(13))
-                    Text("Nghĩa chi tiết, ví dụ, từ đồng nghĩa và cách dùng…").font(WordlyFonts.body(13))
-                }
-                .foregroundStyle(WordlyColors.inkSoft)
-                .blur(radius: 4)
-                .accessibilityHidden(true)
-                Text("Bạn đã dùng hết lượt tra từ mới hôm nay. Mở khoá với Pro")
-                    .font(WordlyFonts.body(13, weight: .semibold)).foregroundStyle(WordlyColors.electric)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wordlyCard(padding: 16)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("dictionary.locked")
-    }
-
+    // MARK: ② Từ điển AI
     @ViewBuilder
     private var dictionarySection: some View {
         switch vm.dictionary {
         case .hidden:
-            if vm.dictionaryLocked { lockedDictionaryCard }
+            if vm.dictionaryLocked {
+                LockedWordCard { pro.present(.limit(.dictionary, pro.status.limits.dictionary.limit)) }
+            }
         case .loading:
-            HStack(spacing: 10) {
-                ProgressView().tint(WordlyColors.electric)
-                Text("Đang tra từ điển…").font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.inkSoft)
+            CozyCard {
+                HStack(spacing: 10) {
+                    ProgressView().tint(Cozy.Color.leaf600)
+                    Text("Đang tra từ điển…").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wordlyCard(padding: 16)
         case .notFound:
-            Label("Không tìm thấy từ này trong từ điển", systemImage: "questionmark.circle")
-                .font(WordlyFonts.body(13, weight: .medium))
-                .foregroundStyle(WordlyColors.inkSoft)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .wordlyCard(padding: 16)
+            CozyCard {
+                Text("Không tìm thấy từ này trong từ điển").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+            }
         case .failed(let message):
-            HStack {
-                Text(message).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.error)
-                Spacer()
-                Button("Thử lại") { vm.retryLookup() }
-                    .font(WordlyFonts.body(13, weight: .bold))
-                    .foregroundStyle(WordlyColors.electric)
+            CozyCard {
+                HStack {
+                    Text(message).cozyText(.bodySoft).foregroundStyle(Cozy.Color.coral600)
+                    Spacer()
+                    Button("Thử lại") { vm.retryLookup() }
+                        .buttonStyle(CozyButtonStyle(tone: .white))
+                }
             }
-            .wordlyCard(padding: 16)
         case .loaded(let detail):
-            DictionaryCard(detail: detail, tts: tts) {
-                router.practice(word: detail.word)
-            }
+            CozyWordCard(detail: detail, meaning: detail.shortMeaningVi, tts: tts)
         }
     }
 }

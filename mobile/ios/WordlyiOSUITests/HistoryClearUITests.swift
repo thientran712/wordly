@@ -8,8 +8,12 @@ final class HistoryClearUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "translate"]
         app.launch()
 
+        // UI Cozy: lịch sử nằm trong sheet "Xem hết" (chỉ đổi đường đi)
+        let seeAll = app.buttons["historySeeAll"]
+        XCTAssertTrue(seeAll.waitForExistence(timeout: 10))
+        seeAll.tap()
         let clear = app.buttons["Xoá lịch sử chưa lưu"]
-        let scroll = app.scrollViews.firstMatch
+        let scroll = app.scrollViews["historySheet"]
         XCTAssertTrue(scroll.waitForExistence(timeout: 10))
         for _ in 0..<4 where !clear.isHittable { scroll.swipeUp() }
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "nút xoá nằm cuối danh sách")
