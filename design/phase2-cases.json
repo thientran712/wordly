@@ -1,0 +1,42 @@
+{
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh.",
+  "journeyGoals": ["study", "work", "travel", "daily"],
+  "inferJourneyGoal": [
+    { "learningGoal": "business", "goal": "work" },
+    { "learningGoal": "travel", "goal": "travel" },
+    { "learningGoal": "toeic", "goal": "study" },
+    { "learningGoal": "ielts", "goal": "study" },
+    { "learningGoal": "daily", "goal": "daily" },
+    { "learningGoal": null, "goal": "daily" },
+    { "learningGoal": "", "goal": "daily" },
+    { "learningGoal": "lạ", "goal": "daily" },
+    { "learningGoal": "BUSINESS", "goal": "work" }
+  ],
+  "comfortLevels": [
+    { "key": "beginner", "label": "Mới bắt đầu", "skill": "A2" },
+    { "key": "some", "label": "Nói được chút", "skill": "B1" },
+    { "key": "confident", "label": "Khá tự tin", "skill": "B2" }
+  ],
+  "comfortFromSkill": [
+    { "skill": "A1", "comfort": "beginner" },
+    { "skill": "A2", "comfort": "beginner" },
+    { "skill": "B1", "comfort": "some" },
+    { "skill": "B2", "comfort": "confident" },
+    { "skill": "C1", "comfort": "confident" },
+    { "skill": "C2", "comfort": "confident" },
+    { "skill": null, "comfort": null },
+    { "skill": "Z9", "comfort": null }
+  ],
+  "goalChoice": [
+    { "$comment": "Người mới: chưa có gì → không chọn sẵn, không có câu đoán", "journeyGoal": null, "learningGoal": null, "skill": null, "picked": null, "guessed": false, "comfort": null },
+    { "$comment": "Người dùng cũ có learning_goal → đoán sẵn + câu 'Mình đoán…'", "journeyGoal": null, "learningGoal": "ielts", "skill": "B1", "picked": "study", "guessed": true, "comfort": "some" },
+    { "$comment": "Đã chọn rồi (mở lại từ Tôi) → chọn sẵn giá trị đang có, không đoán", "journeyGoal": "travel", "learningGoal": "business", "skill": "C1", "picked": "travel", "guessed": false, "comfort": "confident" }
+  ],
+  "skillToSave": [
+    { "$comment": "Không đổi mức trình độ → không ghi đè skill_level (giữ C1, không hạ thành B2)", "currentSkill": "C1", "comfort": "confident", "save": null },
+    { "currentSkill": "C1", "comfort": "some", "save": "B1" },
+    { "currentSkill": null, "comfort": "beginner", "save": "A2" },
+    { "currentSkill": "A1", "comfort": "beginner", "save": null },
+    { "currentSkill": "B1", "comfort": null, "save": null }
+  ]
+}

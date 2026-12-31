@@ -2,7 +2,7 @@
 // qua hàm SQL nguyên tử, không ghi thẳng / đếm-rồi-chèn ở JS.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,11 +24,17 @@ test("lưu từ: POST/PATCH dùng save_translation, khôi phục dùng restore_t
   assert.doesNotMatch(rs, /checkSaveAllowed/);
 });
 
-test("PUT /api/profile chỉ ghi các cột đã GRANT UPDATE theo cột (migration 20261228010500)", () => {
-  const src = read("src/app/api/profile/route.js");
-  const m = src.match(/allowedFields = \[([^\]]+)\]/);
+test("PUT /api/profile chỉ ghi các cột đã GRANT UPDATE theo cột (migration 20261228010500 trở đi)", () => {
+  // Danh sách cột nằm ở lib/profile/journey-goal.js (UI Cozy Phase 2 tách validate khỏi route).
+  assert.match(read("src/app/api/profile/route.js"), /validateProfileUpdate\(/);
+  const src = read("src/lib/profile/journey-goal.js");
+  const m = src.match(/ALLOWED_FIELDS = \[([^\]]+)\]/);
   const fields = [...m[1].matchAll(/'([^']+)'|"([^"]+)"/g)].map((x) => x[1] || x[2]).sort();
-  const sql = readFileSync(join(WEB, "../supabase/migrations/20261228010500_profiles_column_grants.sql"), "utf8");
-  const granted = sql.match(/GRANT UPDATE \(([^)]+)\) ON public\.profiles/)[1].split(",").map((s) => s.trim()).sort();
+  const dir = join(WEB, "../supabase/migrations");
+  const granted = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql") && f >= "20261228010500")
+    .flatMap((f) => [...readFileSync(join(dir, f), "utf8").matchAll(/GRANT UPDATE \(([^)]+)\) ON public\.profiles/g)])
+    .flatMap((x) => x[1].split(",").map((c) => c.trim()))
+    .sort();
   assert.deepEqual(fields, granted);
 });

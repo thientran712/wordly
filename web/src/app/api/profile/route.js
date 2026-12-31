@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
 import { dbErrorResponse } from "@/lib/security/db-error";
+import { validateProfileUpdate } from "@/lib/profile/journey-goal";
 
 export async function GET() {
   const user = await getUserFast();
@@ -41,32 +42,12 @@ export async function PUT(request) {
   const supabase = await createClient();
   const body = await request.json();
   
-  // Whitelist các fields cho phép update
-  const allowedFields = ['name', 'skill_level', 'learning_goal', 'timezone'];
-  const updates = {};
-  for (const key of allowedFields) {
-    if (body[key] !== undefined) {
-      updates[key] = body[key];
-    }
+  // Whitelist + validate ở lib/profile/journey-goal.js (test được, gồm journey_goal của UI Cozy).
+  const checked = validateProfileUpdate(body);
+  if (checked.error) {
+    return Response.json({ error: checked.error }, { status: 400 });
   }
-  
-  if (Object.keys(updates).length === 0) {
-    return Response.json({ error: "No fields to update" }, { status: 400 });
-  }
-  
-  // Validation
-  if (updates.skill_level) {
-    const validLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-    if (!validLevels.includes(updates.skill_level)) {
-      return Response.json({ error: "Invalid skill level" }, { status: 400 });
-    }
-  }
-  if (updates.learning_goal) {
-    const validGoals = ['daily', 'toeic', 'ielts', 'business', 'travel'];
-    if (!validGoals.includes(updates.learning_goal)) {
-      return Response.json({ error: "Invalid goal" }, { status: 400 });
-    }
-  }
+  const { updates } = checked;
 
   const { data, error } = await supabase
     .from("profiles")
