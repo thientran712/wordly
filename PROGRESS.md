@@ -3,6 +3,12 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+> **⏰ NHẮC CHỦ DỰ ÁN ĐẦU PHIÊN (từ 01/01/2027):** kiểm thông báo Apple (App Store Server Notifications)
+> có về được Contabo không. Người dùng gói Apple tháng duy nhất (`99d6e71a…`) hết ân hạn 31/12/2026 →
+> phải có thông báo (gia hạn thành công hoặc `EXPIRED`/`GRACE_PERIOD_EXPIRED`). Xem `billing_events` /
+> `entitlements` của user đó + log web `grep -i apple`. Từ khi chuyển Contabo 23/12 chưa thấy thông báo nào.
+> Không có thông báo → kiểm URL webhook trong App Store Connect + nginx `app.`. Xong thì xoá khối này.
+
 ### 31/12/2026 — nginx + logrotate Contabo ĐÃ ÁP (rà soát NFR A6/C1/C5/C6)
 
 - Chủ dự án cấp sudo hẹp cho `deploy-wordly` (`/etc/sudoers.d/deploy-wordly`): chỉ áp nginx/logrotate Wordly + `nginx -t` + reload. Từ nay Claude tự áp được (README mục "nginx Contabo").
