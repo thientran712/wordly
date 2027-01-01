@@ -40,10 +40,9 @@ open WordlyiOS.xcodeproj
   Logic thuần (đọc ngày giờ, xử lý 401…) đặt ở `WordlyiOS/Core/` để test được.
 - `WordlyiOS.xcodeproj/…/swiftpm/Package.resolved` là lockfile SPM — **được commit** (phần còn lại
   của `.xcodeproj` thì không). Muốn nâng supabase-swift: Xcode → File → Packages → Update, rồi commit file này.
-- **Giao diện khớp web:** màu ở `Shared/Theme/DesignSystem.swift` lấy từ `web/src/app/globals.css`
-  (tự đổi sáng/tối), font Plus Jakarta Sans ở `Resources/Fonts` (OFL), logo ở `Resources/Brand.xcassets`.
-  Web đổi màu → sửa `DesignSystem.swift` + `DesignSystemTests`. Dùng `WordlyColors.*` / `WordlyFonts.*`,
-  không viết `Color(hex:)` hay `.system(size:)` trong màn hình.
+- **Giao diện khớp web:** màu/chữ theo token Cozy (dưới đây), logo ở `Resources/Brand.xcassets`.
+  Không viết `Color(hex:)` hay `.system(size:)` trong màn hình. Widget dùng Nunito cỡ cố định
+  (`Font.nunitoFixed`, `NunitoFace` trong `DesignSystem.swift`).
 - **Font Cozy (UI Cozy Journey, spec 2026-12-28 §3.3):** Baloo 2 (600/700/800) + Nunito (700/800/900) trong
   `Resources/Fonts` (OFL: `OFL-Baloo2.txt`, `OFL-Nunito.txt`). google/fonts chỉ có bản biến thiên nên cắt thành file tĩnh:
   ```bash
@@ -56,7 +55,7 @@ open WordlyiOS.xcodeproj
   ```
   Dùng `Text(…).cozyText(.title1)` hoặc `.font(.cozy(.body))` (`Shared/Theme/CozyFont.swift`), màu `Cozy.Color.*`
   (`Tokens.generated.swift`, sinh từ `design/tokens.json`: `cd web && node scripts/gen-tokens.mjs`, đừng sửa tay).
-  Plus Jakarta giữ tới Phase 2 vì màn cũ còn dùng.
+  Plus Jakarta Sans đã bỏ hẳn ở lát G Phase 2 (`DesignSystemTests` kiểm không còn đóng gói).
 - **Icon Cozy:** `Resources/Icons.xcassets` (PDF vector) + `Shared/Theme/WordlyIcon.generated.swift` sinh từ
   `design/icons/*.svg` bởi `cd web && node scripts/gen-icons.mjs` (cần `brew install librsvg`). Đừng sửa tay;
   thêm icon thì thêm SVG rồi chạy lại. Icon nét (`k-close`, `k-back`…) là template, nhuộm theo `foregroundStyle`.

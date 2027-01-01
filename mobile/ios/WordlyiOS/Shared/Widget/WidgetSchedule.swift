@@ -163,6 +163,15 @@ extension WidgetSettings.TextWeight {
         case .bold: return .bold
         }
     }
+
+    /// Ba mức người dùng chọn → ba file Nunito khác nhau (700/800/900).
+    var nunitoName: String {
+        switch self {
+        case .light: return "Nunito-Bold"
+        case .regular: return "Nunito-ExtraBold"
+        case .bold: return "Nunito-Black"
+        }
+    }
 }
 
 extension WidgetSettings {

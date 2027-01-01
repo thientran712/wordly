@@ -54,13 +54,7 @@ targets:
         # "local" / "prod" ở Debug, rỗng ở Release — test kiểm Debug trỏ local
         WordlyDebugBackend: $(WORDLY_DEBUG_BACKEND)
         WordlyAppGroup: $(WORDLY_APP_GROUP)
-        # Plus Jakarta Sans — font của web (Resources/Fonts, giấy phép OFL); giữ tới Phase 2 vì màn cũ còn dùng
         UIAppFonts:
-          - PlusJakartaSans-Regular.ttf
-          - PlusJakartaSans-Medium.ttf
-          - PlusJakartaSans-SemiBold.ttf
-          - PlusJakartaSans-Bold.ttf
-          - PlusJakartaSans-ExtraBold.ttf
           # UI Cozy Journey: Baloo 2 (tiêu đề) + Nunito (thân), README "Font Cozy"
           - Baloo2-SemiBold.ttf
           - Baloo2-Bold.ttf
@@ -239,11 +233,6 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WordlyAppGroup: $(WORDLY_APP_GROUP)
         UIAppFonts:
-          - PlusJakartaSans-Regular.ttf
-          - PlusJakartaSans-Medium.ttf
-          - PlusJakartaSans-SemiBold.ttf
-          - PlusJakartaSans-Bold.ttf
-          - PlusJakartaSans-ExtraBold.ttf
           # UI Cozy Journey: Baloo 2 (tiêu đề) + Nunito (thân), README "Font Cozy"
           - Baloo2-SemiBold.ttf
           - Baloo2-Bold.ttf

@@ -242,20 +242,20 @@ struct LockWordStack: View {
             // Cụm từ ("take something for granted") được xuống 2 dòng thay vì
             // bị cắt "…"; từ đơn giữ 1 dòng và thu nhỏ — xuống dòng sẽ ngắt giữa chữ.
             Text(word)
-                .font(.system(size: size.word, weight: compact ? .heavy : .bold))
+                .font(.nunitoFixed(size.word, weight: compact ? .heavy : .bold))
                 .lineLimit(word.contains(" ") ? 2 : 1)
                 .minimumScaleFactor(0.6)
             // Phiên âm nằm giữa từ và nghĩa, nhỏ + nhạt để không tranh với từ
             if let phonetic {
                 Text(phonetic)
-                    .font(.system(size: max(size.meaning - 2, 11), weight: .regular))
+                    .font(.nunitoFixed(max(size.meaning - 2, 11), weight: .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .opacity(0.7)
             }
             if let meaning {
                 let text = Text(meaning)
-                    .font(.system(size: size.meaning, weight: .medium))
+                    .font(.nunitoFixed(size.meaning, weight: .medium))
                     .opacity(0.85)
                 if truncate {
                     text.lineLimit(compact ? 2 : 3).minimumScaleFactor(0.8)
@@ -278,7 +278,7 @@ struct LockCircular: View {
             AccessoryWidgetBackground()
             if let w = entry.word {
                 Text(w.word)
-                    .font(.system(size: 14, weight: entry.lockStyle == .compact ? .heavy : .bold))
+                    .font(.nunitoFixed(14, weight: entry.lockStyle == .compact ? .heavy : .bold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                     .multilineTextAlignment(.center)
@@ -315,9 +315,9 @@ struct LockMessage: View {
     var body: some View {
         VStack(alignment: align.horizontal, spacing: 2) {
             Text(signedOut ? WidgetCopy.signedOutTitle : (resting ? WidgetCopy.restingTitle : WidgetCopy.emptyTitle))
-                .font(.system(size: 14, weight: .bold))
+                .font(.nunitoFixed(14, weight: .bold))
             Text(signedOut ? WidgetCopy.signedOutSubtitle : (resting ? WidgetCopy.restingSubtitle : WidgetCopy.emptySubtitle))
-                .font(.system(size: 12))
+                .font(.nunitoFixed(12))
                 .opacity(0.8)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
@@ -346,14 +346,14 @@ struct HomeWord: View {
         VStack(alignment: align.horizontal, spacing: 6) {
             if let w = entry.word {
                 Text(w.word)
-                    .font(.system(size: wordSize, weight: style.wordWeight.swiftUIWeight))
+                    .font(.custom(style.wordWeight.nunitoName, fixedSize: wordSize))
                     .italic(style.wordItalic)
                     .foregroundStyle(Color(hex: style.wordColorHex))
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                 if let phonetic = entry.phonetic {
                     Text(phonetic)
-                        .font(.system(size: max(meaningSize - 1, 11)))
+                        .font(.nunitoFixed(max(meaningSize - 1, 11)))
                         .foregroundStyle(Color(hex: style.meaningColorHex).opacity(0.75))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -361,7 +361,7 @@ struct HomeWord: View {
                 }
                 let meaning = entry.showMeaning ? entry.meaning : WidgetCopy.pick(WidgetCopy.hiddenMeaningPrompts, seed: w.id)
                 Text(meaning)
-                    .font(.system(size: meaningSize, weight: style.meaningWeight.swiftUIWeight))
+                    .font(.custom(style.meaningWeight.nunitoName, fixedSize: meaningSize))
                     .italic(style.meaningItalic)
                     .foregroundStyle(Color(hex: style.meaningColorHex).opacity(0.9))
                     .lineLimit(meaningLines)
@@ -369,7 +369,7 @@ struct HomeWord: View {
                 // Dòng chọc nhỏ, nhạt — chỉ khi còn chỗ (nghĩa dài thì ẩn, không cắt nghĩa)
                 if entry.showMeaning, WidgetCopy.showsTagline(word: w.word, meaning: meaning, medium: medium) {
                     Text(WidgetCopy.pick(WidgetCopy.taglines, seed: w.id))
-                        .font(.system(size: max(meaningSize - 3, 11), weight: .semibold))
+                        .font(.nunitoFixed(max(meaningSize - 3, 11), weight: .semibold))
                         .foregroundStyle(Color(hex: style.meaningColorHex).opacity(0.6))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -377,7 +377,7 @@ struct HomeWord: View {
             } else {
                 Text(entry.resting ? "🌙" : "📖").font(.system(size: 30))
                 Text(entry.signedOut ? WidgetCopy.homeSignedOut : (entry.resting ? WidgetCopy.homeResting : WidgetCopy.homeEmpty))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.nunitoFixed(13, weight: .medium))
                     .foregroundStyle(Color(hex: style.meaningColorHex).opacity(0.85))
                     .minimumScaleFactor(0.7)
             }

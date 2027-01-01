@@ -112,15 +112,68 @@ extension View {
     func cozyText(_ role: CozyTextRole) -> some View { modifier(CozyTextModifier(role: role)) }
 }
 
+// MARK: - Dynamic Type (trước nằm ở WordlyFonts)
+// Cỡ truyền vào là cỡ thiết kế ở mức mặc định "Large"; font co giãn theo kiểu chữ hệ thống
+// gần nhất. Toàn app chặn trên ở `maxDynamicType` (WordlyApp) để bố cục không vỡ.
+extension CozyFont {
+    /// Cỡ chữ hệ thống lớn nhất app hỗ trợ (đủ cho người cần chữ to, bố cục vẫn dùng được).
+    static let maxDynamicType: DynamicTypeSize = .accessibility2
+
+    /// Kiểu chữ hệ thống có cỡ mặc định gần cỡ thiết kế nhất — quyết định tỉ lệ phóng.
+    static func textStyle(for size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case ..<11.5: return .caption2     // 11
+        case ..<12.5: return .caption      // 12
+        case ..<14: return .footnote       // 13
+        case ..<15.5: return .subheadline  // 15
+        case ..<16.5: return .callout      // 16
+        case ..<18.5: return .body         // 17
+        case ..<21: return .title3         // 20
+        case ..<25: return .title2         // 22
+        case ..<31: return .title          // 28
+        default: return .largeTitle        // 34
+        }
+    }
+
+    /// Cỡ đã co giãn theo cài đặt cỡ chữ (dùng cho chỗ cần số, như icon cỡ cố định).
+    static func scaled(_ size: CGFloat, traits: UITraitCollection? = nil) -> CGFloat {
+        UIFontMetrics(forTextStyle: uiTextStyle(textStyle(for: size)))
+            .scaledValue(for: size, compatibleWith: traits)
+    }
+
+    private static func uiTextStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .caption2: return .caption2
+        case .caption: return .caption1
+        case .footnote: return .footnote
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .body: return .body
+        case .title3: return .title3
+        case .title2: return .title2
+        case .title: return .title1
+        case .largeTitle: return .largeTitle
+        case .headline: return .headline
+        default: return .body
+        }
+    }
+}
+
+/// CHUYỂN TIẾP lát G: tên cũ trỏ sang font Cozy để gỡ Plus Jakarta ngay; xoá khi các màn đã vẽ lại.
+enum WordlyFonts {
+    static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .cozyBody(size, weight: weight) }
+    static func display(_ size: CGFloat) -> Font { .cozyDisplay(size) }
+}
+
 extension Font {
     /// Thay font cũ (Plus Jakarta) ở màn vẽ lại lát F: tiêu đề Baloo 800, thân Nunito 700/800.
-    /// Cỡ giữ như cũ, co giãn theo Dynamic Type như WordlyFonts.
+    /// Cỡ giữ như cũ, co giãn theo Dynamic Type (CozyFont.textStyle).
     static func cozyDisplay(_ size: CGFloat) -> Font {
-        .cozy("baloo", weight: 800, size: size, relativeTo: WordlyFonts.textStyle(for: size))
+        .cozy("baloo", weight: 800, size: size, relativeTo: CozyFont.textStyle(for: size))
     }
 
     static func cozyBody(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         let heavy = weight == .bold || weight == .heavy || weight == .black
-        return .cozy("nunito", weight: heavy ? 800 : 700, size: size, relativeTo: WordlyFonts.textStyle(for: size))
+        return .cozy("nunito", weight: heavy ? 800 : 700, size: size, relativeTo: CozyFont.textStyle(for: size))
     }
 }

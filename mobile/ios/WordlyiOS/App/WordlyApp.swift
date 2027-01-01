@@ -43,7 +43,7 @@ struct WordlyApp: App {
                 // Chỉ giao diện sáng (spec §9-D3), máy đặt tối vẫn sáng
                 .preferredColorScheme(AppAppearance.colorScheme)
                 // Chữ co giãn theo cỡ chữ hệ thống (Dynamic Type), chặn trên để bố cục không vỡ
-                .dynamicTypeSize(...WordlyFonts.maxDynamicType)
+                .dynamicTypeSize(...CozyFont.maxDynamicType)
                 // Vuốt cuộn ở mọi màn kéo bàn phím xuống
                 .scrollDismissesKeyboard(.interactively)
                 .onAppear {

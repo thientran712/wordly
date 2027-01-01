@@ -46,7 +46,7 @@ struct ScaledSystemFont: ViewModifier {
     private let design: Font.Design
 
     init(size: CGFloat, weight: Font.Weight, design: Font.Design) {
-        _size = ScaledMetric(wrappedValue: size, relativeTo: WordlyFonts.textStyle(for: size))
+        _size = ScaledMetric(wrappedValue: size, relativeTo: CozyFont.textStyle(for: size))
         self.weight = weight
         self.design = design
     }
