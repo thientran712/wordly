@@ -21,3 +21,16 @@ test("parseHistoryQuery: tham số rác không làm hỏng truy vấn", () => {
   assert.deepEqual(parseHistoryQuery(q("limit=abc&offset=-5")), { limit: 20, offset: 0, savedOnly: false });
   assert.equal(parseHistoryQuery(q("limit=0")).limit, 1);
 });
+
+// UI Cozy Phase 2 lát C: Sổ từ cần lịch ôn (MemoryBar, nhãn "hôm nay/sau n ngày", chip Đến hạn).
+// Chỉ thêm trường — app iOS cũ bỏ qua trường lạ (Codable).
+test("GET /api/translate-history trả thêm lịch ôn due_at, state, review_count", async () => {
+  const { HISTORY_FIELDS } = await import("../../src/lib/learning/history-query.js");
+  const cols = HISTORY_FIELDS.split(",").map((s) => s.trim());
+  for (const c of ["id", "source_text", "translated_text", "direction", "saved_at", "is_saved", "due_at", "state", "review_count"]) {
+    assert.ok(cols.includes(c), c);
+  }
+  const { readFileSync } = await import("node:fs");
+  const route = readFileSync(new URL("../../src/app/api/translate-history/route.js", import.meta.url), "utf8");
+  assert.match(route, /\.select\(HISTORY_FIELDS\)/);
+});
