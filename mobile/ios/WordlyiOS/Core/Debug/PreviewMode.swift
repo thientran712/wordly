@@ -27,6 +27,8 @@ enum PreviewMode {
     /// `-WordlyNeedsConsent` → hồ sơ mẫu chưa đồng ý Điều khoản (thấy màn đồng ý)
     static var needsConsent: Bool { CommandLine.arguments.contains("-WordlyNeedsConsent") }
     /// `-WordlyTermsOutdated` → đã đồng ý bản cũ, Điều khoản vừa lên bản mới (thấy màn đồng ý lại)
+    /// Cổng Chọn mục tiêu (lát F) chỉ bật khi có cờ này — UI test khác vào thẳng app như trước.
+    static var goalGate: Bool { CommandLine.arguments.contains("-WordlyGoalGate") }
     static var termsOutdated: Bool { CommandLine.arguments.contains("-WordlyTermsOutdated") }
 
     static func initialTab(from arguments: [String]) -> String? {
@@ -117,20 +119,20 @@ enum PreviewMode {
     ]}
     """#
 
-    private static let profile = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh", "terms_version": 1},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 1}
-    """#
+    /// Hồ sơ xem trước: chưa có `journey_goal` (Tôi đoán "Đi học, thi cử" từ learning_goal "ielts").
+    /// `-WordlyNewAccount` = tài khoản mới (chưa có learning_goal/skill_level).
+    private static func profileJSON(termsVersion: Int?, current: Int) -> String {
+        let args = CommandLine.arguments
+        let newAccount = args.contains("-WordlyNewAccount")
+        var fields = [#""id": "u1""#, #""name": "Thiên""#, #""timezone": "Asia/Ho_Chi_Minh""#]
+        if !newAccount { fields += [#""skill_level": "B1""#, #""learning_goal": "ielts""#] }
+        if let termsVersion { fields.append(#""terms_version": \#(termsVersion)"#) }
+        return #"{"profile": {\#(fields.joined(separator: ", "))}, "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": \#(current)}"#
+    }
 
-    private static let profileOutdatedTerms = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh", "terms_version": 1},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 2}
-    """#
-
-    private static let profileNoConsent = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh"},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 1}
-    """#
+    private static var profile: String { profileJSON(termsVersion: 1, current: 1) }
+    private static var profileOutdatedTerms: String { profileJSON(termsVersion: 1, current: 2) }
+    private static var profileNoConsent: String { profileJSON(termsVersion: nil, current: 1) }
 }
 
 /// Khung cho màn mở thẳng: thay MainTabView nên phải tự hiện paywall như app thật.

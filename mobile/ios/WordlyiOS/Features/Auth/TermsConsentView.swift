@@ -12,15 +12,16 @@ enum LegalLinks {
     }
 }
 
-/// Bọc nội dung sau đăng nhập: chưa ghi đồng ý → tự ghi (đăng nhập là đồng ý);
-/// Điều khoản lên phiên bản mới → màn đồng ý lại một lần. Đã đồng ý trên máy này
-/// thì vào thẳng, kiểm lại ở nền.
+/// Bọc nội dung sau đăng nhập — thứ tự theo `Onboarding.screen` (bảng ca chung với web):
+/// 1. Điều khoản: chưa ghi đồng ý → tự ghi (đăng nhập là đồng ý); lên phiên bản mới → màn đồng ý lại.
+/// 2. Chọn mục tiêu (lát F, spec §4.1): hồ sơ chưa có `journey_goal` → màn chọn, một lần.
+/// Đã đồng ý trên máy này thì vào thẳng, kiểm lại ở nền (cổng mục tiêu có thể hiện sau đó).
 /// Lỗi mạng → cho vào (không khoá người dùng vì mạng), lần mở sau kiểm lại.
 struct TermsGate<Content: View>: View {
     @EnvironmentObject private var authManager: AuthManager
     @ViewBuilder let content: () -> Content
 
-    private enum Phase: Equatable { case checking, ask(Int), ok }
+    private enum Phase: Equatable { case checking, ask(Int), goal(GoalSeed), ok }
     @State private var phase: Phase?
 
     private static var acceptedKey: String { "wordly.terms.acceptedUser" }
@@ -35,36 +36,53 @@ struct TermsGate<Content: View>: View {
             switch phase ?? (acceptedHere ? .ok : .checking) {
             case .checking: SplashView()
             case .ask(let version):
-                TermsConsentView(version: version) { accepted() }
+                TermsConsentView(version: version) { accepted(then: pendingGoal) }
+                    .transition(.opacity)
+            case .goal(let seed):
+                GoalGateView(seed: seed) { phase = .ok }
                     .transition(.opacity)
             case .ok: content()
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: phase)
         .task(id: userId) { await check() }
     }
 
-    private func accepted() {
+    /// Lưu "đã đồng ý trên máy này" rồi đi tiếp: còn thiếu mục tiêu thì sang cổng mục tiêu.
+    private func accepted(then goal: GoalSeed?) {
         if let userId { UserDefaults.standard.set(userId, forKey: Self.acceptedKey) }
-        phase = .ok
+        phase = goal.map(Phase.goal) ?? .ok
     }
+
+    @State private var pendingGoal: GoalSeed?
 
     private func check() async {
         guard let response = try? await APIClient.shared.fetchProfile() else {
             phase = .ok
             return
         }
-        switch TermsConsent.decision(response) {
-        case .ok:
-            accepted()
-        case .ask(let version):
+        let decision = TermsConsent.decision(response)
+        var goalNeeded = JourneyGoal.gateNeeded(profileLoaded: response.profile != nil, journeyGoal: response.profile?.journeyGoal)
+        #if DEBUG
+        if PreviewMode.isOn { goalNeeded = goalNeeded && PreviewMode.goalGate }
+        #endif
+        let goal = goalNeeded ? GoalSeed(response.profile) : nil
+        pendingGoal = goal
+        let terms: Onboarding.TermsState
+        if case .ask = decision { terms = .prompt } else { terms = .ok }
+        let screen = Onboarding.screen(.init(signedIn: true, introSeen: true, terms: terms, goalNeeded: goalNeeded))
+        switch (screen, decision) {
+        case (.terms, .ask(let version)):
             phase = .ask(version)
-        case .acceptSilently(let version):
+        case (_, .acceptSilently(let version)):
             // Đăng nhập = đồng ý → ghi lên server. Lỗi mạng → vẫn cho vào, lần mở sau ghi lại
             if (try? await APIClient.shared.acceptTerms(version: version)) != nil {
-                accepted()
+                accepted(then: goal)
             } else {
-                phase = .ok
+                phase = goal.map(Phase.goal) ?? .ok
             }
+        default:
+            accepted(then: goal)
         }
     }
 }

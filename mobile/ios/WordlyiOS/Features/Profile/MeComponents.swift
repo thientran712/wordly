@@ -199,12 +199,15 @@ struct GoalPickerContent: View {
     let saving: Bool
     let error: String?
     let onSubmit: (JourneyGoal, ComfortLevel?) -> Void
+    /// Mã accessibility cho nút lưu (cổng mục tiêu: "goalGate.start")
+    var submitID: String?
     private let guessed: Bool
     @State private var goal: JourneyGoal?
     @State private var comfort: ComfortLevel?
 
     init(journeyGoal: String?, learningGoal: String?, skill: String?, submitLabel: String, saving: Bool, error: String?,
-         onSubmit: @escaping (JourneyGoal, ComfortLevel?) -> Void) {
+         submitID: String? = nil, onSubmit: @escaping (JourneyGoal, ComfortLevel?) -> Void) {
+        self.submitID = submitID
         let c = JourneyGoal.choice(journeyGoal: journeyGoal, learningGoal: learningGoal, skill: skill)
         guessed = c.guessed
         _goal = State(initialValue: c.picked)
@@ -258,6 +261,7 @@ struct GoalPickerContent: View {
             Button(submitLabel) { if let goal { onSubmit(goal, comfort) } }
                 .buttonStyle(CozyButtonStyle(tone: .primary, block: true, loading: saving))
                 .disabled(goal == nil || saving)
+                .accessibilityIdentifier(submitID ?? "goalPicker.submit")
         }
     }
 }
