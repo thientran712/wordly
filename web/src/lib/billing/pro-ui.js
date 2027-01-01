@@ -1,4 +1,5 @@
 // Hiển thị Pro trên web — logic thuần, client import được (không node:crypto).
+import { PRO_LIMITS } from "./plan.js";
 export const POLL_MS = 3000;
 
 // 249000 → "249.000đ" — helper chung ở lib/ui/format.js.
@@ -27,25 +28,31 @@ export function formatDateVn(iso) {
 
 const RESET_HINT = "Lượt miễn phí làm mới lúc 0:00.";
 
-/** Tiêu đề paywall theo mã 402 của server (bảng tiêu đề PaywallView iOS). */
+/**
+ * Tiêu đề paywall theo mã 402 (bong bóng linh vật). Câu chữ chủ dự án duyệt 01/01/2027, chung với
+ * PaywallReason iOS (design/phase2-cases.json › paywallCopy): ấm, không gây áp lực. Dòng phụ giữ nguyên.
+ */
 export function paywallCopy(code, limit) {
   switch (code) {
     case "limit_saved_words":
-      return { title: `Bạn đã lưu đủ ${limit} từ`, hint: "Từ đã lưu vẫn giữ nguyên. Bạn có thể bỏ lưu bớt từ đã thuộc để lưu từ mới." };
+      return { title: `Sổ từ đầy ${limit} từ rồi! Lên Pro để lưu không giới hạn nha`, hint: "Từ đã lưu vẫn giữ nguyên. Bạn có thể bỏ lưu bớt từ đã thuộc để lưu từ mới." };
     case "limit_advanced_translate":
-      return { title: `Hết ${limit} lượt dịch câu hôm nay`, hint: RESET_HINT };
+      return { title: `Hôm nay bạn dịch đủ ${limit} câu rồi! Lên Pro để dịch thoải mái nha`, hint: RESET_HINT };
     case "limit_dictionary":
-      return { title: `Hết ${limit} lượt tra từ mới hôm nay`, hint: RESET_HINT };
+      return { title: `Bạn tra đủ ${limit} từ mới hôm nay rồi, siêng quá! Lên Pro để tra thoải mái nha`, hint: RESET_HINT };
     case "limit_image":
-      return { title: "Hết lượt dịch ảnh miễn phí hôm nay", hint: RESET_HINT };
+      return { title: "Lượt dịch ảnh miễn phí hôm nay hết rồi. Lên Pro để chụp dịch thoải mái nha", hint: RESET_HINT };
     case "limit_voice":
-      return { title: "Hết lượt dịch giọng nói miễn phí hôm nay", hint: RESET_HINT };
+      return { title: "Lượt dịch giọng nói miễn phí hôm nay hết rồi. Lên Pro để nói dịch thoải mái nha", hint: RESET_HINT };
     case "limit_push_slots":
-      return { title: "Thêm khung giờ nhắc ôn với Pro", hint: null };
+      return { title: `Muốn được nhắc ôn nhiều lần hơn? Pro có tới ${PRO_LIMITS.push_slots} khung giờ nha`, hint: null };
     default:
-      return { title: "Học không giới hạn với Wordly Pro", hint: null };
+      return { title: "Học thoải mái, không giới hạn với Wordly Pro", hint: null };
   }
 }
+
+/** Pro chạm trần chống lạm dụng (402 `abuse:true`): chỉ báo, không có gói. */
+export const abuseCopy = "Hôm nay bạn đã dùng rất nhiều, mai quay lại nha";
 
 /** Hiện bộ đếm / ổ khoá chỉ khi server đang chặn và người dùng chưa Pro (như iOS showsLimits). */
 export const showsLimits = (status) => Boolean(status?.enforced && !status?.pro);

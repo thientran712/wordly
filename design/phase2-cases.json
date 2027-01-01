@@ -1,5 +1,5 @@
 {
-  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift).",
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift). Lát E: `paywallCopy` (pro-ui.test.mjs / ProTests.swift) — câu chữ chủ dự án duyệt 01/01/2027.",
   "journeyGoals": [
     "study",
     "work",
@@ -1196,5 +1196,58 @@
         }
       }
     ]
+  },
+  "paywallCopy": {
+    "$comment": "Tiêu đề paywall (bong bóng linh vật) theo mã 402, chủ dự án duyệt 01/01/2027 thay bảng cũ. ios=true: chỉ có trên iPhone (theme widget). Dòng phụ (hint) giữ nguyên.",
+    "cases": [
+      {
+        "code": "limit_saved_words",
+        "limit": 30,
+        "title": "Sổ từ đầy 30 từ rồi! Lên Pro để lưu không giới hạn nha"
+      },
+      {
+        "code": "limit_advanced_translate",
+        "limit": 5,
+        "title": "Hôm nay bạn dịch đủ 5 câu rồi! Lên Pro để dịch thoải mái nha"
+      },
+      {
+        "code": "limit_dictionary",
+        "limit": 5,
+        "title": "Bạn tra đủ 5 từ mới hôm nay rồi, siêng quá! Lên Pro để tra thoải mái nha"
+      },
+      {
+        "code": "limit_image",
+        "limit": 1,
+        "title": "Lượt dịch ảnh miễn phí hôm nay hết rồi. Lên Pro để chụp dịch thoải mái nha"
+      },
+      {
+        "code": "limit_voice",
+        "limit": 1,
+        "title": "Lượt dịch giọng nói miễn phí hôm nay hết rồi. Lên Pro để nói dịch thoải mái nha"
+      },
+      {
+        "code": "limit_push_slots",
+        "limit": 1,
+        "title": "Muốn được nhắc ôn nhiều lần hơn? Pro có tới 10 khung giờ nha"
+      },
+      {
+        "code": "general",
+        "limit": null,
+        "title": "Học thoải mái, không giới hạn với Wordly Pro"
+      },
+      {
+        "code": "theme",
+        "limit": null,
+        "title": "Widget xinh hơn với toàn bộ theme của Pro",
+        "ios": true
+      },
+      {
+        "code": "custom",
+        "limit": null,
+        "title": "Dùng ảnh và màu riêng cho widget với Pro",
+        "ios": true
+      }
+    ],
+    "abuse": "Hôm nay bạn đã dùng rất nhiều, mai quay lại nha"
   }
 }
