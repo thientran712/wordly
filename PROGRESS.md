@@ -11,7 +11,7 @@
 - **Env production:** sao lưu `.env.bak-pre-uiv2-*`, thêm `UI_V2=test`, `UI_V2_TEST_USERS` = email `ADMIN_REPORT_EMAIL` (email chủ dự án). Người dùng khác + khách vẫn giao diện cũ. Bật cho mọi người: đổi `UI_V2=all` trong `/opt/wordly/prod/web/.env` rồi deploy lại (cờ đọc theo request nhưng env nạp lúc tạo container).
 - **Deploy:** workflow run 53133406032 → `deployed e94374f`; `/api/health?deep=1` = `e94374f`, `db:ok`; `/speak` 200; container có `UI_V2=test`; log web 5 phút đầu 0 lỗi.
 - **Chưa kiểm:** chưa đăng nhập tài khoản thử trên production để xem giao diện Cozy thật (cổng Điều khoản/mục tiêu, Hành trình).
-- **iOS:** build 28 (PR nâng phiên bản này) — kết quả upload ghi ở mục sau.
+- **iOS 1.0.3 (28) ĐÃ UPLOAD TestFlight** (01/01/2027 18:54): archive Release từ nội dung main `f469c7d` (PR #118 nâng build; mã app trùng `e94374f`). Kiểm IPA: app + widget 1.0.3 (28), `aps-environment = production`, `get-task-allow = false`, 0 cờ xem trước, server `api.wordly`/`app.wordly`, AdMob ID thật, font chỉ Baloo 2 + Nunito. Archive giữ ở `~/Library/Developer/Xcode/Archives/2027-01-01/Wordly-28.xcarchive`. Cảnh báo (không chặn, như build 27): thiếu dSYM GoogleMobileAds/UMP; từ 04/2027 phải build bằng Xcode 27. Apple đang xử lý — chưa kiểm đã vào nhóm nội bộ "Team". **Lần upload sau: build 29.**
 
 ### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG, ĐÃ DUYỆT ẢNH, gộp vào PR #115/#116 (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`)
 
