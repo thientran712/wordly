@@ -280,9 +280,9 @@ struct ProfileView: View {
     }
 }
 
+/// Đổi mật khẩu (Tôi → Tài khoản). Lát G UI Cozy: sheet Cozy, logic giữ nguyên.
 struct ChangePasswordView: View {
     @EnvironmentObject var authManager: AuthManager
-    @Environment(\.colorScheme) var scheme
     @Environment(\.dismiss) var dismiss
     @State private var newPassword = ""
     @State private var confirmPassword = ""
@@ -293,57 +293,46 @@ struct ChangePasswordView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Cozy.Color.bg.ignoresSafeArea()
-                VStack(spacing: 24) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
                     if success {
-                        VStack(spacing: 16) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(WordlyFonts.body(56))
-                                .foregroundStyle(Cozy.Color.leaf700)
-                            Text("Mật khẩu đã được cập nhật!")
-                                .font(WordlyFonts.body(18, weight: .bold))
-                                .foregroundStyle(Cozy.Color.leaf700)
+                        VStack(spacing: 12) {
+                            CozyIcon(icon: .cMochiCheer, size: 96)
+                            Text("Mật khẩu đã được cập nhật!").cozyText(.title2).multilineTextAlignment(.center)
                         }
-                        .padding(.top, 60)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 40)
                     } else {
-                        VStack(spacing: 16) {
-                            WordlySecureField(label: "Mật khẩu mới", placeholder: "Tối thiểu \(ResetPasswordLogic.minPasswordLength) ký tự",
-                                             text: $newPassword, show: $showPw)
-                            WordlySecureField(label: "Xác nhận mật khẩu", placeholder: "Nhập lại mật khẩu",
-                                             text: $confirmPassword, show: $showPw)
-                            if let err = error {
-                                Text(err).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600)
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(Cozy.Color.coral100).clipShape(RoundedRectangle(cornerRadius: 10))
+                        SpeechBubble { Text("Đặt mật khẩu mới, tối thiểu \(ResetPasswordLogic.minPasswordLength) ký tự nhé.") }
+                        WordlySecureField(label: "Mật khẩu mới", placeholder: "Tối thiểu \(ResetPasswordLogic.minPasswordLength) ký tự",
+                                          text: $newPassword, show: $showPw)
+                        WordlySecureField(label: "Xác nhận mật khẩu", placeholder: "Nhập lại mật khẩu",
+                                          text: $confirmPassword, show: $showPw)
+                        if let err = error {
+                            HStack(alignment: .top, spacing: 8) {
+                                CozyIcon(icon: .kWarning, size: 22)
+                                Text(err).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
                             }
-                            HStack(spacing: 12) {
-                                Button("Huỷ") { dismiss() }
-                                    .frame(maxWidth: .infinity).padding(.vertical, 14)
-                                    .background(Cozy.Color.bg)
-                                    .foregroundStyle(Cozy.Color.inkSoft)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                                Button { Task { await changePassword() } } label: {
-                                    HStack { if isLoading { ProgressView().scaleEffect(0.8).tint(Cozy.Color.card) }; Text(isLoading ? "Đang lưu..." : "Lưu") }
-                                        .frame(maxWidth: .infinity).padding(.vertical, 14)
-                                        .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
-                                        .font(WordlyFonts.body(15, weight: .bold))
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                }
-                                .disabled(isLoading)
-                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous).fill(Cozy.Color.coral100))
                         }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
+                        Button { Task { await changePassword() } } label: { Text(isLoading ? "Đang lưu…" : "Lưu mật khẩu") }
+                            .buttonStyle(CozyButtonStyle(tone: .primary, size: .lg, block: true, loading: isLoading))
+                            .disabled(isLoading)
+                        Button("Huỷ") { dismiss() }
+                            .buttonStyle(CozyButtonStyle(tone: .ghost, block: true))
                     }
-                    Spacer()
                 }
+                .padding(20)
             }
+            .background(Cozy.Color.bg.ignoresSafeArea())
             .navigationTitle("Đổi mật khẩu")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Đóng") { dismiss() }.foregroundStyle(Cozy.Color.inkSoft)
+                    CozyIconButton(.kClose, label: "Đóng", size: 36, iconSize: 18) { dismiss() }
                 }
             }
         }
@@ -380,11 +369,11 @@ final class ProfileViewModel: ObservableObject {
 
     static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
     static let goals: [(String, String)] = [
-        ("daily", "💬 Giao tiếp hàng ngày"), ("toeic", "📊 TOEIC"), ("ielts", "🎓 IELTS"),
-        ("business", "💼 Kinh doanh"), ("travel", "✈️ Du lịch"),
+        ("daily", "Giao tiếp hàng ngày"), ("toeic", "TOEIC"), ("ielts", "IELTS"),
+        ("business", "Kinh doanh"), ("travel", "Du lịch"),
     ]
 
-    /// "Trình độ B1 · 🎓 IELTS" — dòng tóm tắt dưới tên ở đầu trang Cá nhân.
+    /// "Trình độ B1 · IELTS" — dòng tóm tắt dưới tên ở đầu trang Cá nhân.
     var learningSummary: String {
         let level = VocabCatalog.levelLabels[skillLevel] ?? skillLevel
         let goal = Self.goals.first { $0.0 == learningGoal }?.1 ?? learningGoal

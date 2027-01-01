@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Bộ component dùng chung cho mọi màn — một kiểu card, chip, trạng thái trống/
-// lỗi/đang tải, để toàn app nhìn thống nhất. Màu + font lấy từ DesignSystem.
+// Bộ component dùng chung cho mọi màn — trạng thái trống/lỗi/đang tải, chip, toast —
+// theo UI Cozy (spec 2026-12-28 §3.5: ListState có linh vật, chip bóng đặc, toast viên tròn).
 
 // MARK: - Trạng thái tải dữ liệu
 enum Loadable<Value> {
@@ -41,11 +41,12 @@ struct LoadableView<Value, Content: View>: View {
 struct LoadingStateView: View {
     var label: String = "Đang tải…"
     var body: some View {
-        VStack(spacing: 12) {
-            ProgressView().tint(Cozy.Color.leaf700)
-            Text(label).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(Cozy.Color.inkSoft)
+        VStack(spacing: 10) {
+            CozyPulse { CozyIcon(icon: .cMochi, size: 56) }
+            Text(label).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
         }
         .frame(maxWidth: .infinity, minHeight: 160)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -55,14 +56,14 @@ struct ErrorStateView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            IconTile(systemImage: "wifi.exclamationmark", color: Cozy.Color.coral600, size: 48)
+            CozyIcon(icon: .kWarning, size: 48)
             Text(message)
-                .font(WordlyFonts.body(14, weight: .medium))
+                .cozyText(.body)
                 .foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             if let retry {
                 Button("Thử lại", action: retry)
-                    .buttonStyle(GhostButtonStyle())
+                    .buttonStyle(CozyButtonStyle(tone: .white))
             }
         }
         .padding(24)
@@ -71,28 +72,28 @@ struct ErrorStateView: View {
 }
 
 struct EmptyStateView: View {
-    let systemImage: String
+    var icon: WordlyIcon = .cMochi
     let title: String
     var message: String?
     var actionTitle: String?
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 12) {
-            IconTile(systemImage: systemImage, color: Cozy.Color.leaf600, size: 56)
+        VStack(spacing: 10) {
+            CozyIcon(icon: icon, size: 72)
             Text(title)
-                .font(WordlyFonts.body(16, weight: .bold))
+                .cozyText(.title3)
                 .foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             if let message {
                 Text(message)
-                    .font(WordlyFonts.body(13))
+                    .cozyText(.bodySoft)
                     .foregroundStyle(Cozy.Color.inkSoft)
                     .multilineTextAlignment(.center)
             }
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .buttonStyle(ElectricButtonStyle())
+                    .buttonStyle(CozyButtonStyle())
                     .padding(.top, 4)
             }
         }
@@ -102,6 +103,7 @@ struct EmptyStateView: View {
 }
 
 // MARK: - Khối dựng giao diện
+/// Ô icon SF Symbol (chỉ còn màn Alex dùng — Phase 3 vẽ lại thành chat).
 struct IconTile: View {
     let systemImage: String
     var color: Color = Cozy.Color.leaf600
@@ -117,51 +119,7 @@ struct IconTile: View {
     }
 }
 
-struct SectionHeader: View {
-    let title: String
-    var actionTitle: String?
-    var action: (() -> Void)?
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .font(WordlyFonts.body(17, weight: .bold))
-                .foregroundStyle(Cozy.Color.ink)
-            Spacer()
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .font(WordlyFonts.body(13, weight: .semibold))
-                    .foregroundStyle(Cozy.Color.leaf700)
-            }
-        }
-    }
-}
-
-/// Thẻ lối tắt có icon màu — dùng ở trang chủ và danh mục tính năng.
-struct ActionCard: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
-    var color: Color = Cozy.Color.leaf600
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            IconTile(systemImage: systemImage, color: color, size: 40)
-            Text(title)
-                .font(WordlyFonts.body(15, weight: .bold))
-                .foregroundStyle(Cozy.Color.ink)
-                .lineLimit(1)
-            Text(subtitle)
-                .font(WordlyFonts.body(12))
-                .foregroundStyle(Cozy.Color.inkSoft)
-                .lineLimit(2, reservesSpace: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .wordlyCard(padding: 14)
-    }
-}
-
-/// Chip lọc — chọn thì nền xanh chữ trắng, giống pill trên web.
+/// Chip lọc Cozy: viên trắng bóng đặc; chọn thì nền lá-600 chữ trắng. Vùng chạm ≥ 44.
 struct FilterChip: View {
     let label: String
     let isSelected: Bool
@@ -170,58 +128,41 @@ struct FilterChip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(WordlyFonts.body(13, weight: .semibold))
+                .font(.cozy("baloo", weight: 800, size: 15, relativeTo: .subheadline))
                 .lineLimit(1)
+                .foregroundStyle(isSelected ? Cozy.Color.card : Cozy.Color.ink)
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(isSelected ? Cozy.Color.leaf600 : Cozy.Color.card)
-                .foregroundStyle(isSelected ? Cozy.Color.card : Cozy.Color.inkSoft)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.clear : Cozy.Color.line2, lineWidth: 1))
+                .frame(minHeight: 40)
+                .background(Capsule().fill(isSelected ? Cozy.Color.leaf600 : Cozy.Color.card))
+                .background(Capsule().fill(isSelected ? Cozy.Color.leaf700 : Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
+                .padding(.bottom, Cozy.Shadow.chipY)
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-/// Dải chip cuộn ngang, chọn một.
-struct ChipBar<Option: Hashable>: View {
-    let options: [Option]
-    @Binding var selection: Option
-    let label: (Option) -> String
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(options, id: \.self) { option in
-                    FilterChip(label: label(option), isSelected: option == selection) {
-                        withAnimation(.snappy) { selection = option }
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-    }
-}
-
+/// Nhãn nhỏ: nền màu nhạt, chữ ink (đủ tương phản trên mọi màu Cozy).
 struct Badge: View {
     let text: String
     var color: Color = Cozy.Color.leaf600
 
     var body: some View {
         Text(text)
-            .font(WordlyFonts.body(11, weight: .bold))
-            .foregroundStyle(color)
+            .font(.cozy("nunito", weight: 800, size: 11.5, relativeTo: .caption2))
+            .foregroundStyle(Cozy.Color.ink)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.14))
-            .clipShape(Capsule())
+            .padding(.vertical, 2)
+            .background(Capsule().fill(color.opacity(0.22)))
     }
 }
 
 struct ProgressRing: View {
     let progress: Double          // 0…1
     var lineWidth: CGFloat = 10
-    var color: Color = Cozy.Color.leaf600
+    var color: Color = Cozy.Color.leaf
 
     var body: some View {
         ZStack {
@@ -235,52 +176,39 @@ struct ProgressRing: View {
     }
 }
 
-/// Thông báo ngắn nổi ở cuối màn hình, tự ẩn.
-struct ToastView: View {
-    let message: String
-    var systemImage: String = "checkmark.circle.fill"
-    var color: Color = Cozy.Color.leaf600
+private struct ToastModifier: ViewModifier {
+    @Binding var message: String?
+    let icon: WordlyIcon
+    let duration: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemImage).foregroundStyle(color)
-            Text(message)
-                .font(WordlyFonts.body(14, weight: .semibold))
-                .foregroundStyle(Cozy.Color.ink)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .background(Cozy.Color.card)
-        .clipShape(Capsule())
-        .overlay(Capsule().stroke(Cozy.Color.line2, lineWidth: 1))
-        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let text = message {
+                    CozyToast(icon: icon, message: text)
+                        .padding(.bottom, 24)
+                        .padding(.horizontal, 16)
+                        .transition(.cozyToast(reduceMotion: reduceMotion))
+                        .task(id: text) {
+                            try? await Task.sleep(for: .seconds(duration))
+                            withAnimation { message = nil }
+                        }
+                }
+            }
+            .animation(CozyMotion.animation(.spring(response: 0.35), reduceMotion: reduceMotion), value: message)
     }
 }
 
 extension View {
-    /// Toast tự ẩn sau `duration` giây khi `message` khác nil. Mặc định kiểu
-    /// thành công (dấu tick, màu electric) — truyền `systemImage`/`color`
-    /// khác để làm toast lỗi (vd. ảnh quá lớn, lỗi mic) thay cho hiện chữ đỏ
-    /// cố định dưới màn hình.
-    func toast(_ message: Binding<String?>, systemImage: String = "checkmark.circle.fill",
-               color: Color = Cozy.Color.leaf600, duration: Double = 2.5) -> some View {
-        overlay(alignment: .bottom) {
-            if let text = message.wrappedValue {
-                ToastView(message: text, systemImage: systemImage, color: color)
-                    .padding(.bottom, 24)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .task(id: text) {
-                        try? await Task.sleep(for: .seconds(duration))
-                        withAnimation { message.wrappedValue = nil }
-                    }
-            }
-        }
-        .animation(.spring(response: 0.35), value: message.wrappedValue)
+    /// Toast Cozy tự ẩn sau `duration` giây khi `message` khác nil. Mặc định dấu tích;
+    /// lỗi (ảnh quá lớn, lỗi mic…) truyền `icon: .kWarning`.
+    func toast(_ message: Binding<String?>, icon: WordlyIcon = .kCheck, duration: Double = 2.5) -> some View {
+        modifier(ToastModifier(message: message, icon: icon, duration: duration))
     }
 
     /// Nền chuẩn của một màn hình.
     func screenBackground() -> some View {
-        // Phase 2 UI Cozy: mọi màn cũ còn lại (cài đặt con, widget…) dùng nền kem Cozy
         background(Cozy.Color.bg.ignoresSafeArea())
     }
 }

@@ -110,36 +110,36 @@ final class SpeakSpinnerViewModel: ObservableObject {
     }
 }
 
+/// Luyện nói theo chủ đề (spec §4.3 "Luyện nói tự do", §6.4). Lát G UI Cozy: giao diện Cozy,
+/// SpeakSpinnerViewModel + API giữ nguyên.
 struct SpeakSpinnerView: View {
     @StateObject private var vm = SpeakSpinnerViewModel()
     @State private var timerOpen = false
 
+    private static let modeOptions: [(value: SpinnerMode, label: String)] = SpinnerMode.allCases.map { ($0, $0.chipLabel) }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Picker("Chế độ", selection: Binding(get: { vm.mode }, set: { m in Task { await vm.switchMode(m) } })) {
-                    ForEach(SpinnerMode.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-
-                Text(vm.mode.subtitle)
-                    .font(WordlyFonts.body(13))
-                    .foregroundStyle(Cozy.Color.inkSoft)
-                    .padding(.horizontal, 16)
-
+                CozyFilterChips(options: Self.modeOptions,
+                                selection: Binding(get: { vm.mode }, set: { m in Task { await vm.switchMode(m) } }))
+                SpeechBubble { Text(vm.mode.subtitle) }
                 categoryChips
                 reel
                 if let error = vm.loadError {
-                    Text(error).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600).padding(.horizontal, 16)
+                    HStack(spacing: 8) {
+                        CozyIcon(icon: .kWarning, size: 24)
+                        Text(error).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+                    }
                 }
                 historySection
             }
-            .padding(.vertical, 12)
+            .padding(16)
         }
         .screenBackground()
         .navigationTitle("Luyện nói theo chủ đề")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
         .task { if vm.pool.isEmpty { await vm.load() } }
         .refreshable { await vm.load() }
         .sheet(isPresented: $timerOpen) {
@@ -157,83 +157,87 @@ struct SpeakSpinnerView: View {
                     FilterChip(label: c.label, isSelected: vm.category == c.code) { Task { await vm.selectCategory(c.code) } }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.vertical, 2)
         }
     }
 
     private var reel: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(LinearGradient(colors: [Cozy.Color.leaf600.opacity(0.18), Cozy.Color.sky600.opacity(0.12)],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(vm.landed != nil ? Cozy.Color.leaf600 : Cozy.Color.line2, lineWidth: vm.landed != nil ? 2 : 1)
+        VStack(spacing: 14) {
+            CozyCard(padding: 20) {
                 VStack(spacing: 10) {
                     if let landed = vm.landed, let cat = vm.mode.categories.first(where: { $0.code == landed.category }) {
-                        Badge(text: cat.label)
+                        CozyPill(text: cat.label)
+                    } else {
+                        CozyIcon(icon: .kSpinner, size: 40)
                     }
                     Text(vm.reelText)
-                        .font(WordlyFonts.body(vm.landed != nil ? 19 : 17, weight: .bold))
+                        .cozyText(vm.landed != nil ? .title2 : .title3)
                         .foregroundStyle(vm.isSpinning ? Cozy.Color.inkSoft : Cozy.Color.ink)
                         .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                         .contentTransition(.numericText())
                         .animation(.easeOut(duration: 0.12), value: vm.reelText)
                 }
-                .padding(20)
+                .frame(minHeight: 140)
             }
-            .frame(minHeight: 170)
+            .overlay(
+                RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous)
+                    .stroke(Cozy.Color.leaf600, lineWidth: 2)
+                    .padding(.bottom, Cozy.Shadow.cardY)
+                    .opacity(vm.landed != nil ? 1 : 0)
+            )
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Button {
                     Task { await vm.spin() }
                 } label: {
-                    Label(vm.isSpinning ? "Đang quay…" : "Quay", systemImage: "dice.fill")
+                    HStack(spacing: 6) { CozyIcon(icon: .kSpinner, size: 26); Text(vm.isSpinning ? "Đang quay…" : "Quay") }
                 }
-                .buttonStyle(ElectricButtonStyle(isFullWidth: true))
+                .buttonStyle(CozyButtonStyle(tone: .primary, size: .lg, block: true))
                 .disabled(vm.isSpinning || vm.wheel.isEmpty)
 
                 Button { timerOpen = true } label: {
-                    Label("Hẹn giờ", systemImage: "timer")
+                    HStack(spacing: 6) { CozyIcon(icon: .kTimer, size: 26); Text("Hẹn giờ") }
                 }
-                .buttonStyle(GhostButtonStyle())
+                .buttonStyle(CozyButtonStyle(tone: .white, size: .lg))
                 .disabled(vm.landed == nil)
-                .opacity(vm.landed == nil ? 0.4 : 1)
             }
         }
-        .padding(.horizontal, 16)
     }
 
     private var historySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "Đã quay (\(vm.history.count))")
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Đã quay · \(vm.history.count)").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                .accessibilityAddTraits(.isHeader)
             if vm.history.isEmpty {
                 Text("Câu đã quay sẽ hiện ở đây và không xuất hiện lại cho tới khi bạn xoá.")
-                    .font(WordlyFonts.body(13))
+                    .cozyText(.bodySoft)
                     .foregroundStyle(Cozy.Color.inkSoft)
             } else {
-                VStack(spacing: 0) {
-                    ForEach(vm.history) { item in
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Cozy.Color.leaf700)
-                            Text(item.label ?? "Câu #\(item.id)")
-                                .font(WordlyFonts.body(14))
-                                .foregroundStyle(Cozy.Color.ink)
-                            Spacer()
-                            Button { withAnimation { vm.removeFromHistory(item) } } label: {
-                                Image(systemName: "arrow.uturn.backward.circle")
-                                    .foregroundStyle(Cozy.Color.inkSoft)
+                CozyCard(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(vm.history.enumerated()), id: \.element.id) { i, item in
+                            if i > 0 { Rectangle().fill(Cozy.Color.line).frame(height: 2).padding(.horizontal, 14) }
+                            HStack(alignment: .center, spacing: 10) {
+                                CozyIcon(icon: .kCheck, size: 24)
+                                Text(item.label ?? "Câu #\(item.id)")
+                                    .cozyText(.body)
+                                    .foregroundStyle(Cozy.Color.ink)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Button { withAnimation { vm.removeFromHistory(item) } } label: {
+                                    CozyIcon(icon: .kUndo, size: 22).foregroundStyle(Cozy.Color.inkSoft)
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Đưa lại vào vòng quay")
                             }
-                            .accessibilityLabel("Đưa lại vào vòng quay")
+                            .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
                         }
-                        .padding(.vertical, 10)
-                        if item.id != vm.history.last?.id { Divider() }
                     }
                 }
-                .wordlyCard(padding: 14)
             }
         }
-        .padding(.horizontal, 16)
     }
 }
 
@@ -258,17 +262,17 @@ struct SpeakTimerSheet: View {
         _openFramework = State(initialValue: SpinnerLogic.recommendedFramework(mode: mode, item: item)?.id)
     }
 
-    // Không tự tạo NavigationStack/nút "Xong" — luôn được nhúng trong stack
-    // sẵn có của màn cha (tab Luyện nói, hoặc push qua NavigationLink đã có
-    // back button tự động), tự thêm stack/nút ở đây chỉ gây lồng thừa.
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
                 if let item {
-                    Text(item.text)
-                        .font(WordlyFonts.body(17, weight: .bold))
-                        .foregroundStyle(Cozy.Color.ink)
-                        .multilineTextAlignment(.center)
+                    CozyCard(padding: 16) {
+                        Text(item.text)
+                            .cozyText(.title3)
+                            .foregroundStyle(Cozy.Color.ink)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 clock
                 controls
@@ -276,10 +280,10 @@ struct SpeakTimerSheet: View {
                 if !mode.frameworks.isEmpty { frameworksSection }
             }
             .padding(20)
+            .padding(.top, 8)
         }
         .screenBackground()
-        .navigationTitle("Luyện nói")
-        .navigationBarTitleDisplayMode(.inline)
+        .presentationDragIndicator(.visible)
         .onReceive(ticker) { _ in
             let wasRunning = timer.running
             timer.tick()
@@ -291,114 +295,173 @@ struct SpeakTimerSheet: View {
 
     private var clock: some View {
         ZStack {
-            ProgressRing(progress: timer.progress, lineWidth: 14,
-                         color: timer.remaining <= 10 && timer.running ? Cozy.Color.coral600 : Cozy.Color.leaf600)
-            VStack(spacing: 4) {
+            ProgressRing(progress: timer.progress, lineWidth: 16,
+                         color: timer.remaining <= 10 && timer.running ? Cozy.Color.coral : Cozy.Color.leaf)
+            VStack(spacing: 0) {
                 Text(String(format: "%d:%02d", timer.remaining / 60, timer.remaining % 60))
-                    .font(WordlyFonts.display(44))
+                    .font(.cozy("baloo", weight: 800, size: 48, relativeTo: .largeTitle))
                     .foregroundStyle(Cozy.Color.ink)
                     .monospacedDigit()
-                Text(timer.finished ? "Hết giờ! 🎉" : timer.running ? "Đang nói…" : "Sẵn sàng")
-                    .font(WordlyFonts.body(13, weight: .bold))
-                    .foregroundStyle(timer.running ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
+                Text(timer.finished ? "Hết giờ!" : timer.running ? "Đang nói…" : "Sẵn sàng")
+                    .cozyText(.bodySoft)
+                    .foregroundStyle(timer.running ? Cozy.Color.leaf700 : Cozy.Color.inkSoft)
             }
         }
         .frame(width: 220, height: 220)
+        .accessibilityElement(children: .combine)
     }
 
     private var controls: some View {
-        HStack(spacing: 14) {
-            roundButton("minus", label: "Giảm 15 giây") { timer.adjust(by: -15) }
+        HStack(spacing: 12) {
+            roundButton(label: "Giảm 15 giây") { Text("−15") } action: { timer.adjust(by: -15) }
                 .disabled(timer.running)
             Button {
                 if timer.running { timer.pause() } else { timer.start() }
             } label: {
-                Image(systemName: timer.running ? "pause.fill" : "play.fill")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(Cozy.Color.card)
+                PlayPauseGlyph(playing: timer.running)
                     .frame(width: 72, height: 72)
-                    .background(Cozy.Color.leaf600)
-                    .clipShape(Circle())
-                    .shadow(color: Cozy.Color.leaf600.opacity(0.35), radius: 10, y: 4)
             }
+            .buttonStyle(CozyRoundPrimaryStyle())
             .accessibilityLabel(timer.running ? "Tạm dừng" : "Bắt đầu")
-            roundButton("plus", label: "Thêm 15 giây") { timer.adjust(by: 15) }
+            roundButton(label: "Thêm 15 giây") { Text("+15") } action: { timer.adjust(by: 15) }
                 .disabled(timer.running)
-            roundButton("arrow.counterclockwise", label: "Đặt lại") { timer.reset() }
+            roundButton(label: "Đặt lại") { CozyIcon(icon: .kRefresh, size: 24) } action: { timer.reset() }
         }
     }
 
-    private func roundButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private func roundButton<L: View>(label: String, @ViewBuilder content: () -> L, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .bold))
+            content()
+                .font(.cozy("baloo", weight: 800, size: 16, relativeTo: .callout))
                 .foregroundStyle(Cozy.Color.ink)
-                .frame(width: 48, height: 48)
-                .background(Cozy.Color.bg)
-                .clipShape(Circle())
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(Cozy.Color.card))
+                .background(Circle().fill(Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
+                .padding(.bottom, Cozy.Shadow.chipY)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
 
     private var vocabSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "💡 Từ vựng gợi ý")
+            HStack(spacing: 6) {
+                CozyIcon(icon: .kBulb, size: 26)
+                Text("Từ vựng gợi ý").cozyText(.title3).accessibilityAddTraits(.isHeader)
+            }
             if vocabLoading {
                 LoadingStateView(label: "AI đang gợi ý từ…").frame(minHeight: 60)
             }
             ForEach(vocab) { w in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(w.word).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
-                        if let ipa = w.ipa { Text(ipa).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft) }
-                        Spacer()
-                        Button { tts.toggle(w.word) } label: {
-                            Image(systemName: "speaker.wave.2.fill").foregroundStyle(Cozy.Color.leaf700)
+                CozyCard(padding: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Text(w.word).cozyText(.title3).foregroundStyle(Cozy.Color.ink)
+                            if let ipa = w.ipa { Text(ipa).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft) }
+                            Spacer()
+                            CozyIconButton(.kSpeaker, label: "Phát âm \(w.word)") { tts.toggle(w.word) }
+                                .speakLocked(tts, text: w.word, lang: "en")
                         }
-                        .speakLocked(tts, text: w.word, lang: "en")
-                        .accessibilityLabel("Phát âm")
+                        if let vi = w.meaningVi { Text(vi).cozyText(.body).foregroundStyle(Cozy.Color.leaf700) }
+                        Text("“\(w.example)”").cozyText(.bodySoft).italic().foregroundStyle(Cozy.Color.inkSoft)
                     }
-                    if let vi = w.meaningVi { Text(vi).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(Cozy.Color.leaf700) }
-                    Text("“\(w.example)”").font(WordlyFonts.body(13).italic()).foregroundStyle(Cozy.Color.inkSoft)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .wordlyCard(padding: 14)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var frameworksSection: some View {
         let recommended = SpinnerLogic.recommendedFramework(mode: mode, item: item)?.id
         return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "🧭 Khung trả lời")
+            HStack(spacing: 6) {
+                CozyIcon(icon: .kTarget, size: 26)
+                Text("Khung trả lời").cozyText(.title3).accessibilityAddTraits(.isHeader)
+            }
             ForEach(mode.frameworks) { fw in
-                VStack(alignment: .leading, spacing: 8) {
-                    Button {
-                        withAnimation(.snappy) { openFramework = openFramework == fw.id ? nil : fw.id }
-                    } label: {
-                        HStack {
-                            Text(fw.label).font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(Cozy.Color.ink)
-                            if fw.id == recommended { Badge(text: "Gợi ý") }
-                            Spacer()
-                            Image(systemName: openFramework == fw.id ? "chevron.up" : "chevron.down")
-                                .foregroundStyle(Cozy.Color.inkSoft)
+                CozyCard(padding: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button {
+                            withAnimation(.snappy) { openFramework = openFramework == fw.id ? nil : fw.id }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(fw.label).cozyText(.title3).foregroundStyle(Cozy.Color.ink)
+                                if fw.id == recommended { Badge(text: "Gợi ý", color: Cozy.Color.butter) }
+                                Spacer()
+                                CozyIcon(icon: .kChevron, size: 20)
+                                    .rotationEffect(.degrees(openFramework == fw.id ? -90 : 90))
+                            }
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
                         }
-                    }
-                    .buttonStyle(.plain)
-                    if openFramework == fw.id {
-                        ForEach(Array(fw.steps.enumerated()), id: \.offset) { i, step in
-                            HStack(alignment: .top, spacing: 8) {
-                                Text("\(i + 1)").font(WordlyFonts.body(11, weight: .bold))
-                                    .foregroundStyle(Cozy.Color.card)
-                                    .frame(width: 18, height: 18).background(Cozy.Color.leaf600).clipShape(Circle())
-                                Text(step).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.ink)
+                        .buttonStyle(.plain)
+                        if openFramework == fw.id {
+                            ForEach(Array(fw.steps.enumerated()), id: \.offset) { i, step in
+                                HStack(alignment: .top, spacing: 8) {
+                                    Text("\(i + 1)")
+                                        .font(.cozy("baloo", weight: 800, size: 13, relativeTo: .caption))
+                                        .foregroundStyle(Cozy.Color.ink)
+                                        .frame(width: 24, height: 24)
+                                        .background(Circle().fill(Cozy.Color.leaf100))
+                                    Text(step).cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                                }
                             }
                         }
                     }
                 }
-                .wordlyCard(padding: 14)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(fw.id == recommended ? Cozy.Color.leaf600 : .clear, lineWidth: 1.5))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous)
+                        .stroke(Cozy.Color.leaf600, lineWidth: 2)
+                        .padding(.bottom, Cozy.Shadow.cardY)
+                        .opacity(fw.id == recommended ? 1 : 0)
+                )
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Nút tròn chính (lá-600, bóng đặc lá-700, lún khi bấm).
+private struct CozyRoundPrimaryStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let lift = CozyMotion.pressOffset(pressed: configuration.isPressed, reduceMotion: reduceMotion)
+        configuration.label
+            .foregroundStyle(Color.white)
+            .background(Circle().fill(Cozy.Color.leaf600))
+            .background(Circle().fill(Cozy.Color.leaf700).offset(y: Cozy.Shadow.buttonY - lift))
+            .offset(y: lift)
+            .padding(.bottom, Cozy.Shadow.buttonY)
+    }
+}
+
+/// Tam giác phát / hai vạch tạm dừng (bộ icon Cozy chưa có play/pause).
+private struct PlayPauseGlyph: View {
+    let playing: Bool
+
+    var body: some View {
+        Group {
+            if playing {
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 3).frame(width: 8, height: 26)
+                    RoundedRectangle(cornerRadius: 3).frame(width: 8, height: 26)
+                }
+            } else {
+                PlayTriangle().frame(width: 24, height: 28).offset(x: 3)
+            }
+        }
+        .foregroundStyle(Color.white)
+    }
+
+    private struct PlayTriangle: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: r.minX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.midY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+            p.closeSubpath()
+            return p
         }
     }
 }

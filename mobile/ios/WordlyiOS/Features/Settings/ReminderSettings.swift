@@ -104,7 +104,7 @@ final class ReminderSettingsViewModel: ObservableObject {
     }
 }
 
-/// Chọn giờ theo mốc :00/:30 — một dòng Form; bấm vào mở tấm nhỏ có bánh xe
+/// Chọn giờ theo mốc :00/:30 — một dòng; bấm vào mở tấm nhỏ có bánh xe
 /// (menu 48 mốc trước đây cao kín màn hình). "Xong" mới áp giờ đã chọn.
 struct HalfHourPicker: View {
     let selection: String
@@ -123,15 +123,15 @@ struct HalfHourPicker: View {
             showing = true
         } label: {
             HStack {
-                Text("Gửi lúc").foregroundStyle(Cozy.Color.ink)
+                Text("Gửi lúc").cozyText(.body).foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 Text(current)
-                    .font(WordlyFonts.body(15, weight: .semibold))
+                    .font(.cozy("baloo", weight: 800, size: 17, relativeTo: .headline))
                     .monospacedDigit()
-                    .foregroundStyle(Cozy.Color.leaf700)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Cozy.Color.leaf100, in: Capsule())
+                    .foregroundStyle(Cozy.Color.ink)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Cozy.Color.leaf100))
             }
             .contentShape(Rectangle())
         }
@@ -141,15 +141,16 @@ struct HalfHourPicker: View {
             VStack(spacing: 0) {
                 HStack {
                     Button("Huỷ") { showing = false }
+                        .font(.cozy("nunito", weight: 800, size: 16, relativeTo: .callout))
                         .foregroundStyle(Cozy.Color.inkSoft)
                     Spacer()
-                    Text("Chọn giờ gửi").font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                    Text("Chọn giờ gửi").cozyText(.title3).foregroundStyle(Cozy.Color.ink)
                     Spacer()
                     Button("Xong") {
                         showing = false
                         if draft != current { onPick(draft) }
                     }
-                    .font(WordlyFonts.body(16, weight: .bold))
+                    .font(.cozy("baloo", weight: 800, size: 17, relativeTo: .headline))
                     .foregroundStyle(Cozy.Color.leaf700)
                 }
                 .padding(.horizontal, 20)
@@ -157,7 +158,7 @@ struct HalfHourPicker: View {
 
                 Picker("Giờ gửi", selection: $draft) {
                     ForEach(options, id: \.self) { t in
-                        Text(t).font(WordlyFonts.body(20, weight: .semibold)).monospacedDigit().tag(t)
+                        Text(t).font(.cozy("baloo", weight: 800, size: 22, relativeTo: .title2)).monospacedDigit().tag(t)
                     }
                 }
                 .pickerStyle(.wheel)
@@ -165,25 +166,24 @@ struct HalfHourPicker: View {
                 .frame(maxWidth: 220)
 
                 if let onDelete {
-                    Button(role: .destructive) {
+                    Button {
                         showing = false
                         onDelete()
                     } label: {
-                        Label("Xoá khung giờ này", systemImage: "trash")
-                            .font(WordlyFonts.body(15, weight: .semibold))
-                            .foregroundStyle(Cozy.Color.coral600)
+                        HStack(spacing: 6) { CozyIcon(icon: .kTrash, size: 22); Text("Xoá khung giờ này") }
                     }
-                    .padding(.bottom, 12)
+                    .buttonStyle(CozyButtonStyle(tone: .ghost))
+                    .padding(.bottom, 8)
                 }
             }
-            .presentationDetents([.height(onDelete == nil ? 290 : 340)])
+            .presentationDetents([.height(onDelete == nil ? 290 : 350)])
             .presentationDragIndicator(.visible)
-            .presentationBackground(Cozy.Color.card)
+            .presentationBackground(Cozy.Color.bg)
         }
     }
 }
 
-/// Form lịch nhắc dùng chung cho màn Email và màn Thông báo.
+/// Lịch nhắc (màn Thông báo nhắc ôn): công tắc, khung giờ, ngày gửi — nhóm thẻ Cozy.
 struct ReminderSettingsForm: View {
     @ObservedObject var vm: ReminderSettingsViewModel
     let toggleTitle: String
@@ -203,106 +203,97 @@ struct ReminderSettingsForm: View {
     }
 
     var body: some View {
-        Section {
-            Toggle(isOn: Binding(
-                get: { vm.prefs.enabled },
-                set: { vm.prefs.enabled = $0; onToggle?($0) }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(toggleTitle).font(WordlyFonts.body(15, weight: .semibold))
-                    if let next = ReminderScheduleLogic.nextSend(vm.prefs, slots: vm.slots.map(\.sendTime), now: Date()) {
-                        Text("Lần tới: \(ReminderScheduleLogic.nextSendLabel(next, now: Date()))")
-                            .font(WordlyFonts.body(12, weight: .semibold)).foregroundStyle(Cozy.Color.leaf700)
-                    } else {
-                        Text(toggleSubtitle).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            let next = ReminderScheduleLogic.nextSend(vm.prefs, slots: vm.slots.map(\.sendTime), now: Date())
+            MeGroup(nil) {
+                CozyToggleRow(icon: .kBell, title: toggleTitle,
+                              subtitle: next.map { "Lần tới: \(ReminderScheduleLogic.nextSendLabel($0, now: Date()))" } ?? toggleSubtitle,
+                              subtitleTint: next == nil ? Cozy.Color.inkSoft : Cozy.Color.leaf700,
+                              isOn: Binding(get: { vm.prefs.enabled }, set: { vm.prefs.enabled = $0; onToggle?($0) }))
             }
-            .tint(Cozy.Color.leaf700)
-        }
 
-        if vm.prefs.enabled {
-            Section {
-                ForEach(vm.slots) { slot in
-                    HStack {
-                        Image(systemName: "clock.fill").foregroundStyle(Cozy.Color.leaf700)
-                        HalfHourPicker(
-                            selection: slot.sendTime,
-                            options: ReminderScheduleLogic.options(
-                                current: slot.sendTime,
-                                others: vm.slots.filter { $0.id != slot.id }.map(\.sendTime)),
-                            onPick: { t in Task { await vm.update(slot, to: t) } },
-                            onDelete: ReminderScheduleLogic.canDeleteSlot(count: vm.slots.count)
-                                ? { Task { await vm.delete(slot) } } : nil)
-                        if isLocked(slot) {
-                            Spacer()
-                            Button { pro.present(.limit(.pushSlots, slotLimit)) } label: { ProBadge(locked: true) }
+            if vm.prefs.enabled {
+                // Luật gói đã nằm ở hàng "Thêm khung giờ 🔒Pro" — đầu mục chỉ cần tên (M1)
+                MeGroup("Giờ gửi", footer: "Chỉ chọn giờ tròn hoặc rưỡi.") {
+                    ForEach(vm.slots) { slot in
+                        HStack(spacing: 12) {
+                            CozyIcon(icon: .kTimer, size: 28)
+                            HalfHourPicker(
+                                selection: slot.sendTime,
+                                options: ReminderScheduleLogic.options(
+                                    current: slot.sendTime,
+                                    others: vm.slots.filter { $0.id != slot.id }.map(\.sendTime)),
+                                onPick: { t in Task { await vm.update(slot, to: t) } },
+                                onDelete: ReminderScheduleLogic.canDeleteSlot(count: vm.slots.count)
+                                    ? { Task { await vm.delete(slot) } } : nil)
+                            if isLocked(slot) {
+                                Button { pro.present(.limit(.pushSlots, slotLimit)) } label: { ProBadge(locked: true) }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Khung giờ này chỉ gửi khi có Wordly Pro")
+                            }
+                        }
+                        .cozyRow()
+                    }
+                    if ReminderScheduleLogic.canAddSlot(count: vm.slots.count) {
+                        if ReminderAccess.canAdd(count: vm.slots.count, limit: slotLimit) {
+                            Button { Task { await vm.addSlot() } } label: { addSlotLabel(locked: false) }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Khung giờ này chỉ gửi khi có Wordly Pro")
-                        }
-                    }
-                    .swipeActions {
-                        if ReminderScheduleLogic.canDeleteSlot(count: vm.slots.count) {
-                            Button("Xoá", role: .destructive) { Task { await vm.delete(slot) } }
+                        } else {
+                            // Khoe: vẫn thấy nút, chạm → paywall
+                            Button { pro.present(.limit(.pushSlots, slotLimit)) } label: { addSlotLabel(locked: true) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("addSlot.locked")
                         }
                     }
                 }
-                if ReminderScheduleLogic.canAddSlot(count: vm.slots.count) {
-                    if ReminderAccess.canAdd(count: vm.slots.count, limit: slotLimit) {
-                        Button { Task { await vm.addSlot() } } label: {
-                            Label("Thêm khung giờ", systemImage: "plus.circle.fill")
-                        }
-                        .foregroundStyle(Cozy.Color.leaf700)
-                    } else {
-                        // Khoe: vẫn thấy nút, chạm → paywall
-                        Button { pro.present(.limit(.pushSlots, slotLimit)) } label: {
-                            HStack {
-                                Label("Thêm khung giờ", systemImage: "plus.circle.fill")
-                                Spacer()
-                                ProBadge(locked: true)
+
+                MeGroup("Ngày gửi") {
+                    VStack(spacing: 12) {
+                        CozySegmented(options: [(value: "daily", label: "Mỗi ngày"), (value: "weekdays", label: "Thứ 2–6"),
+                                                (value: "custom", label: "Tuỳ chọn")],
+                                      selection: $vm.prefs.frequency)
+                        if vm.prefs.frequency == "custom" {
+                            HStack(spacing: 6) {
+                                ForEach(ReminderScheduleLogic.days) { day in
+                                    let on = vm.prefs.customDays.contains(day.value)
+                                    Button {
+                                        vm.prefs.customDays = ReminderScheduleLogic.toggle(day: day.value, in: vm.prefs.customDays)
+                                    } label: {
+                                        Text(day.label)
+                                            .font(.cozy("baloo", weight: 800, size: 15, relativeTo: .subheadline))
+                                            .frame(maxWidth: .infinity, minHeight: 44)
+                                            .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.ink)
+                                            .background(RoundedRectangle(cornerRadius: Cozy.Radius.sm, style: .continuous)
+                                                .fill(on ? Cozy.Color.leaf600 : Cozy.Color.bg))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityAddTraits(on ? .isSelected : [])
+                                }
                             }
                         }
-                        .foregroundStyle(Cozy.Color.leaf700)
-                        .accessibilityIdentifier("addSlot.locked")
                     }
+                    .cozyRow()
                 }
-            } header: {
-                // Luật gói đã nằm ở hàng "Thêm khung giờ 🔒PRO" — đầu mục chỉ cần tên (M1)
-                Text("Giờ gửi")
-            } footer: {
-                Text("Chỉ chọn giờ tròn hoặc rưỡi.")
             }
 
-            Section("Ngày gửi") {
-                Picker("Tần suất", selection: $vm.prefs.frequency) {
-                    Text("Mỗi ngày").tag("daily")
-                    Text("Thứ 2–6").tag("weekdays")
-                    Text("Tuỳ chọn").tag("custom")
+            if let e = vm.error {
+                HStack(alignment: .top, spacing: 8) {
+                    CozyIcon(icon: .kWarning, size: 24)
+                    Text(e).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
                 }
-                .pickerStyle(.segmented)
-                if vm.prefs.frequency == "custom" {
-                    HStack(spacing: 6) {
-                        ForEach(ReminderScheduleLogic.days) { day in
-                            let on = vm.prefs.customDays.contains(day.value)
-                            Button {
-                                vm.prefs.customDays = ReminderScheduleLogic.toggle(day: day.value, in: vm.prefs.customDays)
-                            } label: {
-                                Text(day.label)
-                                    .font(WordlyFonts.body(13, weight: .bold))
-                                    .frame(maxWidth: .infinity, minHeight: 36)
-                                    .background(on ? Cozy.Color.leaf600 : Cozy.Color.bg)
-                                    .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.inkSoft)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+                .padding(.horizontal, 4)
             }
         }
+    }
 
-        if let e = vm.error {
-            Section { Text(e).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600) }
+    private func addSlotLabel(locked: Bool) -> some View {
+        HStack(spacing: 12) {
+            CozyIcon(icon: .kPlus, size: 28).foregroundStyle(Cozy.Color.leaf700)
+            Text("Thêm khung giờ").cozyText(.body).foregroundStyle(Cozy.Color.leaf700)
+            Spacer()
+            if locked { ProBadge(locked: true) }
         }
+        .cozyRow()
+        .contentShape(Rectangle())
     }
 }

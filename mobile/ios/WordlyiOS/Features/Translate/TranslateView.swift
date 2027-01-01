@@ -53,9 +53,9 @@ struct TranslateView: View {
             .toolbar(.hidden, for: .navigationBar)
             .task(id: vm.historyVersion) { await loadRecent() }
             .toast($vm.toast)
-            .toast($vm.imageError, systemImage: "exclamationmark.triangle.fill", color: Cozy.Color.coral600, duration: 5)
+            .toast($vm.imageError, icon: .kWarning, duration: 5)
             .toast(Binding(get: { vm.dictation.error }, set: { vm.dictation.error = $0 }),
-                   systemImage: "exclamationmark.triangle.fill", color: Cozy.Color.coral600, duration: 5)
+                   icon: .kWarning, duration: 5)
             .onChange(of: vm.inputText) { _, text in vm.onInputChanged(text) }
             .sheet(isPresented: $vm.offerPushReminder) { PushReminderOfferSheet(isPresented: $vm.offerPushReminder) }
             .sheet(item: $onboarding.nudgeWord) { WidgetNudgeSheet(word: $0) }
@@ -271,31 +271,31 @@ struct TranslateView: View {
             .frame(height: 22)
             .animation(.easeOut(duration: 0.1), value: vm.dictationLevel)
             Text("Đang nghe…")
-                .font(WordlyFonts.body(13, weight: .semibold))
-                .foregroundStyle(Cozy.Color.coral600)
+                .font(.cozy("nunito", weight: 800, size: 13, relativeTo: .footnote))
+                .foregroundStyle(Cozy.Color.ink)
             Spacer()
             // Tối đa 30 giây rồi tự dừng
             Text(DictationLimit.label(remaining: vm.dictationRemaining))
-                .font(WordlyFonts.body(13, weight: .bold))
-                .foregroundStyle(Cozy.Color.coral600)
+                .font(.cozy("baloo", weight: 800, size: 14, relativeTo: .footnote))
+                .foregroundStyle(Cozy.Color.ink)
                 .monospacedDigit()
                 .accessibilityLabel("Còn \(vm.dictationRemaining) giây")
             Button {
                 Task { await vm.toggleDictation() }
             } label: {
-                Image(systemName: "stop.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
-                    .background(Cozy.Color.coral600)
-                    .clipShape(Circle())
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(Color.white)
+                    .frame(width: 12, height: 12)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(Cozy.Color.coral600))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
             .accessibilityLabel("Dừng ghi âm")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Cozy.Color.coral600.opacity(0.08))
-        .clipShape(Capsule())
+        .background(Capsule().fill(Cozy.Color.coral100))
         .onAppear { micPulse = true }
         .onDisappear { micPulse = false }
     }
@@ -381,102 +381,20 @@ struct TranslateView: View {
     }
 }
 
-/// Thẻ nghĩa từ (từ điển AI) — giống WordDefinitions trên web.
-struct DictionaryCard: View {
-    let detail: DictionaryDetail
-    @ObservedObject var tts: TTSManager
-    var onAskAlex: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(detail.word)
-                    .font(WordlyFonts.display(26))
-                    .foregroundStyle(Cozy.Color.ink)
-                Spacer()
-                if AppRouter.alexPracticeEnabled {
-                Button(action: onAskAlex) {
-                    Label("Hỏi Alex", systemImage: "bubble.left.and.text.bubble.right.fill")
-                        .font(WordlyFonts.body(12, weight: .bold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Cozy.Color.sky600.opacity(0.14))
-                        .foregroundStyle(Cozy.Color.sky600)
-                        .clipShape(Capsule())
-                }
-                }
-            }
-            HStack(spacing: 10) {
-                phonetic("🇺🇸", detail.phoneticUs, lang: "en-US")
-                phonetic("🇬🇧", detail.phoneticUk, lang: "en-GB")
-            }
-            ForEach(detail.meanings) { meaning in
-                VStack(alignment: .leading, spacing: 10) {
-                    PosBadge(pos: meaning.pos)
-                    ForEach(Array(meaning.defs.enumerated()), id: \.offset) { index, sense in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text("\(index + 1)")
-                                .font(WordlyFonts.body(12, weight: .bold))
-                                .foregroundStyle(Cozy.Color.card)
-                                .frame(width: 20, height: 20)
-                                .background(Cozy.Color.leaf600)
-                                .clipShape(Circle())
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(sense.defVi)
-                                    .font(WordlyFonts.body(15, weight: .bold))
-                                    .foregroundStyle(Cozy.Color.ink)
-                                Text(sense.def)
-                                    .font(WordlyFonts.body(13))
-                                    .foregroundStyle(Cozy.Color.inkSoft)
-                                if !sense.example.isEmpty {
-                                    Text("“\(sense.example)”")
-                                        .font(WordlyFonts.body(13).italic())
-                                        .foregroundStyle(Cozy.Color.sky600)
-                                }
-                            }
-                        }
-                    }
-                }
-                if meaning.id != detail.meanings.last?.id { Divider() }
-            }
-        }
-        .wordlyCard(padding: 16)
-    }
-
-    @ViewBuilder
-    private func phonetic(_ flag: String, _ ipa: String, lang: String) -> some View {
-        if !ipa.isEmpty {
-            Button {
-                tts.toggle(detail.word, lang: lang)
-            } label: {
-                HStack(spacing: 6) {
-                    Text(flag)
-                    Text(ipa).font(WordlyFonts.body(13, weight: .medium))
-                    Image(systemName: "speaker.wave.2.fill").scaledSystemFont(size: 11)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Cozy.Color.bg)
-                .foregroundStyle(Cozy.Color.ink)
-                .clipShape(Capsule())
-            }
-            .speakLocked(tts, text: detail.word, lang: lang)
-        }
-    }
-}
-
-/// Nhãn từ loại — màu giống web (InlineTranslate.js).
+/// Nhãn từ loại Cozy: nền màu nhạt theo từ loại, chữ ink (đủ tương phản).
 struct PosBadge: View {
     let pos: String
-    private var style: (bg: Color, border: Color, text: Color) {
+
+    private var fill: Color {
         switch pos {
-        case "noun":      return (Color(hex: "#60A5FA").opacity(0.12), Color(hex: "#60A5FA").opacity(0.3), Color(hex: "#60A5FA"))
-        case "verb":      return (Cozy.Color.leaf100, Cozy.Color.leaf600.opacity(0.3), Cozy.Color.leaf600)
-        case "adjective": return (Color(hex: "#FBBF24").opacity(0.12), Color(hex: "#FBBF24").opacity(0.3), Color(hex: "#FBBF24"))
-        case "adverb":    return (Color(hex: "#E879F9").opacity(0.12), Color(hex: "#E879F9").opacity(0.3), Color(hex: "#E879F9"))
-        default:          return (Color.gray.opacity(0.1), Color.gray.opacity(0.2), Color.gray)
+        case "noun": return Cozy.Color.sky100
+        case "verb": return Cozy.Color.leaf100
+        case "adjective": return Cozy.Color.butter100
+        case "adverb": return Cozy.Color.lilac100
+        default: return Cozy.Color.line
         }
     }
+
     private var label: String {
         switch pos {
         case "noun": return "Danh từ"
@@ -490,15 +408,14 @@ struct PosBadge: View {
         default: return pos
         }
     }
+
     var body: some View {
         Text(label)
-            .font(WordlyFonts.body(11, weight: .bold))
-            .foregroundStyle(style.text)
+            .font(.cozy("nunito", weight: 800, size: 11.5, relativeTo: .caption2))
+            .foregroundStyle(Cozy.Color.ink)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(style.bg)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(style.border, lineWidth: 1))
+            .padding(.vertical, 2)
+            .background(Capsule().fill(fill))
     }
 }
 
@@ -508,7 +425,7 @@ struct PushReminderOfferSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Nhắc bạn ôn từ này?").font(Font.cozyDisplay(22)).foregroundStyle(Cozy.Color.ink)
+            Text("Nhắc bạn ôn từ này?").cozyText(.title2).foregroundStyle(Cozy.Color.ink)
                 .frame(maxWidth: .infinity)
             SpeechBubble {
                 Text("Mình gửi một thông báo lúc 20:00 mỗi ngày với một từ cần ôn. Đổi giờ hoặc tắt ở Tôi → Nhắc ôn.")
@@ -518,7 +435,7 @@ struct PushReminderOfferSheet: View {
             }
             .buttonStyle(CozyButtonStyle(tone: .primary, block: true))
             Button("Để sau") { isPresented = false }
-                .font(Font.cozyBody(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
+                .font(.cozy("nunito", weight: 800, size: 15, relativeTo: .subheadline)).foregroundStyle(Cozy.Color.inkSoft)
                 .frame(maxWidth: .infinity)
         }
         .padding(24)

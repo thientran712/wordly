@@ -8,68 +8,58 @@ struct WordSourceView: View {
     @ObservedObject private var store = WordSourceStore.shared
 
     var body: some View {
-        Form {
-            Section {
-                sourceToggle("Từ đã lưu", detail: "Những từ bạn bấm Lưu khi dịch", id: "sourceSaved",
-                             isOn: Binding(get: { store.settings.includeSaved },
-                                           set: { on in store.update { $0.setIncludeSaved(on) } }))
-                sourceToggle("Trộn từ mới trong kho", detail: "1 từ mới sau mỗi 2 từ của bạn, theo trình độ", id: "sourceBank",
-                             locked: store.settings.bankLocked,
-                             isOn: Binding(get: { store.settings.includeBank },
-                                           set: { on in store.update { $0.setIncludeBank(on) } }))
-            } header: {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
                 // Tiêu đề trang đã là "Nguồn từ" → đầu mục nói nó dùng cho đâu (W5)
-                Text("Dùng cho widget và thông báo nhắc ôn")
-            } footer: {
-                Text("Chưa có từ đã lưu thì Wordly dùng từ mới trong kho.")
-            }
+                MeGroup("Dùng cho widget và thông báo nhắc ôn",
+                        footer: "Chưa có từ đã lưu thì Wordly dùng từ mới trong kho.") {
+                    sourceToggle(.kBookmark, "Từ đã lưu", detail: "Những từ bạn bấm Lưu khi dịch", id: "sourceSaved",
+                                 isOn: Binding(get: { store.settings.includeSaved },
+                                               set: { on in store.update { $0.setIncludeSaved(on) } }))
+                    sourceToggle(.kSparkle, "Trộn từ mới trong kho", detail: "1 từ mới sau mỗi 2 từ của bạn, theo trình độ",
+                                 id: "sourceBank", locked: store.settings.bankLocked,
+                                 isOn: Binding(get: { store.settings.includeBank },
+                                               set: { on in store.update { $0.setIncludeBank(on) } }))
+                }
 
-            Section {
-                NavigationLink { PinnedWordsView() } label: {
-                    HStack {
-                        Label("Chọn từ ghim", systemImage: "pin.fill")
-                        Spacer()
-                        Text("\(store.settings.validPinCount(savedIds: store.savedIds))/\(WordSourceSettings.maxPins)")
-                            .foregroundStyle(Cozy.Color.inkSoft)
+                MeGroup("Từ ghim", footer: "Từ ghim được nhắc nhiều gấp đôi.") {
+                    NavigationLink { PinnedWordsView() } label: {
+                        MeRowLabel(.kPin, "Chọn từ ghim",
+                                   "\(store.settings.validPinCount(savedIds: store.savedIds))/\(WordSourceSettings.maxPins) từ")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("pinnedEntry")
+                    VStack(alignment: .leading, spacing: 0) {
+                        CozyToggleRow(title: "Chỉ dùng từ ghim",
+                                      isOn: Binding(get: { store.settings.pinnedOnly },
+                                                    set: { on in store.update { $0.pinnedOnly = on } }))
+                            .accessibilityIdentifier("pinnedOnly")
+                        if store.settings.pinnedOnly && store.settings.validPinCount(savedIds: store.savedIds) == 0 {
+                            HStack(spacing: 6) {
+                                CozyIcon(icon: .kWarning, size: 20)
+                                Text("Chưa có từ ghim nào — đang dùng nguồn từ ở trên.").cozyText(.bodySoft)
+                            }
+                            .foregroundStyle(Cozy.Color.ink)
+                            .padding(.horizontal, 16).padding(.bottom, 12)
+                        }
                     }
                 }
-                .accessibilityIdentifier("pinnedEntry")
-                Toggle(isOn: Binding(get: { store.settings.pinnedOnly },
-                                     set: { on in store.update { $0.pinnedOnly = on } })) {
-                    Text("Chỉ dùng từ ghim")
-                }
-                .tint(Cozy.Color.leaf700)
-                .accessibilityIdentifier("pinnedOnly")
-                if store.settings.pinnedOnly && store.settings.validPinCount(savedIds: store.savedIds) == 0 {
-                    Text("Chưa có từ ghim nào — đang dùng nguồn từ ở trên.")
-                        .font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.honey)
-                }
-            } header: {
-                Text("Từ ghim")
-            } footer: {
-                Text("Từ ghim được nhắc nhiều gấp đôi.")
             }
+            .padding(16)
         }
-        .scrollContentBackground(.hidden)
         .screenBackground()
         .navigationTitle("Nguồn từ")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
         .onAppear { store.reload() }
     }
 
     /// Công tắc iOS (trước là ô tick kiểu web). Nguồn duy nhất còn lại → khoá, không tắt được.
-    private func sourceToggle(_ title: String, detail: String, id: String, locked: Bool = false,
+    private func sourceToggle(_ icon: WordlyIcon, _ title: String, detail: String, id: String, locked: Bool = false,
                               isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Cozy.Color.ink)
-                Text(locked ? "Đang là nguồn duy nhất nên luôn bật" : detail)
-                    .font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
-            }
-        }
-        .tint(Cozy.Color.leaf700)
-        .disabled(locked)
-        .accessibilityIdentifier(id)
+        CozyToggleRow(icon: icon, title: title, subtitle: locked ? "Đang là nguồn duy nhất nên luôn bật" : detail, isOn: isOn)
+            .disabled(locked)
+            .accessibilityIdentifier(id)
     }
 }
 
@@ -88,46 +78,50 @@ struct PinnedWordsView: View {
     }
 
     var body: some View {
-        List {
-            if store.savedWords.isEmpty {
-                Text("Lưu từ khi dịch để ghim").foregroundStyle(Cozy.Color.inkSoft)
-            } else {
-                Section {
-                    ForEach(words) { w in
-                        let on = store.settings.isPinned(w.id)
-                        Button {
-                            switch store.update({ $0.togglePin(w.id) }) {
-                            case .limitReached: toast = "Tối đa \(WordSourceSettings.maxPins) từ ghim"
-                            default: break
-                            }
-                        } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(w.word).font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.ink)
-                                    Text(w.meaning).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if store.savedWords.isEmpty {
+                    EmptyStateView(icon: .kPin, title: "Chưa có từ đã lưu", message: "Lưu từ khi dịch để ghim.")
+                } else {
+                    CozySearchField(prompt: "Tìm từ đã lưu", text: $query)
+                    MeGroup("Đã ghim \(store.settings.validPinCount(savedIds: store.savedIds))/\(WordSourceSettings.maxPins)") {
+                        ForEach(words) { w in
+                            let on = store.settings.isPinned(w.id)
+                            Button {
+                                switch store.update({ $0.togglePin(w.id) }) {
+                                case .limitReached: toast = "Tối đa \(WordSourceSettings.maxPins) từ ghim"
+                                default: break
                                 }
-                                Spacer()
-                                Image(systemName: on ? "pin.fill" : "pin")
-                                    .foregroundStyle(on ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(w.word).cozyText(.title3).foregroundStyle(Cozy.Color.ink)
+                                        Text(w.meaning).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
+                                    }
+                                    Spacer()
+                                    CozyIcon(icon: .kPin, size: 28)
+                                        .opacity(on ? 1 : 0.3)
+                                        .padding(6)
+                                        .background(Circle().fill(on ? Cozy.Color.leaf100 : .clear))
+                                }
+                                .cozyRow()
+                                .contentShape(Rectangle())
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("pin.\(w.id)")
+                            .accessibilityLabel(w.word)
+                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("pin.\(w.id)")
-                        .accessibilityLabel(w.word)
-                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
-                } header: {
-                    Text("Đã ghim \(store.settings.validPinCount(savedIds: store.savedIds))/\(WordSourceSettings.maxPins)")
                 }
             }
+            .padding(16)
         }
-        .searchable(text: $query, prompt: "Tìm từ đã lưu")
-        .scrollContentBackground(.hidden)
         .screenBackground()
         .navigationTitle("Từ ghim")
         .navigationBarTitleDisplayMode(.inline)
-        .toast($toast, systemImage: "exclamationmark.circle.fill", color: Cozy.Color.honey)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
+        .toast($toast, icon: .kWarning)
     }
 }
 
@@ -146,12 +140,17 @@ struct QuickPinButton: View {
                 toast = "Tối đa \(WordSourceSettings.maxPins) từ ghim"
             }
         } label: {
-            Label(on ? "Đã ghim" : "Ghim", systemImage: on ? "pin.fill" : "pin")
-                .font(WordlyFonts.body(13, weight: .bold))
-                .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.leaf600)
-                .padding(.horizontal, 12).frame(height: 34)
-                .background(on ? Cozy.Color.leaf600 : Cozy.Color.leaf100)
-                .clipShape(Capsule())
+            HStack(spacing: 4) {
+                CozyIcon(icon: .kPin, size: 22)
+                Text(on ? "Đã ghim" : "Ghim")
+            }
+            .font(.cozy("baloo", weight: 800, size: 15, relativeTo: .subheadline))
+            .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.ink)
+            .padding(.leading, 8).padding(.trailing, 12)
+            .frame(height: 44)
+            .background(Capsule().fill(on ? Cozy.Color.leaf600 : Cozy.Color.card))
+            .background(Capsule().fill(on ? Cozy.Color.leaf700 : Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
+            .padding(.bottom, Cozy.Shadow.chipY)
         }
         .accessibilityIdentifier("quickPin")
         .popoverTip(PinTip())

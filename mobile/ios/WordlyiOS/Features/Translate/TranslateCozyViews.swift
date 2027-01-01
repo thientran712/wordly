@@ -288,14 +288,8 @@ struct TranslateHistorySheet: View {
     let onPick: (TranslateHistoryEntry) -> Void
 
     var body: some View {
-        ScrollView {
-            HistoryView(isEmbedded: true, reloadToken: reloadToken, onPick: onPick)
-                .padding(.horizontal, 16)
-                .padding(.top, 24)
-        }
-        .accessibilityIdentifier("historySheet")
-        .background(Cozy.Color.bg.ignoresSafeArea())
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        HistoryView(reloadToken: reloadToken, onPick: onPick)
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
     }
 }

@@ -18,7 +18,7 @@ struct SpeakHubView: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     HubPicker(options: AppRouter.SpeakMode.allCases, selection: $router.speakMode,
                               title: \.title,
-                              icon: { $0 == .alex ? "waveform" : "dice.fill" })
+                              icon: { $0 == .alex ? .kMic : .kSpinner })
                         .background(Cozy.Color.bg)
                 }
             } else {

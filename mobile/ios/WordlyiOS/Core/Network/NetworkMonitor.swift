@@ -38,12 +38,11 @@ struct OfflineBanner: View {
     var body: some View {
         if !network.isOnline {
             HStack(spacing: 8) {
-                Image(systemName: "wifi.slash")
-                    .accessibilityHidden(true)
+                CozyIcon(icon: .kWarning, size: 26)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(NetworkBanner.title).font(WordlyFonts.body(14, weight: .semibold))
-                    Text(NetworkBanner.detail).font(WordlyFonts.body(12))
-                        .opacity(0.85)
+                    Text(NetworkBanner.title).font(.cozy("baloo", weight: 800, size: 15, relativeTo: .subheadline))
+                    Text(NetworkBanner.detail).font(.cozy("nunito", weight: 700, size: 13, relativeTo: .footnote))
+                        .opacity(0.9)
                 }
                 Spacer(minLength: 0)
             }
@@ -51,7 +50,7 @@ struct OfflineBanner: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
-            .background(Color(hex: "#3C3C3C"))
+            .background(Cozy.Color.ink)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isStaticText)
             .transition(.move(edge: .top).combined(with: .opacity))

@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Từ vựng theo chủ đề — giống web /vocabulary-chat: lọc theo kỳ thi, chủ đề,
-// trình độ, tìm kiếm; bấm vào từ để xem chi tiết, nghe phát âm, học với Alex.
+// Kho từ theo chủ đề: lọc theo kỳ thi, chủ đề, trình độ, tìm kiếm; bấm vào từ để xem
+// chi tiết, nghe phát âm, lưu, học với Alex.
 @MainActor
 final class TopicVocabularyViewModel: ObservableObject {
     @Published var exam: String?
@@ -51,6 +51,8 @@ final class TopicVocabularyViewModel: ObservableObject {
     }
 }
 
+/// Kho từ (Sổ từ › Kho từ, spec §4.4 ⑨): tìm + lọc theo kỳ thi/chủ đề/trình độ, bấm từ để xem và lưu.
+/// Lát G UI Cozy: giao diện Cozy; view model, API và id cho UI test giữ nguyên.
 struct TopicVocabularyView: View {
     @StateObject private var vm = TopicVocabularyViewModel()
     @EnvironmentObject private var router: AppRouter
@@ -60,32 +62,20 @@ struct TopicVocabularyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                CozySearchField(prompt: "Tìm từ trong kho…", text: $vm.query, accessibilityLabel: "Tìm trong Kho từ")
                 filters
                 LoadableView(state: vm.state, retry: { Task { await vm.reload() } }) { _ in
                     if vm.pager.items.isEmpty {
-                        EmptyStateView(systemImage: "magnifyingglass", title: "Không có từ phù hợp",
+                        EmptyStateView(icon: .cBun, title: "Không có từ phù hợp",
                                        message: "Thử bỏ bớt bộ lọc hoặc đổi từ khoá.")
                     } else {
-                        LazyVStack(spacing: 10) {
-                            ForEach(vm.pager.items) { word in
-                                Button { selected = word } label: { TopicWordRow(word: word) }
-                                    .buttonStyle(.plain)
-                                    .onAppear {
-                                        if word.id == vm.pager.items.last?.id { Task { await vm.loadMore() } }
-                                    }
-                            }
-                            if vm.isLoadingMore { ProgressView().tint(Cozy.Color.leaf700).padding() }
-                        }
-                        .padding(.horizontal, 16)
+                        list
                     }
                 }
             }
-            .padding(.vertical, 12)
+            .padding(16)
         }
         .screenBackground()
-        .navigationTitle("Từ vựng theo chủ đề")
-        .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $vm.query, prompt: "Tìm từ…")
         .onChange(of: vm.query) { _, _ in vm.searchChanged() }
         .task { if case .idle = vm.state { await vm.reload() } }
         .sheet(item: $selected) { word in
@@ -109,26 +99,56 @@ struct TopicVocabularyView: View {
         }
     }
 
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let total = vm.pager.total {
+                Text("\(total) từ").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+            }
+            CozyCard(padding: 0) {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(vm.pager.items.enumerated()), id: \.element.id) { i, word in
+                        if i > 0 { Rectangle().fill(Cozy.Color.line).frame(height: 2).padding(.horizontal, 14) }
+                        Button { selected = word } label: { TopicWordRow(word: word) }
+                            .buttonStyle(.plain)
+                            .onAppear {
+                                if word.id == vm.pager.items.last?.id { Task { await vm.loadMore() } }
+                            }
+                    }
+                    if vm.isLoadingMore {
+                        CozyPulse { CozyIcon(icon: .kSpinner, size: 24) }.padding(12)
+                    }
+                }
+            }
+        }
+    }
+
     /// 1 dòng: tóm tắt bộ lọc + nút "Lọc" (trước là 3 hàng chip cuộn ngang chiếm 1/3 màn — N1)
     private var filters: some View {
         let n = VocabCatalog.activeFilterCount(exam: vm.exam, topic: vm.topic, level: vm.level)
         return HStack(spacing: 10) {
             Text(VocabCatalog.filterSummary(exam: vm.exam, topic: vm.topic, level: vm.level))
-                .font(WordlyFonts.body(14, weight: .semibold))
+                .cozyText(.bodySoft)
                 .foregroundStyle(Cozy.Color.ink)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Button { showFilters = true } label: {
-                Label(n > 0 ? "Lọc (\(n))" : "Lọc", systemImage: "line.3.horizontal.decrease")
-                    .font(WordlyFonts.body(14, weight: .bold))
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(n > 0 ? Cozy.Color.leaf100 : Cozy.Color.bg)
-                    .foregroundStyle(n > 0 ? Cozy.Color.leaf600 : Cozy.Color.ink)
-                    .clipShape(Capsule())
+                HStack(spacing: 4) {
+                    CozyIcon(icon: .kTarget, size: 22)
+                    Text(n > 0 ? "Lọc (\(n))" : "Lọc")
+                }
+                .font(.cozy("baloo", weight: 800, size: 15, relativeTo: .subheadline))
+                .foregroundStyle(Cozy.Color.ink)
+                .padding(.leading, 6).padding(.trailing, 14)
+                .frame(minHeight: 40)
+                .background(Capsule().fill(n > 0 ? Cozy.Color.leaf100 : Cozy.Color.card))
+                .background(Capsule().fill(Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
+                .padding(.bottom, Cozy.Shadow.chipY)
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("vocabFilterOpen")
         }
-        .padding(.horizontal, 16)
     }
 
     /// Sheet 3 nhóm lọc; chọn là áp ngay, nút đáy ghi số từ để biết trước khi đóng.
@@ -139,7 +159,7 @@ struct TopicVocabularyView: View {
                     filterGroup("Kỳ thi", VocabCatalog.exams, selection: \.exam) { vm.examCounts[$0.key] }
                     filterGroup("Chủ đề", VocabCatalog.topics, selection: \.topic) { vm.topicCounts[$0.key] }
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Trình độ").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
+                        Text("Trình độ").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
                         FlowLayout(spacing: 8) {
                             ForEach(VocabCatalog.levels, id: \.self) { lv in
                                 FilterChip(label: lv, isSelected: vm.level == lv) { set(\.level, vm.level == lv ? nil : lv) }
@@ -153,7 +173,7 @@ struct TopicVocabularyView: View {
                 Button { showFilters = false } label: {
                     Text(vm.pager.total.map { "Xem \($0) từ" } ?? "Xem kết quả")
                 }
-                .buttonStyle(ElectricButtonStyle(isLoading: vm.state.isLoading, isFullWidth: true))
+                .buttonStyle(CozyButtonStyle(tone: .primary, size: .lg, block: true, loading: vm.state.isLoading))
                 .padding(16)
                 .background(Cozy.Color.bg)
                 .accessibilityIdentifier("vocabFilterApply")
@@ -161,6 +181,7 @@ struct TopicVocabularyView: View {
             .screenBackground()
             .navigationTitle("Lọc từ")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
             .toolbar {
                 if VocabCatalog.activeFilterCount(exam: vm.exam, topic: vm.topic, level: vm.level) > 0 {
                     ToolbarItem(placement: .topBarLeading) {
@@ -168,6 +189,8 @@ struct TopicVocabularyView: View {
                             vm.exam = nil; vm.topic = nil; vm.level = nil
                             Task { await vm.reload() }
                         }
+                        .font(.cozy("nunito", weight: 800, size: 15, relativeTo: .subheadline))
+                        .foregroundStyle(Cozy.Color.leaf700)
                     }
                 }
             }
@@ -179,7 +202,7 @@ struct TopicVocabularyView: View {
                              selection: ReferenceWritableKeyPath<TopicVocabularyViewModel, String?>,
                              count: @escaping (VocabCatalog.Option) -> Int?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
+            Text(title).cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
             FlowLayout(spacing: 8) {
                 ForEach(options) { option in
                     let on = vm[keyPath: selection] == option.key
@@ -197,31 +220,33 @@ struct TopicVocabularyView: View {
     }
 }
 
+/// Một hàng trong Kho từ: từ (Baloo) + từ loại + CEFR, nghĩa Việt trước, định nghĩa Anh sau.
 struct TopicWordRow: View {
     let word: TopicWord
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
-                Text(word.word).font(WordlyFonts.body(17, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                Text(word.word).cozyText(.title3).foregroundStyle(Cozy.Color.ink)
                 if let pos = word.pos { PosBadge(pos: pos) }
-                Spacer()
-                if let level = word.level { Badge(text: level, color: Cozy.Color.sky600) }
+                Spacer(minLength: 4)
+                CefrTag(level: word.level)
             }
             // Nghĩa Việt (nếu đã có trong bảng của widget) trước, định nghĩa Anh sau (N2)
             let m = BankWordLogic.meanings(vi: BankWordLogic.cachedVi(word.word), en: word.defEn)
             if !m.main.isEmpty {
-                Text(m.main).font(WordlyFonts.body(14, weight: .semibold)).foregroundStyle(Cozy.Color.ink).lineLimit(2)
+                Text(m.main).cozyText(.body).foregroundStyle(Cozy.Color.ink).lineLimit(2)
             }
             if let en = m.secondary {
-                Text(en).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
+                Text(en).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
             }
             if let topic = word.topicLabel {
-                Text(topic).font(WordlyFonts.body(11, weight: .semibold)).foregroundStyle(Cozy.Color.inkGhost)
+                Text(topic.uppercased()).cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .wordlyCard(padding: 14)
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
 
@@ -240,42 +265,59 @@ struct TopicWordDetailSheet: View {
     var body: some View {
         FitContentSheet {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(word.word).font(WordlyFonts.display(30)).foregroundStyle(Cozy.Color.ink)
-                    if let pos = word.pos { PosBadge(pos: pos) }
-                    Spacer()
-                    if let level = word.level { Badge(text: level, color: Cozy.Color.sky600) }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        if let pos = word.pos { PosBadge(pos: pos) }
+                        CefrTag(level: word.level, showName: true)
+                    }
+                    Text(word.word).cozyText(.display).foregroundStyle(Cozy.Color.ink)
+                        .lineLimit(2).minimumScaleFactor(0.6)
                 }
                 HStack(spacing: 10) {
-                    accentButton("🇺🇸 US", lang: "en-US")
-                    accentButton("🇬🇧 UK", lang: "en-GB")
+                    accentButton(.fUs, "US", lang: "en-US")
+                    accentButton(.fUk, "UK", lang: "en-GB")
                 }
                 if !meanings.main.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
-                        Text(meanings.main).font(WordlyFonts.body(17, weight: .semibold)).foregroundStyle(Cozy.Color.ink)
+                        Text("Nghĩa").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        Text(meanings.main).cozyText(.title2).foregroundStyle(Cozy.Color.ink)
                         if let en = meanings.secondary {
-                            Text(en).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.inkSoft)
+                            Text(en).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
                         }
                     }
                 }
                 if let ex = word.exEn, !ex.isEmpty {
-                    labeled("Ví dụ", "“\(ex)”", color: Cozy.Color.sky600)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Ví dụ").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        Text("“\(ex)”").cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous).fill(Cozy.Color.sky100))
+                    }
                 }
                 if let col = word.collocations, !col.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Cụm từ hay đi kèm").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
+                        Text("Cụm từ hay đi kèm").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
                         FlowChips(items: col)
                     }
                 }
                 if let notes = word.usageNotes, !notes.isEmpty {
-                    labeled("Lưu ý khi dùng", notes)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Lưu ý khi dùng").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        HStack(alignment: .top, spacing: 8) {
+                            CozyIcon(icon: .kBulb, size: 24)
+                            Text(notes).cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                        }
+                    }
                 }
                 // Lưu từ là bước kích hoạt (từ đã lưu mới vào quiz + widget) → nút chính (N3)
                 Button { Task { await save() } } label: {
-                    Label(saved ? "Đã lưu" : "Lưu từ này", systemImage: saved ? "checkmark" : "bookmark.fill")
+                    HStack(spacing: 6) {
+                        CozyIcon(icon: saved ? .kCheck : .kBookmark, size: 24)
+                        Text(saved ? "Đã lưu" : "Lưu từ này")
+                    }
                 }
-                .buttonStyle(ElectricButtonStyle(isLoading: saving, isFullWidth: true))
+                .buttonStyle(CozyButtonStyle(tone: .primary, size: .lg, block: true, loading: saving))
                 .disabled(saved || saving || BankWordLogic.meaningToSave(vi: vi) == nil)
                 .accessibilityIdentifier("bankWordSave")
                 if AppRouter.alexPracticeEnabled {
@@ -283,16 +325,15 @@ struct TopicWordDetailSheet: View {
                         dismiss()
                         router.practice(word: word.word, wordId: word.id)
                     } label: {
-                        Label("Học từ này với Alex", systemImage: "bubble.left.and.text.bubble.right.fill")
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 6) { CozyIcon(icon: .kChat, size: 24); Text("Học từ này với Alex") }
                     }
-                    .buttonStyle(GhostButtonStyle())
+                    .buttonStyle(CozyButtonStyle(tone: .white, block: true))
                 }
             }
             .padding(20)
         }
         .screenBackground()
-        .toast($toast, systemImage: "exclamationmark.circle.fill", color: Cozy.Color.honey)
+        .toast($toast, icon: .kWarning)
         .task {
             vi = BankWordLogic.cachedVi(word.word)
             // Từ trong kho tra miễn phí (không trừ lượt tra từ mới)
@@ -320,24 +361,18 @@ struct TopicWordDetailSheet: View {
         }
     }
 
-    private func accentButton(_ label: String, lang: String) -> some View {
+    /// Nút giọng US/UK: cờ luôn đi kèm chữ (spec §3.6).
+    private func accentButton(_ flag: WordlyIcon, _ label: String, lang: String) -> some View {
         Button { tts.toggle(word.word, lang: lang) } label: {
-            Label(label, systemImage: "speaker.wave.2.fill")
-                .font(WordlyFonts.body(13, weight: .bold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Cozy.Color.leaf100)
-                .foregroundStyle(Cozy.Color.leaf700)
-                .clipShape(Capsule())
+            HStack(spacing: 6) {
+                CozyIcon(icon: flag, size: 22)
+                Text(label)
+                CozyIcon(icon: .kSpeaker, size: 22)
+            }
         }
+        .buttonStyle(CozyButtonStyle(tone: .sky))
+        .accessibilityLabel("Phát âm giọng \(label == "US" ? "Mỹ" : "Anh")")
         .speakLocked(tts, text: word.word, lang: lang)
-    }
-
-    private func labeled(_ title: String, _ text: String, color: Color = Cozy.Color.ink) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
-            Text(text).font(WordlyFonts.body(15)).foregroundStyle(color)
-        }
     }
 }
 
@@ -348,13 +383,7 @@ struct FlowChips: View {
     var body: some View {
         FlowLayout(spacing: 8) {
             ForEach(items, id: \.self) { item in
-                Text(item)
-                    .font(WordlyFonts.body(13, weight: .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Cozy.Color.bg)
-                    .foregroundStyle(Cozy.Color.ink)
-                    .clipShape(Capsule())
+                CozyPill(text: item)
             }
         }
     }

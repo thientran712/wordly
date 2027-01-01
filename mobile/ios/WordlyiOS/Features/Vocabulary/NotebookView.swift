@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// ⑨ Sổ từ (spec §4.4, plan Phase 2 lát C): Từ của tôi · Kho từ · Câu hay.
-/// Kho từ (TopicVocabularyView) và Câu hay (JournalView) giữ màn + logic có sẵn.
+/// Kho từ (TopicVocabularyView) và Câu hay (JournalView) giữ logic có sẵn, giao diện Cozy (lát G).
 /// Nằm trong NavigationStack của tab Ôn tập (ReviewTabView).
 struct NotebookView: View {
     @EnvironmentObject private var router: AppRouter
@@ -265,20 +265,7 @@ struct MyWordsCozyView: View {
     // MARK: Đầu màn
 
     private var searchField: some View {
-        HStack(spacing: 8) {
-            CozyIcon(icon: .kSearch, size: 22).foregroundStyle(Cozy.Color.inkSoft)
-            TextField("Tìm từ hoặc nghĩa…", text: $query)
-                .cozyText(.body)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .accessibilityLabel("Tìm trong Sổ từ")
-        }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 48)
-        .background(Capsule().fill(Cozy.Color.card))
-        .background(Capsule().fill(Cozy.Shadow.chipColor).offset(y: Cozy.Shadow.chipY))
-        .padding(.bottom, Cozy.Shadow.chipY)
+        CozySearchField(prompt: "Tìm từ hoặc nghĩa…", text: $query, accessibilityLabel: "Tìm trong Sổ từ")
     }
 
     /// Đã lưu x/30 + thanh tiến độ; ≥ 80% mời nâng cấp.
@@ -538,7 +525,7 @@ struct NotebookWordSheet: View {
         .background(Cozy.Color.bg.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .toast($pinToast, systemImage: "pin.fill")
+        .toast($pinToast, icon: .kPin)
         .task {
             guard canLookUp else { return }
             dictionary = .loading

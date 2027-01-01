@@ -112,7 +112,7 @@ extension View {
     func cozyText(_ role: CozyTextRole) -> some View { modifier(CozyTextModifier(role: role)) }
 }
 
-// MARK: - Dynamic Type (trước nằm ở WordlyFonts)
+// MARK: - Dynamic Type (chuyển từ enum font cũ ở lát G)
 // Cỡ truyền vào là cỡ thiết kế ở mức mặc định "Large"; font co giãn theo kiểu chữ hệ thống
 // gần nhất. Toàn app chặn trên ở `maxDynamicType` (WordlyApp) để bố cục không vỡ.
 extension CozyFont {
@@ -159,15 +159,9 @@ extension CozyFont {
     }
 }
 
-/// CHUYỂN TIẾP lát G: tên cũ trỏ sang font Cozy để gỡ Plus Jakarta ngay; xoá khi các màn đã vẽ lại.
-enum WordlyFonts {
-    static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .cozyBody(size, weight: weight) }
-    static func display(_ size: CGFloat) -> Font { .cozyDisplay(size) }
-}
-
 extension Font {
-    /// Thay font cũ (Plus Jakarta) ở màn vẽ lại lát F: tiêu đề Baloo 800, thân Nunito 700/800.
-    /// Cỡ giữ như cũ, co giãn theo Dynamic Type (CozyFont.textStyle).
+    /// Cỡ tự do (màn chưa theo vai trò token, vd. Alex trước Phase 3): tiêu đề Baloo 800, thân Nunito 700/800.
+    /// Co giãn theo Dynamic Type (CozyFont.textStyle).
     static func cozyDisplay(_ size: CGFloat) -> Font {
         .cozy("baloo", weight: 800, size: size, relativeTo: CozyFont.textStyle(for: size))
     }

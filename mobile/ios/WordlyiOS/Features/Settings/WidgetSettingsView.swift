@@ -122,122 +122,112 @@ struct WidgetSettingsView: View {
     private var tab: Tab { Tab(rawValue: tabRaw) ?? .lock }
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Loại widget", selection: $tabRaw) {
-                    Text("Màn hình khoá").tag(Tab.lock.rawValue)
-                    Text("Màn hình chính").tag(Tab.home.rawValue)
-                }
-                .pickerStyle(.segmented)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                CozySegmented(options: [(value: Tab.lock.rawValue, label: "Màn hình khoá"),
+                                        (value: Tab.home.rawValue, label: "Màn hình chính")],
+                              selection: $tabRaw)
 
-            if guideFirst { addGuideSection }
+                if guideFirst { addGuideSection }
 
-            if tab == .home {
-                HomeStylePreviewSection(vm: vm)
-            } else {
-                Section {
-                    lockPreview
-                    Picker("Kiểu", selection: $vm.settings.lockStyle) {
-                        Text("Đầy đủ").tag(WidgetSettings.LockStyle.full)
-                        Text("Gọn, chữ to").tag(WidgetSettings.LockStyle.compact)
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, 4)
-                } header: {
-                    HubHeader("Xem trước", systemImage: "eye")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
-            }
-
-            Section {
-                DisclosureGroup(isExpanded: $guideOpen) {
-                    ForEach(guideItems, id: \.text) { item in
-                        Label(item.text, systemImage: item.icon)
-                            .font(WordlyFonts.body(14))
-                    }
-                } label: {
-                    Label("Hướng dẫn sử dụng", systemImage: "lightbulb")
-                        .font(WordlyFonts.body(15, weight: .semibold))
-                }
-                .accessibilityIdentifier("widgetGuideToggle")
-            }
-
-            if tab == .home {
-                HomeStyleSections(vm: vm)
-            }
-
-            // ── Áp dụng cho cả 2 widget ──
-            Section {
-                Toggle("Hiện nghĩa tiếng Việt", isOn: $vm.settings.showMeaning)
-                    .tint(Cozy.Color.leaf700)
-                Picker("Căn chữ", selection: $vm.settings.textAlign) {
-                    Text("Trái").tag(WidgetSettings.TextAlign.leading)
-                    Text("Giữa").tag(WidgetSettings.TextAlign.center)
-                    Text("Phải").tag(WidgetSettings.TextAlign.trailing)
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                VStack(alignment: .leading, spacing: 10) {
-                    // Một kiểu đầu mục cho cả app (HubHeader) — trước là chữ xanh in hoa riêng (G3)
-                    HubHeader("Áp dụng cho cả 2 widget", systemImage: "square.on.square", tint: Cozy.Color.ink)
-                        .accessibilityIdentifier("sharedSettingsHeader")
-                    HubHeader("Chữ", systemImage: "textformat")
-                }
-                .textCase(nil)
-                .padding(.top, 8)
-            }
-
-            Section {
-                Picker("Đổi từ mỗi", selection: $vm.settings.intervalMinutes) {
-                    ForEach(WidgetSettings.intervals, id: \.self) { m in
-                        Text(m < 60 ? "\(m) phút" : "\(m / 60) giờ").tag(m)
+                if tab == .home {
+                    HomeStylePreviewSection(vm: vm)
+                } else {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 6) {
+                            CozyIcon(icon: .kWidget, size: 24)
+                            Text("Xem trước").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft).accessibilityAddTraits(.isHeader)
+                        }
+                        .padding(.horizontal, 4)
+                        lockPreview
+                        CozySegmented(options: [(value: WidgetSettings.LockStyle.full, label: "Đầy đủ"),
+                                                (value: .compact, label: "Gọn, chữ to")],
+                                      selection: $vm.settings.lockStyle)
                     }
                 }
-                .pickerStyle(.segmented)
-                Toggle("Hiện cả ngày", isOn: Binding(get: { vm.allDay }, set: { vm.setAllDay($0) }))
-                    .tint(Cozy.Color.leaf700)
-                if !vm.allDay {
-                    DatePicker("Bắt đầu", selection: Binding(
-                        get: { WidgetSettingsViewModel.date(minutes: vm.settings.activeStartMinutes) },
-                        set: { vm.settings.activeStartMinutes = WidgetSettingsViewModel.minutes($0) }
-                    ), displayedComponents: .hourAndMinute)
-                    DatePicker("Kết thúc", selection: Binding(
-                        get: { WidgetSettingsViewModel.date(minutes: vm.settings.activeEndMinutes) },
-                        set: { vm.settings.activeEndMinutes = WidgetSettingsViewModel.minutes($0) }
-                    ), displayedComponents: .hourAndMinute)
-                }
-            } header: {
-                HubHeader("Đổi từ", systemImage: "clock.arrow.circlepath")
-            } footer: {
-                Text("Ngoài khung giờ này widget hiện màn nghỉ 🌙 để không làm phiền (vd. khi ngủ).")
-            }
 
-            Section {
-                NavigationLink { WordSourceView() } label: {
-                    HStack {
-                        Label("Nguồn từ", systemImage: "books.vertical")
-                        Spacer()
-                        Text(source.summary).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
+                MeGroup(nil) {
+                    Button { withAnimation(.snappy) { guideOpen.toggle() } } label: {
+                        HStack(spacing: 12) {
+                            CozyIcon(icon: .kBulb, size: 28)
+                            Text("Hướng dẫn sử dụng").cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                            Spacer()
+                            CozyIcon(icon: .kChevron, size: 20).rotationEffect(.degrees(guideOpen ? -90 : 90))
+                        }
+                        .cozyRow().contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("widgetGuideToggle")
+                    .accessibilityValue(guideOpen ? "Đang mở" : "Đang đóng")
+                    if guideOpen {
+                        ForEach(guideItems, id: \.text) { item in
+                            HStack(alignment: .top, spacing: 12) {
+                                CozyIcon(icon: item.icon, size: 26)
+                                Text(item.text).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+                            }
+                            .cozyRow()
+                        }
                     }
                 }
-            } footer: {
-                Text("Dùng chung với thông báo nhắc ôn.")
-            }
 
-            if !guideFirst { addGuideSection }
+                if tab == .home {
+                    HomeStyleSections(vm: vm)
+                }
+
+                // ── Áp dụng cho cả 2 widget ── (một kiểu đầu mục cho cả app — G3)
+                MeGroup("Áp dụng cho cả 2 widget · Chữ", icon: .kWidget, headerID: "sharedSettingsHeader") {
+                    CozyToggleRow(title: "Hiện nghĩa tiếng Việt", isOn: $vm.settings.showMeaning)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Căn chữ").cozyText(.body)
+                        CozySegmented(options: [(value: WidgetSettings.TextAlign.leading, label: "Trái"),
+                                                (value: .center, label: "Giữa"), (value: .trailing, label: "Phải")],
+                                      selection: $vm.settings.textAlign)
+                    }
+                    .cozyRow()
+                }
+
+                MeGroup("Đổi từ", icon: .kRefresh,
+                        footer: "Ngoài khung giờ này widget hiện màn nghỉ để không làm phiền (vd. khi ngủ).") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Đổi từ mỗi").cozyText(.body)
+                        CozySegmented(options: WidgetSettings.intervals.map { m in (value: m, label: m < 60 ? "\(m) phút" : "\(m / 60) giờ") },
+                                      selection: $vm.settings.intervalMinutes)
+                    }
+                    .cozyRow()
+                    CozyToggleRow(title: "Hiện cả ngày", isOn: Binding(get: { vm.allDay }, set: { vm.setAllDay($0) }))
+                    if !vm.allDay {
+                        timeRow("Bắt đầu", \.activeStartMinutes)
+                        timeRow("Kết thúc", \.activeEndMinutes)
+                    }
+                }
+
+                MeGroup(nil, footer: "Dùng chung với thông báo nhắc ôn.") {
+                    NavigationLink { WordSourceView() } label: { MeRowLabel(.kBook, "Nguồn từ", source.summary) }
+                        .buttonStyle(.plain)
+                }
+
+                if !guideFirst { addGuideSection }
+            }
+            .padding(16)
         }
-        .listSectionSpacing(20)
-        .scrollContentBackground(.hidden)
         .screenBackground()
         .navigationTitle("Widget")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
         .task { if vm.words.isEmpty { await vm.refresh() } }
         .task { await loadInstalled() }
         .onAppear { source.reload() }
+    }
+
+    private func timeRow(_ title: String, _ keyPath: WritableKeyPath<WidgetSettings, Int>) -> some View {
+        DatePicker(selection: Binding(
+            get: { WidgetSettingsViewModel.date(minutes: vm.settings[keyPath: keyPath]) },
+            set: { vm.settings[keyPath: keyPath] = WidgetSettingsViewModel.minutes($0) }
+        ), displayedComponents: .hourAndMinute) {
+            Text(title).cozyText(.body).foregroundStyle(Cozy.Color.ink)
+        }
+        .tint(Cozy.Color.leaf700)
+        .cozyRow()
     }
 
     private var guideFirst: Bool { WidgetHubLayout.addGuideFirst(tab: tab, installed: installed) }
@@ -255,43 +245,45 @@ struct WidgetSettingsView: View {
 
     // ── Cách thêm widget (theo loại đang chọn) ──
     private var addGuideSection: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                CozyIcon(icon: .kPlus, size: 22).foregroundStyle(Cozy.Color.inkSoft)
+                Text(tab == .lock ? "Cách thêm widget vào màn hình khoá" : "Cách thêm widget vào màn hình chính")
+                    .cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier(tab == .lock ? "addStepsLock" : "addStepsHome")
+            }
+            .padding(.horizontal, 4)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(Array(addSteps.enumerated()), id: \.offset) { i, text in
                         stepCard(i + 1, text)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 2)
+                .padding(.horizontal, 2)
             }
-        } header: {
-            HubHeader(tab == .lock ? "Cách thêm widget vào màn hình khoá" : "Cách thêm widget vào màn hình chính",
-                      systemImage: "plus.square.on.square")
-                .accessibilityIdentifier(tab == .lock ? "addStepsLock" : "addStepsHome")
-                .padding(.top, 8)
-        } footer: {
-            if tab == .lock {
-                Text("iOS đặt hàng widget ở giữa khi hàng chưa đủ chỗ. Muốn Wordly sát mép trái: đặt Wordly đầu hàng rồi thêm 2 widget tròn bên phải cho kín hàng.")
-            } else {
-                Text("Cỡ Vừa có thêm câu nhắc vui bên cạnh từ.")
-            }
+            Text(tab == .lock
+                 ? "iOS đặt hàng widget ở giữa khi hàng chưa đủ chỗ. Muốn Wordly sát mép trái: đặt Wordly đầu hàng rồi thêm 2 widget tròn bên phải cho kín hàng."
+                 : "Cỡ Vừa có thêm câu nhắc vui bên cạnh từ.")
+                .cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft).padding(.horizontal, 4)
         }
     }
 
-    private struct GuideItem { let icon: String; let text: String }
+    private struct GuideItem { let icon: WordlyIcon; let text: String }
 
     private var guideItems: [GuideItem] {
         switch tab {
         case .lock:
-            return [GuideItem(icon: "arrow.triangle.2.circlepath", text: "Từ đổi theo nhịp ở mục “Đổi từ”, lấy từ “Nguồn từ”."),
-                    GuideItem(icon: "hand.tap", text: "Chạm widget để mở đúng từ đó trong app."),
-                    GuideItem(icon: "eye.slash", text: "Tắt “Hiện nghĩa tiếng Việt” để tự đố mình."),
-                    GuideItem(icon: "textformat.size", text: "Kiểu “Gọn, chữ to” chỉ hiện từ, dễ đọc khi liếc.")]
+            return [GuideItem(icon: .kRefresh, text: "Từ đổi theo nhịp ở mục “Đổi từ”, lấy từ “Nguồn từ”."),
+                    GuideItem(icon: .kWidget, text: "Chạm widget để mở đúng từ đó trong app."),
+                    GuideItem(icon: .kTarget, text: "Tắt “Hiện nghĩa tiếng Việt” để tự đố mình."),
+                    GuideItem(icon: .kBook, text: "Kiểu “Gọn, chữ to” chỉ hiện từ, dễ đọc khi liếc.")]
         case .home:
-            return [GuideItem(icon: "paintpalette", text: "Chọn theme màu hoặc theme ảnh có sẵn."),
-                    GuideItem(icon: "photo", text: "Ảnh của bạn sẽ đè lên ảnh của theme; xoá đi là về ảnh theme."),
-                    GuideItem(icon: "rectangle.split.2x1", text: "Cỡ Vừa có thêm câu nhắc vui; cỡ Nhỏ gọn hơn."),
-                    GuideItem(icon: "hand.tap", text: "Chạm widget để mở đúng từ đó trong app.")]
+            return [GuideItem(icon: .kSparkle, text: "Chọn theme màu hoặc theme ảnh có sẵn."),
+                    GuideItem(icon: .kImage, text: "Ảnh của bạn sẽ đè lên ảnh của theme; xoá đi là về ảnh theme."),
+                    GuideItem(icon: .kWidget, text: "Cỡ Vừa có thêm câu nhắc vui; cỡ Nhỏ gọn hơn."),
+                    GuideItem(icon: .kBookmark, text: "Chạm widget để mở đúng từ đó trong app.")]
         }
     }
 
@@ -314,6 +306,11 @@ struct WidgetSettingsView: View {
     }
 
     private func stepCard(_ n: Int, _ text: String) -> some View {
+        CozyCard(padding: 12) { stepContent(n, text) }
+            .frame(width: 194)
+    }
+
+    private func stepContent(_ n: Int, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let img = UIImage(named: "widget-guide-\(tab.rawValue)-\(n)") {
                 Image(uiImage: img).resizable().scaledToFit()
@@ -321,9 +318,10 @@ struct WidgetSettingsView: View {
                     .accessibilityHidden(true)
             }
             HStack(alignment: .top, spacing: 8) {
-                Text("\(n)").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(Cozy.Color.card)
-                    .frame(width: 22, height: 22).background(Cozy.Color.leaf600).clipShape(Circle())
-                Text(text).font(WordlyFonts.body(13)).fixedSize(horizontal: false, vertical: true)
+                Text("\(n)").font(.cozy("baloo", weight: 800, size: 13, relativeTo: .caption))
+                    .foregroundStyle(Cozy.Color.ink)
+                    .frame(width: 24, height: 24).background(Circle().fill(Cozy.Color.leaf100))
+                Text(text).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(width: 170, alignment: .leading)
@@ -350,15 +348,15 @@ struct WidgetSettingsView: View {
         let align = vm.settings.textAlign
         let compact = vm.settings.lockStyle == .compact
         return VStack(alignment: align.horizontal, spacing: 2) {
-            Text(isNow ? "Bây giờ" : "Tiếp theo").font(.system(size: 11, weight: .semibold)).opacity(0.7)
-            Text(word?.word ?? "Chưa có từ").font(.system(size: compact ? 24 : 18, weight: .bold))
+            Text(isNow ? "Bây giờ" : "Tiếp theo").font(.nunitoFixed(11, weight: .bold)).opacity(0.7)
+            Text(word?.word ?? "Chưa có từ").font(.nunitoFixed(compact ? 24 : 18, weight: compact ? .heavy : .bold))
                 .lineLimit(1).minimumScaleFactor(0.5)
             if !compact {
                 if let p = word.flatMap({ WidgetPhonetic.phonetic(for: $0.word, cache: vm.phonetics) }) {
-                    Text(p).font(.system(size: 12)).opacity(0.75).lineLimit(1)
+                    Text(p).font(.nunitoFixed(12)).opacity(0.75).lineLimit(1)
                 }
                 Text(word.map { vm.settings.showMeaning ? $0.meaning : WidgetCopy.pick(WidgetCopy.hiddenMeaningPrompts, seed: $0.id) } ?? WidgetCopy.emptySubtitle)
-                    .font(.system(size: 13)).opacity(0.85)
+                    .font(.nunitoFixed(13, weight: .medium)).opacity(0.85)
                     .lineLimit(2).minimumScaleFactor(0.6)
             }
         }
@@ -369,7 +367,8 @@ struct WidgetSettingsView: View {
         .background(.white.opacity(isNow ? 0.18 : 0.1))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .padding(isNow ? 4 : 10)
-        .background(LinearGradient(colors: [Color(hex: "#1CB0F6"), Color(hex: "#58CC02")], startPoint: .topLeading, endPoint: .bottomTrailing))
+        // Giả hình nền màn hình khoá (chữ widget luôn trắng trên ảnh nền) — dải lá → trời Cozy
+        .background(LinearGradient(colors: [Cozy.Color.sky600, Cozy.Color.leaf600], startPoint: .topLeading, endPoint: .bottomTrailing))
         .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 }

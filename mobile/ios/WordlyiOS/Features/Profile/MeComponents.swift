@@ -64,20 +64,31 @@ struct MeIdCard: View {
 /// Nhóm dòng cài đặt: tiêu đề nhỏ + thẻ trắng, vạch ngăn giữa các dòng.
 struct MeGroup<Content: View>: View {
     let title: String?
+    var icon: WordlyIcon?
     var footer: String?
+    /// Id cho UI test tìm đầu mục (staticText).
+    var headerID: String?
     @ViewBuilder let content: () -> Content
 
-    init(_ title: String?, footer: String? = nil, @ViewBuilder content: @escaping () -> Content) {
+    init(_ title: String?, icon: WordlyIcon? = nil, footer: String? = nil, headerID: String? = nil,
+         @ViewBuilder content: @escaping () -> Content) {
         self.title = title
+        self.icon = icon
         self.footer = footer
+        self.headerID = headerID
         self.content = content
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title).cozyText(.label).foregroundStyle(Cozy.Color.inkSoft).padding(.horizontal, 4)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 6) {
+                    if let icon { CozyIcon(icon: icon, size: 24) }
+                    Text(title).cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier(headerID ?? "")
+                }
+                .padding(.horizontal, 4)
             }
             _VariadicView.Tree(Divided()) { content() }
                 .frame(maxWidth: .infinity, alignment: .leading)

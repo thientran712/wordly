@@ -9,14 +9,17 @@ struct HomeStyleView: View {
     @ObservedObject var vm: WidgetSettingsViewModel
 
     var body: some View {
-        Form {
-            HomeStylePreviewSection(vm: vm)
-            HomeStyleSections(vm: vm)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HomeStylePreviewSection(vm: vm)
+                HomeStyleSections(vm: vm)
+            }
+            .padding(16)
         }
-            .scrollContentBackground(.hidden)
-            .screenBackground()
-            .navigationTitle("Màn hình chính")
-            .navigationBarTitleDisplayMode(.inline)
+        .screenBackground()
+        .navigationTitle("Màn hình chính")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
     }
 }
 
@@ -41,149 +44,195 @@ struct HomeStyleSections: View {
     /// Ảnh của bạn + tuỳ chỉnh màu là Pro (spec §1); chỉ khoá khi server đang chặn.
     private var customLocked: Bool { pro.showsLimits }
 
-    var body: some View {
-        Section {
-            Picker("Nhóm", selection: Binding(
-                get: { themeGroup ?? WidgetTheme.group(containing: vm.settings.homeStyle) },
-                set: { themeGroup = $0 }
-            )) {
-                ForEach(WidgetTheme.Group.allCases) { g in
-                    Text("\(g.title) (\(WidgetTheme.themes(in: g).count))").tag(g)
-                }
-            }
-            .pickerStyle(.menu)
-            themeGrid
-                .sheet(item: $tryOn, onDismiss: {
-                    if unlockAfterTryOn { unlockAfterTryOn = false; pro.present(.theme) }
-                }) { theme in
-                    ThemeTryOnSheet(theme: theme) {
-                        unlockAfterTryOn = true
-                        tryOn = nil
-                    }
-                }
-        } header: {
-            HubHeader("Hình nền", systemImage: "paintpalette")
-        } footer: {
-            Text("Theme màu hoặc theme ảnh có sẵn, chữ đều dễ đọc.")
-        }
+    private var currentGroup: WidgetTheme.Group { themeGroup ?? WidgetTheme.group(containing: vm.settings.homeStyle) }
 
-        Section {
-            if customLocked && !vm.settings.homeStyle.hasBackgroundImage {
-                Button { pro.present(.customStyle) } label: {
-                    HStack {
-                        Label("Chọn ảnh của bạn", systemImage: "photo")
-                        Spacer()
-                        ProBadge(locked: true)
-                    }
-                }
-                .accessibilityIdentifier("customPhoto.locked")
-            } else {
-            PhotosPicker(selection: $photoItem, matching: .images) {
-                Label(vm.settings.homeStyle.hasBackgroundImage ? "Đổi ảnh khác" : "Chọn ảnh của bạn",
-                      systemImage: "photo")
-            }
-            .onChange(of: photoItem) { _, item in
-                guard let item else { return }
-                Task {
-                    // Data của file gốc (vài MB) — KHÔNG UIImage(data:): giải mã thẳng
-                    // xuống ≤ 2048 px, ảnh 48 MP không bao giờ được giải mã đầy đủ.
-                    let data = try? await item.loadTransferable(type: Data.self)
-                    photoItem = nil
-                    guard let data, let img = WidgetImageIO.downsample(data: data, maxPixel: 2048) else {
-                        loadError = "Không đọc được ảnh này, thử ảnh khác."
-                        return
-                    }
-                    loadError = nil
-                    editorSource = img
-                }
-            }
-            .fullScreenCover(isPresented: Binding(get: { editorSource != nil },
-                                                  set: { if !$0 { editorSource = nil } })) {
-                if let editorSource {
-                    WidgetBackgroundEditorView(source: editorSource, vm: vm) { self.editorSource = nil }
-                }
-            }
-            }
-            if vm.settings.homeStyle.hasBackgroundImage {
-                Button {
-                    let v = vm.settings.homeStyle.backgroundVersion
-                    if let src = WidgetBackgroundStore.appGroup(WordlyConfig.appGroup).loadSource(version: v) {
-                        loadError = nil
-                        editorSource = src
-                    } else {
-                        // Ảnh đặt từ build 15 chưa lưu bản gốc → phải chọn lại
-                        loadError = "Ảnh này đặt từ bản cũ, chọn lại ảnh để chỉnh khung."
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            MeGroup("Hình nền", icon: .kImage, footer: "Theme màu hoặc theme ảnh có sẵn, chữ đều dễ đọc.") {
+                Menu {
+                    Picker("Nhóm", selection: Binding(get: { currentGroup }, set: { themeGroup = $0 })) {
+                        ForEach(WidgetTheme.Group.allCases) { g in
+                            Text("\(g.title) (\(WidgetTheme.themes(in: g).count))").tag(g)
+                        }
                     }
                 } label: {
-                    Label("Chỉnh lại khung", systemImage: "crop")
+                    HStack(spacing: 8) {
+                        Text("Nhóm").cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                        Spacer()
+                        Text(currentGroup.title).font(.cozy("baloo", weight: 800, size: 16, relativeTo: .callout))
+                            .foregroundStyle(Cozy.Color.leaf700)
+                        CozyIcon(icon: .kChevron, size: 18).rotationEffect(.degrees(90))
+                    }
+                    .cozyRow()
+                    .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Nhóm, \(currentGroup.title)")
+                themeGrid
+                    .padding(.horizontal, 12).padding(.vertical, 12)
+                    .sheet(item: $tryOn, onDismiss: {
+                        if unlockAfterTryOn { unlockAfterTryOn = false; pro.present(.theme) }
+                    }) { theme in
+                        ThemeTryOnSheet(theme: theme) {
+                            unlockAfterTryOn = true
+                            tryOn = nil
+                        }
+                    }
             }
-            if vm.settings.homeStyle.hasAnyBackground {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Làm tối")
-                    Slider(value: $vm.settings.homeStyle.backgroundDim,
-                           in: 0...WidgetSettings.HomeStyle.maxDim).tint(Cozy.Color.leaf700)
-                }
-            }
-            if vm.settings.homeStyle.hasBackgroundImage {
-                Button("Xoá ảnh của bạn", role: .destructive) {
-                    vm.settings.homeStyle.backgroundVersion = 0
-                    WidgetBackgroundStore.appGroup(WordlyConfig.appGroup).removeAll(except: 0)
-                }
-                if vm.settings.homeStyle.themePhotoId != nil {
-                    Text("Ảnh của bạn đang đè lên ảnh theme. Xoá ảnh của bạn thì widget dùng lại ảnh theme.")
-                        .font(WordlyFonts.body(12))
-                        .foregroundStyle(Cozy.Color.inkSoft)
-                }
-            }
-            if let loadError {
-                Text(loadError).foregroundStyle(Cozy.Color.coral600)
-            }
-        } header: {
-            HubHeader("Ảnh của bạn", systemImage: "photo.on.rectangle")
-        } footer: {
-            Text("Ảnh bạn tự chọn sẽ đè lên ảnh của theme.")
-        }
 
-        Section {
-            DisclosureGroup(isExpanded: $moreOpen) {
-                if customLocked {
+            MeGroup("Ảnh của bạn", icon: .kCamera, footer: "Ảnh bạn tự chọn sẽ đè lên ảnh của theme.") {
+                if customLocked && !vm.settings.homeStyle.hasBackgroundImage {
                     Button { pro.present(.customStyle) } label: {
-                        HStack {
-                            Text("Mở khoá tuỳ chỉnh màu và chữ")
+                        HStack(spacing: 12) {
+                            CozyIcon(icon: .kImage, size: 28)
+                            Text("Chọn ảnh của bạn").cozyText(.body).foregroundStyle(Cozy.Color.ink)
                             Spacer()
                             ProBadge(locked: true)
                         }
+                        .cozyRow().contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("customPhoto.locked")
+                } else {
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        rowLabel(.kImage, vm.settings.homeStyle.hasBackgroundImage ? "Đổi ảnh khác" : "Chọn ảnh của bạn")
+                    }
+                    .buttonStyle(.plain)
+                    .onChange(of: photoItem) { _, item in
+                        guard let item else { return }
+                        Task {
+                            // Data của file gốc (vài MB) — KHÔNG UIImage(data:): giải mã thẳng
+                            // xuống ≤ 2048 px, ảnh 48 MP không bao giờ được giải mã đầy đủ.
+                            let data = try? await item.loadTransferable(type: Data.self)
+                            photoItem = nil
+                            guard let data, let img = WidgetImageIO.downsample(data: data, maxPixel: 2048) else {
+                                loadError = "Không đọc được ảnh này, thử ảnh khác."
+                                return
+                            }
+                            loadError = nil
+                            editorSource = img
+                        }
+                    }
+                    .fullScreenCover(isPresented: Binding(get: { editorSource != nil },
+                                                          set: { if !$0 { editorSource = nil } })) {
+                        if let editorSource {
+                            WidgetBackgroundEditorView(source: editorSource, vm: vm) { self.editorSource = nil }
+                        }
                     }
                 }
-                Group {
-                Text("Màu nền").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
-                Toggle("Chuyển màu (gradient)", isOn: boolBinding(\.useGradient)).tint(Cozy.Color.leaf700)
-                swatchRow(vm.settings.homeStyle.useGradient ? "Màu 1" : "Màu nền", \.bgHex1)
-                if vm.settings.homeStyle.useGradient {
-                    swatchRow("Màu 2", \.bgHex2)
+                if vm.settings.homeStyle.hasBackgroundImage {
+                    Button {
+                        let v = vm.settings.homeStyle.backgroundVersion
+                        if let src = WidgetBackgroundStore.appGroup(WordlyConfig.appGroup).loadSource(version: v) {
+                            loadError = nil
+                            editorSource = src
+                        } else {
+                            // Ảnh đặt từ build 15 chưa lưu bản gốc → phải chọn lại
+                            loadError = "Ảnh này đặt từ bản cũ, chọn lại ảnh để chỉnh khung."
+                        }
+                    } label: { rowLabel(.kPencil, "Chỉnh lại khung") }
+                    .buttonStyle(.plain)
                 }
-                Text("Chữ — Từ vựng").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
-                swatchRow("Màu chữ", \.wordColorHex)
-                weightPicker(\.wordWeight)
-                Toggle("Chữ nghiêng", isOn: boolBinding(\.wordItalic)).tint(Cozy.Color.leaf700)
-                Text("Chữ — Ý nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
-                swatchRow("Màu chữ", \.meaningColorHex)
-                weightPicker(\.meaningWeight)
-                Toggle("Chữ nghiêng", isOn: boolBinding(\.meaningItalic)).tint(Cozy.Color.leaf700)
+                if vm.settings.homeStyle.hasAnyBackground {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Làm tối").cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                        Slider(value: $vm.settings.homeStyle.backgroundDim,
+                               in: 0...WidgetSettings.HomeStyle.maxDim).tint(Cozy.Color.leaf600)
+                    }
+                    .cozyRow()
                 }
-                .disabled(customLocked)
-                .opacity(customLocked ? 0.5 : 1)
-            } label: {
-                HStack {
-                    Label("Tuỳ chỉnh thêm", systemImage: "slider.horizontal.3")
-                    if customLocked { Spacer(); ProBadge() }
+                if vm.settings.homeStyle.hasBackgroundImage {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button {
+                            vm.settings.homeStyle.backgroundVersion = 0
+                            WidgetBackgroundStore.appGroup(WordlyConfig.appGroup).removeAll(except: 0)
+                        } label: {
+                            HStack(spacing: 12) {
+                                CozyIcon(icon: .kTrash, size: 28)
+                                Text("Xoá ảnh của bạn").cozyText(.body).foregroundStyle(Cozy.Color.coral600)
+                                Spacer()
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Xoá ảnh của bạn")
+                        if vm.settings.homeStyle.themePhotoId != nil {
+                            Text("Ảnh của bạn đang đè lên ảnh theme. Xoá ảnh của bạn thì widget dùng lại ảnh theme.")
+                                .cozyText(.bodySoft)
+                                .foregroundStyle(Cozy.Color.inkSoft)
+                        }
+                    }
+                    .cozyRow()
+                }
+                if let loadError {
+                    HStack(alignment: .top, spacing: 8) {
+                        CozyIcon(icon: .kWarning, size: 22)
+                        Text(loadError).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+                    }
+                    .cozyRow()
                 }
             }
-            .accessibilityIdentifier("homeMoreToggle")
-        } footer: {
-            Text("Màu nền, màu và kiểu chữ — chọn theme ở trên là đủ, chỉnh ở đây nếu muốn khác.")
+
+            MeGroup(nil, footer: "Màu nền, màu và kiểu chữ — chọn theme ở trên là đủ, chỉnh ở đây nếu muốn khác.") {
+                Button { withAnimation(.snappy) { moreOpen.toggle() } } label: {
+                    HStack(spacing: 12) {
+                        CozyIcon(icon: .kSettings, size: 28)
+                        Text("Tuỳ chỉnh thêm").cozyText(.body).foregroundStyle(Cozy.Color.ink)
+                        if customLocked { ProBadge() }
+                        Spacer()
+                        CozyIcon(icon: .kChevron, size: 20).rotationEffect(.degrees(moreOpen ? -90 : 90))
+                    }
+                    .cozyRow().contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("homeMoreToggle")
+                .accessibilityValue(moreOpen ? "Đang mở" : "Đang đóng")
+                if moreOpen {
+                    if customLocked {
+                        Button { pro.present(.customStyle) } label: {
+                            HStack {
+                                Text("Mở khoá tuỳ chỉnh màu và chữ").cozyText(.body).foregroundStyle(Cozy.Color.leaf700)
+                                Spacer()
+                                ProBadge(locked: true)
+                            }
+                            .cozyRow().contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Màu nền").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        Toggle(isOn: boolBinding(\.useGradient)) { Text("Chuyển màu (gradient)").cozyText(.body) }
+                            .tint(Cozy.Color.leaf600)
+                        swatchRow(vm.settings.homeStyle.useGradient ? "Màu 1" : "Màu nền", \.bgHex1)
+                        if vm.settings.homeStyle.useGradient {
+                            swatchRow("Màu 2", \.bgHex2)
+                        }
+                        Text("Chữ — Từ vựng").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        swatchRow("Màu chữ", \.wordColorHex)
+                        weightPicker(\.wordWeight)
+                        Toggle(isOn: boolBinding(\.wordItalic)) { Text("Chữ nghiêng").cozyText(.body) }.tint(Cozy.Color.leaf600)
+                        Text("Chữ — Ý nghĩa").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                        swatchRow("Màu chữ", \.meaningColorHex)
+                        weightPicker(\.meaningWeight)
+                        Toggle(isOn: boolBinding(\.meaningItalic)) { Text("Chữ nghiêng").cozyText(.body) }.tint(Cozy.Color.leaf600)
+                    }
+                    .foregroundStyle(Cozy.Color.ink)
+                    .disabled(customLocked)
+                    .opacity(customLocked ? 0.5 : 1)
+                    .cozyRow()
+                }
+            }
         }
+    }
+
+    private func rowLabel(_ icon: WordlyIcon, _ title: String) -> some View {
+        HStack(spacing: 12) {
+            CozyIcon(icon: icon, size: 28)
+            Text(title).cozyText(.body).foregroundStyle(Cozy.Color.ink)
+            Spacer()
+            CozyIcon(icon: .kChevron, size: 20)
+        }
+        .cozyRow()
+        .contentShape(Rectangle())
     }
 
     /// Chọn theme (didSet lưu App Group + reload widget). Theme ảnh ghi file ảnh đã cắt sẵn.
@@ -211,25 +260,23 @@ struct HomeStyleSections: View {
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Aa").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: theme.word))
-                        Text(theme.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        Text("Aa").font(.nunitoFixed(18, weight: .heavy)).foregroundStyle(Color(hex: theme.word))
+                        Text(theme.name).font(.nunitoFixed(11, weight: .bold)).lineLimit(1)
                             .foregroundStyle(Color(hex: theme.meaning))
                     }
                     .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
                     .padding(.horizontal, 10)
                     .background { ThemeTileBackground(theme: theme) }
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12)
-                        .stroke(selected ? Cozy.Color.leaf600 : Color.primary.opacity(0.12), lineWidth: selected ? 3 : 1))
+                    .clipShape(RoundedRectangle(cornerRadius: Cozy.Radius.sm, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Cozy.Radius.sm, style: .continuous)
+                        .stroke(selected ? Cozy.Color.leaf600 : Cozy.Color.line2, lineWidth: selected ? 3 : 1.5))
                     .overlay(alignment: .topTrailing) {
                         // Ổ khoá nhỏ thay nhãn PRO to — không che tên theme, lưới không trông như bị chặn (W4)
                         if locked {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 20, height: 20)
-                                .background(.black.opacity(0.45), in: Circle())
-                                .padding(5)
+                            CozyIcon(icon: .kLock, size: 16)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(Cozy.Color.card))
+                                .padding(4)
                                 .accessibilityLabel("Cần Wordly Pro")
                         }
                     }
@@ -247,7 +294,7 @@ struct HomeStyleSections: View {
     private func swatchRow(_ title: String, _ keyPath: WritableKeyPath<WidgetSettings.HomeStyle, String>) -> some View {
         let current = vm.settings.homeStyle[keyPath: keyPath].uppercased()
         return VStack(alignment: .leading, spacing: 8) {
-            Text(title)
+            Text(title).cozyText(.body)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 32), spacing: 8)], spacing: 8) {
                 ForEach(WidgetTheme.swatches, id: \.self) { hex in
                     let selected = current == hex
@@ -258,7 +305,7 @@ struct HomeStyleSections: View {
                             .fill(Color(hex: hex))
                             .frame(height: 32)
                             .overlay(RoundedRectangle(cornerRadius: 7)
-                                .stroke(selected ? Cozy.Color.leaf600 : Color.primary.opacity(0.15),
+                                .stroke(selected ? Cozy.Color.leaf600 : Cozy.Color.line2,
                                         lineWidth: selected ? 3 : 1))
                     }
                     .buttonStyle(.plain)
@@ -276,13 +323,12 @@ struct HomeStyleSections: View {
         )
     }
     private func weightPicker(_ keyPath: WritableKeyPath<WidgetSettings.HomeStyle, WidgetSettings.TextWeight>) -> some View {
-        Picker("Độ đậm", selection: Binding(
-            get: { vm.settings.homeStyle[keyPath: keyPath] },
-            set: { vm.settings.homeStyle[keyPath: keyPath] = $0 }
-        )) {
-            Text("Nhạt").tag(WidgetSettings.TextWeight.light)
-            Text("Thường").tag(WidgetSettings.TextWeight.regular)
-            Text("Đậm").tag(WidgetSettings.TextWeight.bold)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Độ đậm").cozyText(.body)
+            CozySegmented(options: [(value: WidgetSettings.TextWeight.light, label: "Nhạt"),
+                                    (value: .regular, label: "Thường"), (value: .bold, label: "Đậm")],
+                          selection: Binding(get: { vm.settings.homeStyle[keyPath: keyPath] },
+                                             set: { vm.settings.homeStyle[keyPath: keyPath] = $0 }))
         }
     }
 }
@@ -296,13 +342,13 @@ struct ThemeTryOnSheet: View {
     var body: some View {
         VStack(spacing: 18) {
             HStack {
-                Text("Xem thử “\(theme.name)”").font(WordlyFonts.display(20)).foregroundStyle(Cozy.Color.ink)
+                Text("Xem thử “\(theme.name)”").cozyText(.title2).foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 ProBadge(locked: true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("resilient").font(.system(size: 26, weight: .bold)).foregroundStyle(Color(hex: theme.word))
-                Text("kiên cường, mau phục hồi").font(.system(size: 15)).foregroundStyle(Color(hex: theme.meaning))
+                Text("resilient").font(.nunitoFixed(26, weight: .heavy)).foregroundStyle(Color(hex: theme.word))
+                Text("kiên cường, mau phục hồi").font(.nunitoFixed(15, weight: .bold)).foregroundStyle(Color(hex: theme.meaning))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
@@ -310,16 +356,12 @@ struct ThemeTryOnSheet: View {
             .background { ThemeTileBackground(theme: theme, large: true) }
             .clipShape(RoundedRectangle(cornerRadius: 22))
             // Sheet chỉ mở cho theme đang khoá → nút nói rõ bấm là ra gói Pro (W3)
-            Button(action: unlock) {
-                Text("Mở khoá với Pro")
-                    .font(WordlyFonts.body(16, weight: .bold))
-                    .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-            }
-            .accessibilityIdentifier("theme.tryOn.use")
+            Button(action: unlock) { Text("Mở khoá với Pro") }
+                .buttonStyle(CozyButtonStyle(tone: .primary, size: .lg, block: true))
+                .accessibilityIdentifier("theme.tryOn.use")
             Button("Để sau") { dismiss() }
-                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
+                .font(.cozy("nunito", weight: 800, size: 15, relativeTo: .subheadline)).foregroundStyle(Cozy.Color.inkSoft)
+                .frame(minHeight: 44)
         }
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .top)
@@ -364,19 +406,16 @@ struct HomeStylePreviewSection: View {
     @State private var savedBackground: CGImage?
 
     var body: some View {
-        Section {
-            preview
-            Picker("Cỡ", selection: $previewSize) {
-                Text("Nhỏ").tag(WidgetBackgroundKind.small)
-                Text("Vừa").tag(WidgetBackgroundKind.medium)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                CozyIcon(icon: .kWidget, size: 24)
+                Text("Xem trước").cozyText(.label).foregroundStyle(Cozy.Color.inkSoft).accessibilityAddTraits(.isHeader)
             }
-            .pickerStyle(.segmented)
             .padding(.horizontal, 4)
-        } header: {
-            HubHeader("Xem trước", systemImage: "eye")
+            preview
+            CozySegmented(options: [(value: WidgetBackgroundKind.small, label: "Nhỏ"), (value: .medium, label: "Vừa")],
+                          selection: $previewSize)
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
     }
 
     private var preview: some View {
@@ -385,11 +424,11 @@ struct HomeStylePreviewSection: View {
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: align.horizontal, spacing: 4) {
                 Text("resilient")
-                    .font(.system(size: 26, weight: style.wordWeight.swiftUIWeight))
+                    .font(.custom(style.wordWeight.nunitoName, fixedSize: 26))
                     .italic(style.wordItalic)
                     .foregroundStyle(Color(hex: style.wordColorHex))
                 Text("kiên cường, mau phục hồi")
-                    .font(.system(size: 15, weight: style.meaningWeight.swiftUIWeight))
+                    .font(.custom(style.meaningWeight.nunitoName, fixedSize: 15))
                     .italic(style.meaningItalic)
                     .foregroundStyle(Color(hex: style.meaningColorHex))
             }
@@ -419,23 +458,4 @@ struct HomeStylePreviewSection: View {
         }
     }
 
-}
-
-/// Tiêu đề nhóm trong trang Widget — có biểu tượng, chữ đậm hơn tiêu đề mặc định
-/// để các khối tách bạch, không thành một trang dài liền.
-struct HubHeader: View {
-    let title: String
-    let systemImage: String
-    var tint: Color = Cozy.Color.inkSoft
-
-    init(_ title: String, systemImage: String, tint: Color = Cozy.Color.inkSoft) {
-        (self.title, self.systemImage, self.tint) = (title, systemImage, tint)
-    }
-
-    var body: some View {
-        Label(title, systemImage: systemImage)
-            .font(WordlyFonts.body(13, weight: .bold))
-            .foregroundStyle(tint)
-            .textCase(nil)
-    }
 }

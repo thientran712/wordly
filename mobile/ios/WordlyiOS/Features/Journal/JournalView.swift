@@ -1,168 +1,112 @@
 import SwiftUI
 
+/// Câu hay (Sổ từ › Câu hay, spec §4.4 ⑨): ghi nhanh câu/bài học gặp trong ngày, nhóm theo ngày.
+/// Lát G UI Cozy: giao diện Cozy; JournalViewModel + API giữ nguyên.
 struct JournalView: View {
     @StateObject private var vm = JournalViewModel()
-    @Environment(\.colorScheme) var scheme
-    @State private var showAddSheet = false
     @FocusState private var inputFocused: Bool
 
     // Nằm trong Sổ từ → Câu hay (NotebookView)
     // — không tự bọc NavigationStack, nếu không sẽ lồng hai stack.
     var body: some View {
-        ZStack {
-            Cozy.Color.bg.ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                // Quick-add bar
-                quickAddBar
-
-                Divider().foregroundStyle(Cozy.Color.line)
-
-                // Entries
-                if vm.isLoading {
-                    Spacer()
-                    ProgressView().tint(Cozy.Color.leaf700)
-                    Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                composer
+                if vm.isLoading && vm.entries.isEmpty {
+                    LoadingStateView()
                 } else if vm.entries.isEmpty {
-                    emptyState
+                    EmptyStateView(icon: .kBook, title: "Chưa có câu nào",
+                                   message: "Ghi lại câu hay đầu tiên bạn gặp hôm nay — đọc lại là nhớ lâu.")
                 } else {
-                    entriesList
+                    ForEach(vm.groups, id: \.dateLabel) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(group.dateLabel.uppercased()).cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(group.entries) { entry in
+                                JournalEntryRow(entry: entry) { vm.delete(id: entry.id) }
+                            }
+                        }
+                    }
                 }
             }
+            .padding(16)
+            .padding(.bottom, 24)
         }
-        .navigationTitle("Sổ tay câu hay")
-        .navigationBarTitleDisplayMode(.inline)
+        .background(Cozy.Color.bg.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .task { await vm.fetch() }
         .refreshable { await vm.fetch() }
     }
 
-    // MARK: - Quick-add bar
-    private var quickAddBar: some View {
-        VStack(spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
+    // MARK: - Ô ghi nhanh
+    private var composer: some View {
+        CozyCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    CozyIcon(icon: .kPencil, size: 26)
+                    Text("Ghi câu hay hôm nay").cozyText(.title3)
+                }
                 TextEditor(text: $vm.newContent)
                     .focused($inputFocused)
-                    .font(WordlyFonts.body(14))
+                    .font(.cozy("nunito", weight: 700, size: 16, relativeTo: .body))
                     .foregroundStyle(Cozy.Color.ink)
                     .scrollContentBackground(.hidden)
-                    .frame(minHeight: 60, maxHeight: 120)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Cozy.Color.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .frame(minHeight: 72, maxHeight: 140)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous).fill(Cozy.Color.bg))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(inputFocused ? Cozy.Color.leaf600.opacity(0.5) : Cozy.Color.line, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous)
+                            .stroke(inputFocused ? Cozy.Color.leaf600 : Cozy.Color.line2, lineWidth: 2)
                     )
                     .overlay(alignment: .topLeading) {
                         if vm.newContent.isEmpty {
-                            Text("Câu, bài học, hoặc câu hỏi bạn gặp hôm nay...")
-                                .font(WordlyFonts.body(14))
+                            Text("Câu, bài học, hoặc câu hỏi bạn gặp hôm nay…")
+                                .font(.cozy("nunito", weight: 700, size: 16, relativeTo: .body))
                                 .foregroundStyle(Cozy.Color.inkGhost)
-                                .padding(.horizontal, 16)
-                                .padding(.top, 12)
+                                .padding(.horizontal, 15)
+                                .padding(.top, 14)
                                 .allowsHitTesting(false)
+                                .accessibilityHidden(true)
                         }
                     }
-            }
-
-            Button {
-                Task { await vm.add(); inputFocused = false }
-            } label: {
-                HStack(spacing: 6) {
-                    if vm.isAdding {
-                        ProgressView().scaleEffect(0.75).tint(Cozy.Color.card)
-                    } else {
-                        Image(systemName: "plus")
-                    }
-                    Text(vm.isAdding ? "Đang lưu..." : "Thêm vào journal")
-                        .font(WordlyFonts.body(14, weight: .bold))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(vm.newContent.isEmpty ? Cozy.Color.leaf600.opacity(0.4) : Cozy.Color.leaf600)
-                .foregroundStyle(Cozy.Color.card)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .shadow(color: Cozy.Color.leaf600.opacity(0.25), radius: 6, y: 3)
-            }
-            .disabled(vm.newContent.isEmpty || vm.isAdding)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-    }
-
-    // MARK: - Entries list
-    private var entriesList: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20, pinnedViews: [.sectionHeaders]) {
-                ForEach(vm.groups, id: \.dateLabel) { group in
-                    Section {
-                        ForEach(group.entries) { entry in
-                            JournalEntryRow(entry: entry) {
-                                vm.delete(id: entry.id)
-                            }
-                        }
-                    } header: {
-                        Text(group.dateLabel)
-                            .font(WordlyFonts.body(10, weight: .bold))
-                            .foregroundStyle(Cozy.Color.inkSoft.opacity(0.5))
-                            .textCase(.uppercase)
-                            .tracking(1.5)
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 6)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Cozy.Color.bg)
+                    .accessibilityLabel("Câu hay mới")
+                Button {
+                    Task { await vm.add(); inputFocused = false }
+                } label: {
+                    HStack(spacing: 6) {
+                        if !vm.isAdding { CozyIcon(icon: .kPlus, size: 22) }
+                        Text(vm.isAdding ? "Đang lưu…" : "Thêm vào Câu hay")
                     }
                 }
+                .buttonStyle(CozyButtonStyle(tone: .primary, block: true, loading: vm.isAdding))
+                .disabled(vm.newContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || vm.isAdding)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 80)
-        }
-    }
-
-    // MARK: - Empty state
-    private var emptyState: some View {
-        VStack(spacing: 12) {
-            Spacer()
-            Image(systemName: "note.text")
-                .font(WordlyFonts.body(48))
-                .foregroundStyle(Cozy.Color.inkSoft.opacity(0.2))
-            Text("Chưa có ghi chú nào")
-                .font(WordlyFonts.body(16, weight: .semibold))
-                .foregroundStyle(Cozy.Color.inkSoft)
-            Text("Ghi lại điều đầu tiên bạn học được hôm nay")
-                .font(WordlyFonts.body(13))
-                .foregroundStyle(Cozy.Color.inkSoft.opacity(0.6))
-                .multilineTextAlignment(.center)
-            Spacer()
         }
     }
 }
 
 // MARK: - Entry Row
+/// Một câu: nội dung + thời gian; xoá bấm hai lần (lần đầu đổi sang "Xoá?" trong 2,5 giây).
 struct JournalEntryRow: View {
     let entry: JournalEntry
     let onDelete: () -> Void
-    @Environment(\.colorScheme) var scheme
-    @State private var isDeleting = false
     @State private var showConfirmDelete = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(entry.content)
-                    .font(WordlyFonts.body(14))
-                    .foregroundStyle(Cozy.Color.ink)
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            VStack(alignment: .trailing, spacing: 8) {
-                Text(timeAgo(entry.createdDate))
-                    .font(WordlyFonts.body(10))
-                    .foregroundStyle(Cozy.Color.inkSoft.opacity(0.5))
-                    .monospacedDigit()
-
+        CozyCard(padding: 14) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(entry.content)
+                        .cozyText(.body)
+                        .foregroundStyle(Cozy.Color.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                    Text(timeAgo(entry.createdDate))
+                        .cozyText(.bodySoft)
+                        .foregroundStyle(Cozy.Color.inkSoft)
+                        .monospacedDigit()
+                }
                 Button {
                     if showConfirmDelete { onDelete() }
                     else {
@@ -173,20 +117,21 @@ struct JournalEntryRow: View {
                         }
                     }
                 } label: {
-                    Image(systemName: isDeleting ? "arrow.circlepath" : showConfirmDelete ? "trash.fill" : "trash")
-                        .font(WordlyFonts.body(12))
-                        .foregroundStyle(showConfirmDelete ? Cozy.Color.coral600 : Cozy.Color.inkSoft)
-                        .frame(width: 28, height: 28)
-                        .background(showConfirmDelete ? Cozy.Color.coral100 : Cozy.Color.bg)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    HStack(spacing: 2) {
+                        CozyIcon(icon: .kTrash, size: 22)
+                        if showConfirmDelete { Text("Xoá?") }
+                    }
+                    .font(.cozy("baloo", weight: 800, size: 14, relativeTo: .footnote))
+                    .foregroundStyle(Cozy.Color.ink)
+                    .padding(.horizontal, showConfirmDelete ? 8 : 0)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .background(Capsule().fill(showConfirmDelete ? Cozy.Color.coral100 : .clear))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(showConfirmDelete ? "Bấm lần nữa để xoá" : "Xoá câu này")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(Cozy.Color.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cozy.Color.line, lineWidth: 1.5))
     }
 
     private func timeAgo(_ date: Date) -> String {

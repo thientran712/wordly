@@ -257,19 +257,25 @@ struct ProCelebrationView: View {
 }
 
 /// Huy hiệu "Pro" — dùng cạnh tính năng bị khoá để khoe.
+/// Huy hiệu Pro Cozy (nền bơ, chữ ink); `locked` thêm ổ khoá = "cần Pro".
 struct ProBadge: View {
     var large = false
     var locked = false
 
     var body: some View {
-        HStack(spacing: 3) {
-            if locked { Image(systemName: "lock.fill").font(.system(size: large ? 13 : 9, weight: .bold)) }
-            Text("PRO").font(.system(size: large ? 15 : 10, weight: .heavy))
+        HStack(spacing: 2) {
+            CozyIcon(icon: locked ? .kLock : .kPro, size: large ? 22 : 18)
+            Text("Pro")
         }
-        .padding(.horizontal, large ? 12 : 6).padding(.vertical, large ? 5 : 2)
-        .background(LinearGradient(colors: [Cozy.Color.honey, Cozy.Color.butter], startPoint: .leading, endPoint: .trailing))
-        .foregroundStyle(.white)
-        .clipShape(Capsule())
+        .font(.cozy("baloo", weight: 800, size: large ? 14 : 12, relativeTo: .caption))
+        .foregroundStyle(Cozy.Color.ink)
+        .padding(.leading, 2)
+        .padding(.trailing, large ? 10 : 8)
+        .padding(.vertical, 1)
+        .background(Capsule().fill(Cozy.Color.butter))
+        .background(Capsule().fill(Cozy.Color.butter600).offset(y: 2))
+        .padding(.bottom, 2)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(locked ? "Cần Wordly Pro" : "Wordly Pro")
     }
 }
@@ -297,7 +303,7 @@ struct ProCounterLine: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(text).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
+                Text(text).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
                 ProBadge()
                 Spacer(minLength: 0)
             }

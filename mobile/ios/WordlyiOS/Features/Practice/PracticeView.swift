@@ -103,7 +103,7 @@ struct PracticeView: View {
     private var textComposer: some View {
         HStack(spacing: 10) {
             TextField("Nhập tin nhắn cho Alex…", text: $textInput, axis: .vertical)
-                .font(WordlyFonts.body(15))
+                .font(Font.cozyBody(15))
                 .lineLimit(1...4)
                 .focused($textFocused)
                 .wordlyInputStyle(focused: textFocused)
@@ -138,7 +138,7 @@ struct PracticeView: View {
     private var idleIntro: some View {
         VStack(spacing: 12) {
             Text("Nói chuyện tiếng Anh với Alex bằng giọng nói hoặc gõ chữ. Alex sửa lỗi nhẹ nhàng và gợi ý từ hay.")
-                .font(WordlyFonts.body(14))
+                .font(Font.cozyBody(14))
                 .foregroundStyle(Cozy.Color.inkSoft)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -146,8 +146,8 @@ struct PracticeView: View {
                 HStack(spacing: 12) {
                     IconTile(systemImage: "dice.fill", color: Cozy.Color.coral600, size: 40)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Chưa biết nói gì?").font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(Cozy.Color.ink)
-                        Text("Quay câu hỏi IELTS, phỏng vấn, deep talk").font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
+                        Text("Chưa biết nói gì?").font(Font.cozyBody(15, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                        Text("Quay câu hỏi IELTS, phỏng vấn, deep talk").font(Font.cozyBody(12)).foregroundStyle(Cozy.Color.inkSoft)
                     }
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(Cozy.Color.inkGhost)
@@ -179,14 +179,14 @@ struct PracticeView: View {
                     .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: vm.tts.isSpeaking)
 
                 Text("🧑‍🏫")
-                    .font(WordlyFonts.body(44))
+                    .font(Font.cozyBody(44))
             }
             VStack(spacing: 2) {
                 Text("Alex")
-                    .font(WordlyFonts.body(14, weight: .bold))
+                    .font(Font.cozyBody(14, weight: .bold))
                     .foregroundStyle(Cozy.Color.ink)
                 Text(statusText)
-                    .font(WordlyFonts.body(12))
+                    .font(Font.cozyBody(12))
                     .foregroundStyle(Cozy.Color.inkSoft)
             }
         }
@@ -207,7 +207,7 @@ struct PracticeView: View {
                 Button { Task { await vm.startSession() } } label: {
                     Label(vm.activeSessionId != nil ? "Bắt đầu cuộc trò chuyện mới" : "Bắt đầu luyện nói",
                           systemImage: "phone.fill")
-                        .font(WordlyFonts.body(15, weight: .bold))
+                        .font(Font.cozyBody(15, weight: .bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Cozy.Color.leaf600)
@@ -220,7 +220,7 @@ struct PracticeView: View {
                 HStack(spacing: 10) {
                     ProgressView().tint(Cozy.Color.inkSoft)
                     Text("Đang kết nối...")
-                        .font(WordlyFonts.body(15, weight: .bold))
+                        .font(Font.cozyBody(15, weight: .bold))
                         .foregroundStyle(Cozy.Color.inkSoft)
                 }
                 .frame(maxWidth: .infinity)
@@ -236,7 +236,7 @@ struct PracticeView: View {
                         ZStack {
                             Button { vm.toggleMic() } label: {
                                 Image(systemName: vm.isListening ? "mic.fill" : "mic.slash.fill")
-                                    .font(WordlyFonts.body(28))
+                                    .font(Font.cozyBody(28))
                                     .foregroundStyle(vm.isListening ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
                                     .frame(width: 72, height: 72)
                                     .background(
@@ -265,7 +265,7 @@ struct PracticeView: View {
                         // End call button
                         Button { vm.endSession() } label: {
                             Image(systemName: "phone.down.fill")
-                                .font(WordlyFonts.body(18))
+                                .font(Font.cozyBody(18))
                                 .foregroundStyle(.white)
                                 .frame(width: 48, height: 48)
                                 .background(Cozy.Color.coral600)
@@ -279,19 +279,19 @@ struct PracticeView: View {
                          vm.isUserTalking ? "Đang nghe bạn nói..." :
                          vm.isListening ? "Mic đang bật — cứ tự nhiên nói" :
                          "Nhấn mic để bật")
-                        .font(WordlyFonts.body(12))
+                        .font(Font.cozyBody(12))
                         .foregroundStyle(Cozy.Color.inkSoft)
                 }
 
             case .ended:
                 VStack(spacing: 12) {
                     Text("Buổi luyện tập kết thúc · \(vm.userTurnCount) lượt nói")
-                        .font(WordlyFonts.body(13, weight: .semibold))
+                        .font(Font.cozyBody(13, weight: .semibold))
                         .foregroundStyle(Cozy.Color.inkSoft)
                     HStack(spacing: 12) {
                         Button { vm.resumeSession() } label: {
                             Label("Tiếp tục", systemImage: "mic.fill")
-                                .font(WordlyFonts.body(14, weight: .semibold))
+                                .font(Font.cozyBody(14, weight: .semibold))
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 12)
                                 .background(Cozy.Color.leaf600)
@@ -300,7 +300,7 @@ struct PracticeView: View {
                         }
                         Button { vm.newSession() } label: {
                             Label("Cuộc mới", systemImage: "plus")
-                                .font(WordlyFonts.body(14, weight: .semibold))
+                                .font(Font.cozyBody(14, weight: .semibold))
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 12)
                                 .background(Cozy.Color.card)
@@ -339,7 +339,7 @@ struct PracticeView: View {
     // MARK: - Transcript
     private var transcriptView: some View {
         Text(vm.transcript.isEmpty ? "Đang nghe... hãy nói tiếng Anh" : vm.transcript)
-            .font(WordlyFonts.body(13))
+            .font(Font.cozyBody(13))
             .foregroundStyle(Cozy.Color.leaf700)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -352,12 +352,12 @@ struct PracticeView: View {
     private func errorView(_ msg: String) -> some View {
         HStack {
             Text(msg)
-                .font(WordlyFonts.body(13))
+                .font(Font.cozyBody(13))
                 .foregroundStyle(Cozy.Color.coral600)
             Spacer()
             Button { vm.error = nil } label: {
                 Image(systemName: "xmark")
-                    .font(WordlyFonts.body(12))
+                    .font(Font.cozyBody(12))
                     .foregroundStyle(Cozy.Color.coral600)
             }
         }
@@ -395,7 +395,7 @@ struct PracticeView: View {
                 HStack(spacing: 4) {
                     Circle().fill(Cozy.Color.leaf600).frame(width: 6, height: 6)
                         .overlay(Circle().fill(Cozy.Color.leaf600).frame(width: 6, height: 6).scaleEffect(1.5).opacity(0.3))
-                    Text("Live").font(WordlyFonts.body(11, weight: .semibold)).foregroundStyle(Cozy.Color.leaf700)
+                    Text("Live").font(Font.cozyBody(11, weight: .semibold)).foregroundStyle(Cozy.Color.leaf700)
                 }
             }
         }
@@ -417,7 +417,7 @@ struct MessageBubble: View {
                 HStack(alignment: .bottom, spacing: 6) {
                     if !isUser {
                         Text(message.content)
-                            .font(WordlyFonts.body(14))
+                            .font(Font.cozyBody(14))
                             .foregroundStyle(Cozy.Color.ink)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
@@ -429,14 +429,14 @@ struct MessageBubble: View {
                             tts.toggle(message.content, lang: "en")
                         } label: {
                             Image(systemName: "speaker.wave.2")
-                                .font(WordlyFonts.body(11))
+                                .font(Font.cozyBody(11))
                                 .foregroundStyle(Cozy.Color.leaf700.opacity(0.5))
                                 .padding(6)
                         }
                         .speakLocked(tts, text: message.content, lang: "en")
                     } else {
                         Text(message.content)
-                            .font(WordlyFonts.body(14))
+                            .font(Font.cozyBody(14))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
@@ -480,12 +480,12 @@ struct SessionSidebarView: View {
             // Header
             HStack {
                 Text("Lịch sử luyện nói")
-                    .font(WordlyFonts.body(13, weight: .bold))
+                    .font(Font.cozyBody(13, weight: .bold))
                     .foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 Button { vm.newSession() } label: {
                     Image(systemName: "plus")
-                        .font(WordlyFonts.body(13, weight: .bold))
+                        .font(Font.cozyBody(13, weight: .bold))
                         .foregroundStyle(Cozy.Color.card)
                         .frame(width: 28, height: 28)
                         .background(Cozy.Color.leaf600)
@@ -493,7 +493,7 @@ struct SessionSidebarView: View {
                 }
                 Button { withAnimation { vm.sidebarOpen = false } } label: {
                     Image(systemName: "xmark")
-                        .font(WordlyFonts.body(12))
+                        .font(Font.cozyBody(12))
                         .foregroundStyle(Cozy.Color.inkSoft)
                         .frame(width: 28, height: 28)
                         .background(Cozy.Color.bg)
@@ -511,7 +511,7 @@ struct SessionSidebarView: View {
                         ProgressView().padding(.top, 24)
                     } else if vm.sessions.isEmpty {
                         Text("Chưa có cuộc trò chuyện nào")
-                            .font(WordlyFonts.body(12))
+                            .font(Font.cozyBody(12))
                             .foregroundStyle(Cozy.Color.inkSoft)
                             .padding(.top, 24)
                             .frame(maxWidth: .infinity)
@@ -533,7 +533,7 @@ struct SessionSidebarView: View {
     private func sessionRow(_ session: PracticeSession) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "bubble.left.and.bubble.right")
-                .font(WordlyFonts.body(12))
+                .font(Font.cozyBody(12))
                 .foregroundStyle(Cozy.Color.inkSoft)
 
             if renamingId == session.id {
@@ -541,16 +541,16 @@ struct SessionSidebarView: View {
                     Task { await vm.renameSession(session.id, title: renameValue) }
                     renamingId = nil
                 })
-                .font(WordlyFonts.body(12))
+                .font(Font.cozyBody(12))
                 .foregroundStyle(Cozy.Color.ink)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.title)
-                        .font(WordlyFonts.body(12, weight: .medium))
+                        .font(Font.cozyBody(12, weight: .medium))
                         .foregroundStyle(Cozy.Color.ink)
                         .lineLimit(1)
                     Text(relativeDate(session.updatedDate))
-                        .font(WordlyFonts.body(10))
+                        .font(Font.cozyBody(10))
                         .foregroundStyle(Cozy.Color.inkSoft)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -562,7 +562,7 @@ struct SessionSidebarView: View {
                     renameValue = session.title
                 } label: {
                     Image(systemName: "pencil")
-                        .font(WordlyFonts.body(10))
+                        .font(Font.cozyBody(10))
                         .foregroundStyle(Cozy.Color.inkSoft)
                         .frame(width: 22, height: 22)
                         .background(Cozy.Color.bg)
@@ -572,7 +572,7 @@ struct SessionSidebarView: View {
                     Task { await vm.deleteSession(session.id) }
                 } label: {
                     Image(systemName: "trash")
-                        .font(WordlyFonts.body(10))
+                        .font(Font.cozyBody(10))
                         .foregroundStyle(Cozy.Color.coral600)
                         .frame(width: 22, height: 22)
                         .background(Cozy.Color.bg)
