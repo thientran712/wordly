@@ -36,29 +36,18 @@ struct ArenaTabView: View {
     }
 }
 
-/// Ôn tập: tạm gồm phần ôn (quiz, sổ tay câu) và Sổ từ (màn cũ). Lát C vẽ lại thành hộp thư + Sổ từ 3 đoạn.
+/// Ôn tập (spec §4.4, plan Phase 2 lát C): màn Ôn tập (hộp thư + Ôn nhanh) ⇄ Sổ từ, chung một NavigationStack.
 struct ReviewTabView: View {
     @EnvironmentObject private var router: AppRouter
 
     var body: some View {
-        // Xếp dọc (không dùng safeAreaInset): hub cũ tự có safeAreaInset picker → hai lớp chồng nhau bị cắt.
-        VStack(spacing: 0) {
-            if !router.tabBarHidden {
-                CozyFilterChips(options: AppRouter.ReviewSection.allCases.map { (value: $0, label: $0.title) },
-                                selection: $router.reviewSection)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Cozy.Color.bg)
-                    .accessibilityIdentifier("reviewSection")
-            }
+        NavigationStack {
             Group {
                 switch router.reviewSection {
-                case .practice: ReviewHubView()
-                case .notebook: VocabularyHubView()
+                case .practice: ReviewCozyView()
+                case .notebook: NotebookView()
                 }
             }
-            .frame(maxHeight: .infinity)
         }
     }
 }

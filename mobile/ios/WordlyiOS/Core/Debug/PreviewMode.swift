@@ -79,6 +79,9 @@ enum PreviewMode {
         // Xoá mềm: "Xoá hết" trả id mục chưa lưu (h3) để hiện "Hoàn tác"
         case ("DELETE", "/api/translate-history"): json = #"{"success": true, "ids": ["h3"]}"#
         case ("POST", "/api/translate-history/restore"): json = #"{"success": true, "restored": 1}"#
+        case ("PATCH", "/api/learning/schedule"):
+            let due = ISO8601DateFormatter().string(from: Date().addingTimeInterval(14 * 86_400))
+            json = #"{"success": true, "state": "review", "review_count": 3, "due_at": "\#(due)", "scheduled_days": 14}"#
         case ("POST", "/api/translate-history"), ("PATCH", _), ("DELETE", _), ("PUT", _), ("POST", "/api/spinner/history"):
             json = #"{"success": true}"#
         default: json = nil
@@ -86,15 +89,19 @@ enum PreviewMode {
         return json.map { Data($0.utf8) }
     }
 
-    private static let history = #"""
+    /// Lịch ôn tính theo giờ chạy (nhãn "hôm nay / sau n ngày" của Sổ từ Cozy có ý nghĩa khi chụp ảnh).
+    private static var history: String {
+        func due(_ days: Double) -> String { "\"\(ISO8601DateFormatter().string(from: Date().addingTimeInterval(days * 86_400)))\"" }
+        return #"""
     {"hasMore": false, "history": [
-      {"id": "h1", "is_saved": true, "source_text": "ephemeral", "translated_text": "thoáng qua, không bền", "direction": "EN→VI", "saved_at": "2026-10-06T08:15:02.123456+00:00"},
-      {"id": "h2", "is_saved": true, "source_text": "resilient", "translated_text": "kiên cường, mau phục hồi", "direction": "EN→VI", "saved_at": "2026-10-06T02:40:10.5+00:00"},
+      {"id": "h1", "is_saved": true, "source_text": "ephemeral", "translated_text": "thoáng qua, không bền", "direction": "EN→VI", "saved_at": "2026-10-06T08:15:02.123456+00:00", "due_at": null, "state": "new", "review_count": 0},
+      {"id": "h2", "is_saved": true, "source_text": "resilient", "translated_text": "kiên cường, mau phục hồi", "direction": "EN→VI", "saved_at": "2026-10-06T02:40:10.5+00:00", "due_at": \#(due(-0.5)), "state": "relearning", "review_count": 2},
       {"id": "h3", "source_text": "cơ hội", "translated_text": "opportunity", "direction": "VI→EN", "saved_at": "2026-10-05T14:05:00+00:00"},
-      {"id": "h4", "is_saved": true, "source_text": "meticulous", "translated_text": "tỉ mỉ, kỹ lưỡng", "direction": "EN→VI", "saved_at": "2026-10-03T11:30:00.000001+00:00"},
-      {"id": "h5", "is_saved": true, "source_text": "Practice makes perfect, so keep going every day.", "translated_text": "Có công mài sắt có ngày nên kim, nên hãy tiếp tục mỗi ngày.", "direction": "EN→VI", "saved_at": "2026-10-02T09:00:00+00:00"}
+      {"id": "h4", "is_saved": true, "source_text": "meticulous", "translated_text": "tỉ mỉ, kỹ lưỡng", "direction": "EN→VI", "saved_at": "2026-10-03T11:30:00.000001+00:00", "due_at": \#(due(12)), "state": "review", "review_count": 4},
+      {"id": "h5", "is_saved": true, "source_text": "Practice makes perfect, so keep going every day.", "translated_text": "Có công mài sắt có ngày nên kim, nên hãy tiếp tục mỗi ngày.", "direction": "EN→VI", "saved_at": "2026-10-02T09:00:00+00:00", "due_at": \#(due(3)), "state": "review", "review_count": 2}
     ]}
     """#
+    }
 
     private static let journal = #"""
     {"entries": [

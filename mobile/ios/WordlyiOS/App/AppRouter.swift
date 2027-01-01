@@ -45,8 +45,7 @@ final class AppRouter: ObservableObject {
         }
     }
 
-    /// Tab Ôn tập gồm hai phần: ôn (quiz, sổ tay câu) và Sổ từ (từ đã lưu, đã nhắc, kho từ).
-    /// Lát C (plan Phase 2) vẽ lại thành hộp thư + Sổ từ 3 đoạn.
+    /// Tab Ôn tập gồm hai phần: Ôn tập (hộp thư + Ôn nhanh) và Sổ từ (Từ của tôi · Kho từ · Câu hay).
     enum ReviewSection: String, Hashable, CaseIterable {
         case practice, notebook
 
@@ -64,7 +63,14 @@ final class AppRouter: ObservableObject {
     /// Màn đang trong phiên (quiz…) ẩn thanh tab Cozy — thay cho `.toolbar(.hidden, for: .tabBar)`.
     @Published var tabBarHidden = false
 
-    func openPractice() { reviewSection = .practice; selectedTab = .review }
+    /// Sổ từ "Ôn n từ này" → mở thẳng quiz (ReviewCozyView đọc rồi xoá).
+    @Published var quizRequested = false
+
+    func openPractice(quiz: Bool = false) {
+        quizRequested = quiz
+        reviewSection = .practice
+        selectedTab = .review
+    }
     func openNotebook() { reviewSection = .notebook; selectedTab = .review }
 
     /// Hai chế độ trong tab Luyện nói

@@ -102,9 +102,9 @@ struct CozyPulse<Content: View>: View {
     var body: some View {
         content()
             .opacity(dim ? 0.45 : 1)
-            .onAppear {
-                guard let a = CozyMotion.animation(.easeInOut(duration: 0.8).repeatForever(), reduceMotion: reduceMotion) else { return }
-                withAnimation(a) { dim = true }
-            }
+            // Gắn animation vào đúng view này: withAnimation(repeatForever) rò transaction ra cả
+            // sheet/màn chứa nó → app không bao giờ đứng yên (XCUITest chờ idle 60 giây mỗi thao tác)
+            .animation(CozyMotion.animation(.easeInOut(duration: 0.8).repeatForever(), reduceMotion: reduceMotion), value: dim)
+            .onAppear { if !reduceMotion { dim = true } }
     }
 }

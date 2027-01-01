@@ -6,7 +6,7 @@ struct JournalView: View {
     @State private var showAddSheet = false
     @FocusState private var inputFocused: Bool
 
-    // Đổi qua lại với QuizView bằng HubPicker trong tab Ôn tập (ReviewHubView)
+    // Nằm trong Sổ từ → Câu hay (NotebookView)
     // — không tự bọc NavigationStack, nếu không sẽ lồng hai stack.
     var body: some View {
         ZStack {

@@ -8,19 +8,21 @@ final class SavedWordSheetUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "vocab"]
         app.launch()
 
-        let sentence = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Practice makes perfect'")).firstMatch
+        // Phase 2 UI Cozy: thẻ widget đầu Sổ từ cũng có câu này → nhắm hàng trong danh sách (nhãn có "Độ nhớ")
+        let sentence = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Practice makes perfect' AND label CONTAINS 'Độ nhớ'")).firstMatch
         let scroll = app.scrollViews.firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: 10))
         for _ in 0..<3 where !sentence.isHittable { scroll.swipeUp() }
         XCTAssertTrue(sentence.waitForExistence(timeout: 5))
         sentence.tap()
-        XCTAssertTrue(app.staticTexts["Nghĩa"].waitForExistence(timeout: 5))
+        // Sổ từ Cozy viết hoa nhãn nhỏ ("NGHĨA") → khớp không phân biệt hoa thường
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Nghĩa")).firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         add(shot(app, "sentence-sheet"))
         app.swipeDown(velocity: .fast)
         sleep(1)
 
-        let word = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'resilient'")).firstMatch
+        let word = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'resilient' AND label CONTAINS 'Độ nhớ'")).firstMatch
         for _ in 0..<3 where !word.isHittable { scroll.swipeDown() }
         word.tap()
         sleep(2)

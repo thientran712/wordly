@@ -389,6 +389,31 @@ final class APIClient: ObservableObject {
                               body: Body(ids: ids), responseType: Resp.self)
     }
 
+    /// Nhớ rồi / Còn khó / Nhắc thưa hơn (PATCH /api/learning/schedule) — server tính lịch mới.
+    struct ScheduleUpdate: Decodable, Equatable {
+        let state: String
+        let reviewCount: Int
+        let dueAt: String
+        let scheduledDays: Int
+        enum CodingKeys: String, CodingKey {
+            case state
+            case reviewCount = "review_count"
+            case dueAt = "due_at"
+            case scheduledDays = "scheduled_days"
+        }
+    }
+
+    func rateWord(entryId: String, rating: String) async throws -> ScheduleUpdate {
+        struct Body: Encodable {
+            let entryType = "translate_history"
+            let entryId: String
+            let rating: String
+            enum CodingKeys: String, CodingKey { case entryType = "entry_type", entryId = "entry_id", rating }
+        }
+        return try await request(path: "/api/learning/schedule", method: "PATCH",
+                                 body: Body(entryId: entryId, rating: rating), responseType: ScheduleUpdate.self)
+    }
+
     // MARK: - Journal
     func fetchJournal() async throws -> JournalResponse {
         try await request(path: "/api/journal", responseType: JournalResponse.self)

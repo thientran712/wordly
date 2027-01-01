@@ -9,6 +9,11 @@ final class QuizSessionUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "review"]
         app.launch()
 
+        // Phase 2 UI Cozy (chỉ đổi đường đi): quiz mở từ menu "Ôn nhanh 10 câu"; nút chọn loại
+        // "Sổ tay câu hay" nay là nút "Sổ từ" ở đầu màn quiz (Câu hay nằm trong Sổ từ).
+        let quick = app.buttons["reviewQuickQuiz"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 10))
+        quick.tap()
         let start = app.buttons["Bắt đầu"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["cozyTabBar"].exists, "màn chọn chế độ vẫn có thanh tab")
@@ -17,7 +22,7 @@ final class QuizSessionUITests: XCTestCase {
         let answer = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'văn học'")).firstMatch
         XCTAssertTrue(answer.waitForExistence(timeout: 10))
         XCTAssertFalse(app.descendants(matching: .any)["cozyTabBar"].isHittable, "trong phiên: ẩn thanh tab")
-        XCTAssertFalse(app.buttons["Sổ tay câu hay"].exists, "trong phiên: ẩn nút chọn loại")
+        XCTAssertFalse(app.buttons["Sổ từ"].exists, "trong phiên: ẩn nút chọn loại")
         answer.tap()
 
         let next = app.buttons["Tiếp"]
@@ -32,6 +37,6 @@ final class QuizSessionUITests: XCTestCase {
         XCTAssertTrue(close.exists, "có nút đóng phiên")
         close.tap()
         XCTAssertTrue(app.buttons["Bắt đầu"].waitForExistence(timeout: 5), "đóng → về màn chọn chế độ")
-        XCTAssertTrue(app.buttons["Sổ tay câu hay"].exists)
+        XCTAssertTrue(app.buttons["Sổ từ"].exists)
     }
 }
