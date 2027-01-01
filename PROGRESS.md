@@ -3,6 +3,16 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 1 + 2 ĐÃ LÊN MAIN + PRODUCTION (UI_V2=test), TestFlight build 28
+
+- **Chủ dự án duyệt 01/01/2027** ("Làm hết đi"): merge + migration production + deploy web + TestFlight 1.0.3 (28); bật giao diện Cozy trên web **chỉ cho tài khoản thử** (`UI_V2=test`).
+- **Merge:** gộp main (bản vá phụ thuộc #111, ghi chép nginx) vào `feat/ui-cozy-p2-ios` (chỉ xung đột `PROGRESS.md`, giữ cả hai), kiểm lại web `npm test` 1207/1207 + `next build`, CI xanh → đổi base PR #116 sang main, merge `e94374f`. #109 GitHub tự đánh dấu merged; #110, #115 đóng (commit đã lên main qua #116).
+- **Migration `20261231000000_journey_goal` ĐÃ CHẠY production:** sao lưu `/var/backups/wordly/prod/pre-journey-goal-202701011138.dump` (pg_dump -Fc bảng `profiles`). Chạy qua `infra/vps/supabase/migrate.sh` (ghi `schema_versions`; lần đầu chạy tay bằng psql nên deploy bị `check-migrations` chặn đúng — chạy lại bằng script, SQL idempotent). Sau: cột `journey_goal text` có, `authenticated` có quyền UPDATE cột, 114 hồ sơ nguyên.
+- **Env production:** sao lưu `.env.bak-pre-uiv2-*`, thêm `UI_V2=test`, `UI_V2_TEST_USERS` = email `ADMIN_REPORT_EMAIL` (email chủ dự án). Người dùng khác + khách vẫn giao diện cũ. Bật cho mọi người: đổi `UI_V2=all` trong `/opt/wordly/prod/web/.env` rồi deploy lại (cờ đọc theo request nhưng env nạp lúc tạo container).
+- **Deploy:** workflow run 53133406032 → `deployed e94374f`; `/api/health?deep=1` = `e94374f`, `db:ok`; `/speak` 200; container có `UI_V2=test`; log web 5 phút đầu 0 lỗi.
+- **Chưa kiểm:** chưa đăng nhập tài khoản thử trên production để xem giao diện Cozy thật (cổng Điều khoản/mục tiêu, Hành trình).
+- **iOS:** build 28 (PR nâng phiên bản này) — kết quả upload ghi ở mục sau.
+
 ### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG, ĐÃ DUYỆT ẢNH, gộp vào PR #115/#116 (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`)
 
 - **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-g/` (33 ảnh, 390 `-ip` + 1280 `-desk`: Kho từ + lọc + chi tiết + trống, Câu hay + xoá/hoàn tác + trống, /speak 3 chế độ trước/sau quay, hẹn giờ + đang chạy, khách, đổi mật khẩu + lỗi, xoá tài khoản) và `ios-g/` (17 ảnh `Wordly-Test`: Kho từ + lọc + chi tiết, Câu hay, Lịch sử dịch, Luyện nói + sau quay + hẹn giờ, Thông báo, Widget khoá/chính, Màn hình chính, Ảnh nền widget, Nguồn từ, Chọn từ ghim, Hồ sơ học tập, Đổi mật khẩu).
