@@ -3,11 +3,11 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
-> **⏰ NHẮC CHỦ DỰ ÁN ĐẦU PHIÊN (từ 01/01/2027):** kiểm thông báo Apple (App Store Server Notifications)
-> có về được Contabo không. Người dùng gói Apple tháng duy nhất (`99d6e71a…`) hết ân hạn 31/12/2026 →
-> phải có thông báo (gia hạn thành công hoặc `EXPIRED`/`GRACE_PERIOD_EXPIRED`). Xem `billing_events` /
-> `entitlements` của user đó + log web `grep -i apple`. Từ khi chuyển Contabo 23/12 chưa thấy thông báo nào.
-> Không có thông báo → kiểm URL webhook trong App Store Connect + nginx `app.`. Xong thì xoá khối này.
+### 01/01/2027 — Thông báo Apple về Contabo: ĐÃ XÁC NHẬN
+
+- Log nginx có 2 lần Apple (IP 17.58.57.6, 17.58.57.20, `Apache-HttpClient`) gọi `POST /api/billing/notifications` ngày 31/12/2026 lúc 15:51:11 và 16:03:27 UTC, cả hai 200, khớp từng giây 2 dòng `billing_events` của `99d6e71a…`. Người này gia hạn thành công, Pro tới 31/01/2027.
+- App Store Connect: URL Production + Sandbox đúng `https://app.wordly.skillproof.work/api/billing/notifications`; DNS `app.` → 217.216.115.242.
+- Chủ dự án thêm `deploy-wordly` vào nhóm `adm` → Claude đọc được `/var/log/nginx/access.log*` (log nginx giữ khoảng 8 ngày).
 
 ### 31/12/2026 — nginx + logrotate Contabo ĐÃ ÁP (rà soát NFR A6/C1/C5/C6)
 
