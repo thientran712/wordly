@@ -1,10 +1,13 @@
 import AuthForm from "@/components/auth/AuthForm";
+import AuthScreen from "@/components/v2/auth/AuthScreen";
+import { currentUiVersion } from "@/lib/ui/ui-version-server";
 
 export const metadata = {
   title: "Đăng nhập · Wordly",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if ((await currentUiVersion()) === "v2") return <AuthScreen mode="login" />;
   return (
     <>
       <div className="bg-blobs">
