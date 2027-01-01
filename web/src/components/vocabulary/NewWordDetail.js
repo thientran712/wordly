@@ -3,14 +3,12 @@
 // Chi tiết một từ trong kho — bản web của TopicWordDetailSheet (iOS). Lưu từ là
 // bước kích hoạt (từ đã lưu mới vào quiz + widget) → nút chính. Nghĩa lưu kèm
 // phải là tiếng Việt, lấy từ /api/dictionary (từ trong kho tra miễn phí).
-import { useEffect, useState } from "react";
 import { Bookmark, Check, Volume2 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { lookupWord } from "@/lib/ai/dictionary-client";
-import { shortMeaningVi } from "@/lib/learning/vocabulary";
 import { speak } from "@/lib/ui/speak";
+import { useNewWordDetail } from "./useNewWordDetail";
 
 const ACCENTS = [
   { lang: "en-US", label: "🇺🇸 US" },
@@ -18,36 +16,7 @@ const ACCENTS = [
 ];
 
 export default function NewWordDetail({ word, onClose }) {
-  const [vi, setVi] = useState({ loading: true, value: null });
-  const [save, setSave] = useState("idle"); // idle | saving | saved | error
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    lookupWord(word.word, { signal: ctrl.signal }).then((r) => {
-      if (!r.aborted) setVi({ loading: false, value: shortMeaningVi(r.detail) });
-    });
-    return () => ctrl.abort();
-  }, [word.word]);
-
-  const saveWord = async () => {
-    setSave("saving");
-    try {
-      const res = await fetch("/api/translate-history", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source_text: word.word, translated_text: vi.value, direction: "EN→VI" }),
-      });
-      // 402 (đủ 30 từ): paywall toàn cục tự mở — không báo lỗi trùng
-      if (res.status === 402) return setSave("idle");
-      setSave(res.ok ? "saved" : "error");
-    } catch {
-      setSave("error");
-    }
-  };
-
-  const en = (word.def_en || "").trim();
-  const main = vi.value || en;
-  const notes = (word.usage_notes || "").trim();
+  const { vi, save, saveWord, en, main, notes } = useNewWordDetail(word);
 
   return (
     <Modal onClose={onClose} maxWidth="32rem">
