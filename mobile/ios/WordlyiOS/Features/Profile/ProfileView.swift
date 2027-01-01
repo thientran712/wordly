@@ -22,13 +22,6 @@ struct ProfileView: View {
     /// Xoá tài khoản không huỷ gói Apple → cảnh báo trước (spec Pro §9.4)
     private var warnSubscription: Bool { ProAccess.warnBeforeDelete(status: pro.status, localEntitled: pro.localEntitled) }
 
-    private var proSubtitle: String {
-        guard pro.isPro else { return "Nâng cấp" }
-        if let soon = ProRenewal.subtitle(pro.status) { return soon }
-        if let d = ProDates.display(pro.status.expiresAt) { return "Đang dùng Pro đến \(String(d.prefix(5)))" }
-        return "Đang dùng Pro"
-    }
-
     @State private var showGoal = false
     @AppStorage(TTSVoice.storageKey) private var voiceRaw = TTSVoice.us.rawValue
 
@@ -166,44 +159,55 @@ struct ProfileView: View {
         }
     }
 
-    /// Thẻ Pro: giữ trạng thái + câu chữ cũ tới lát E (proCardState).
+    /// Thẻ Pro (spec §5.5): free / đang Pro (+ nguồn gói) / sắp hết / Apple lỗi trừ tiền / đã hết hạn.
+    /// Đã mua trên máy nhưng server chưa kịp ghi nhận → coi như đang Pro.
+    private var proState: ProCardState {
+        let s = ProCardState.from(pro.status)
+        return pro.isPro && (s.kind == .free || s.kind == .expired) ? .init(kind: .pro, source: "app_store") : s
+    }
+
     @ViewBuilder private var proCard: some View {
-        if pro.isPro {
-            Button { pro.present(.general) } label: {
-                CozyCard {
-                    HStack(spacing: 12) {
-                        CozyIcon(icon: .kCrown, size: 40)
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) { Text("Wordly Pro").cozyText(.title3); CozyProBadge(small: true) }
-                            Text(proSubtitle).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
-                        }
-                        Spacer(minLength: 0)
-                        CozyIcon(icon: .kChevron, size: 20)
+        let state = proState
+        let text = ProCardText.of(state)
+        let alert = state.kind == .grace || state.kind == .expired
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                CozyIcon(icon: alert ? .kWarning : .kCrown, size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) { Text("Wordly Pro").cozyText(.title3); CozyProBadge(small: true) }
+                    Text(text.line).cozyText(.bodySoft).foregroundStyle(alert ? Cozy.Color.ink : Cozy.Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("profile.pro.line")
+                    if let note = text.note {
+                        Text(note).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                    }
+                    if let warn = text.warn {
+                        Text(warn).cozyText(.bodySoft).fontWeight(.heavy).foregroundStyle(Cozy.Color.coral600)
                     }
                 }
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("profile.pro")
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    CozyIcon(icon: .kCrown, size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) { Text("Wordly Pro").cozyText(.title3); CozyProBadge(small: true) }
-                        Text("Dịch ảnh, giọng nói không giới hạn").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
-                    }
+                Spacer(minLength: 0)
+                if text.action == .manage {
+                    Button(ProCardText.Action.manage.label) { Task { await pro.manageSubscriptions() } }
+                        .cozyText(.body).fontWeight(.heavy).foregroundStyle(Cozy.Color.leaf700)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("profile.pro")
                 }
-                Button("Xem gói Pro") { pro.present(.general) }
-                    .buttonStyle(CozyButtonStyle(tone: .butter, block: true))
-                    .accessibilityIdentifier("profile.pro")
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(Cozy.Color.ink)
-            .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous).fill(Cozy.Color.butter100))
-            .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous).fill(Cozy.Shadow.cardColor).offset(y: Cozy.Shadow.cardY))
-            .padding(.bottom, Cozy.Shadow.cardY)
+            if let action = text.action, action != .manage {
+                Button(action.label) {
+                    if action == .updatePayment { Task { await pro.manageSubscriptions() } } else { pro.present(.general) }
+                }
+                .buttonStyle(CozyButtonStyle(tone: .butter, block: true))
+                .accessibilityIdentifier("profile.pro")
+            }
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Cozy.Color.ink)
+        .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous)
+            .fill(state.kind == .pro ? Cozy.Color.card : alert ? Cozy.Color.coral100 : Cozy.Color.butter100))
+        .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous).fill(Cozy.Shadow.cardColor).offset(y: Cozy.Shadow.cardY))
+        .padding(.bottom, Cozy.Shadow.cardY)
     }
 
     /// Giọng đọc mặc định US/UK (★ spec §4.5) — lưu ở máy, dùng cho mọi nút phát tiếng Anh.

@@ -85,7 +85,7 @@ final class ProCardTests: XCTestCase {
 
         let soon = ProCardText.of(ProCardState(kind: .expiring, until: "28/01/2027", daysLeft: 2, source: "web"))
         XCTAssertEqual(soon.warn, "Pro hết hạn sau 2 ngày (28/01)")
-        XCTAssertEqual(soon.action, .renew)
+        XCTAssertNil(soon.action, "vẫn đang Pro → paywall chỉ ở chế độ quản lý, nút gia hạn là ngõ cụt")
 
         let grace = ProCardText.of(ProCardState(kind: .grace, until: "02/02/2027", source: "app_store"))
         XCTAssertEqual(grace.line, "Apple chưa trừ được tiền gia hạn. Bạn vẫn dùng Pro tới 02/02")

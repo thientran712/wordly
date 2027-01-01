@@ -65,7 +65,7 @@ struct ProCardText: Equatable {
             }
         case .expiring:
             return .init(line: "Đang dùng Pro đến \(s.until ?? "")",
-                         warn: "Pro hết hạn \(ProRenewal.when(s.daysLeft ?? 0)) (\(ddmm(s.until)))", action: .renew)
+                         warn: "Pro hết hạn \(ProRenewal.when(s.daysLeft ?? 0)) (\(ddmm(s.until)))")
         case .grace:
             return .init(line: "Apple chưa trừ được tiền gia hạn. Bạn vẫn dùng Pro tới \(ddmm(s.until))", action: .updatePayment)
         case .expired:
