@@ -74,7 +74,10 @@ export default function MeScreen() {
       <SettingGroup title="Học & nhắc">
         <SettingRow icon="k-bell" title="Thông báo nhắc ôn" subtitle={summaries[0]} href={ROUTES.reminders} />
         <SettingRow icon="k-book" title="Nguồn từ" subtitle={summaries[1]} href={ROUTES.wordSource} />
-        <SettingRow icon="k-speaker" title="Giọng đọc mặc định" subtitle="Cho mọi nút phát tiếng Anh" right={<VoiceSwitch value={voice} onChange={setVoice} />} />
+        <div className="pb-3">
+          <SettingRow icon="k-speaker" title="Giọng đọc mặc định" subtitle="Cho mọi nút phát tiếng Anh" />
+          <div className="px-4"><VoiceSwitch value={voice} onChange={setVoice} /></div>
+        </div>
       </SettingGroup>
 
       <SettingGroup title="Tài khoản" footer={data ? (PROVIDER_LABEL[provider] || "Đăng nhập bằng email") : null}>
@@ -132,7 +135,7 @@ function ProCard({ pro }) {
 
 function VoiceSwitch({ value, onChange }) {
   return (
-    <div role="radiogroup" aria-label="Giọng đọc mặc định" className="flex gap-1 p-1 shrink-0" style={{ background: "var(--cz-line)", borderRadius: "var(--cz-radius-pill)" }}>
+    <div role="radiogroup" aria-label="Giọng đọc mặc định" className="flex gap-1 p-1" style={{ background: "var(--cz-line)", borderRadius: "var(--cz-radius-pill)" }}>
       {VOICE_OPTIONS.map((o) => {
         const on = o.key === value;
         return (
@@ -141,13 +144,12 @@ function VoiceSwitch({ value, onChange }) {
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={o.label}
             onClick={() => onChange(o.key)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 cz-text-action"
-            style={{ background: on ? "var(--cz-card)" : "transparent", borderRadius: "var(--cz-radius-pill)", boxShadow: on ? "var(--cz-shadow-chip)" : "none", color: "var(--cz-ink)" }}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 cz-text-action"
+            style={{ background: on ? "var(--cz-card)" : "transparent", borderRadius: "var(--cz-radius-pill)", boxShadow: on ? "var(--cz-shadow-chip)" : "none", color: on ? "var(--cz-ink)" : "var(--cz-ink-soft)", border: "none" }}
           >
-            <Icon name={o.key === "US" ? "f-us" : "f-uk"} size={20} />
-            {o.key}
+            <Icon name={o.key === "US" ? "f-us" : "f-uk"} size={22} />
+            {o.label}
           </button>
         );
       })}
