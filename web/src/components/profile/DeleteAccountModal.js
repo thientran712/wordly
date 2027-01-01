@@ -4,19 +4,12 @@
 // nút lặp lại động từ (atlas-ui-craft §4). Tài khoản Apple không xoá được ở
 // web: server cần mã xác nhận Apple mới (Guideline 5.1.1(v)) để thu hồi token,
 // chỉ app iPhone lấy được → chỉ giải thích, không có nút xoá.
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
-
-const DATA_LOSS = "Toàn bộ từ đã lưu, lịch sử dịch, sổ tay và cài đặt nhắc học sẽ bị xoá và không khôi phục được.";
-const SUBSCRIPTION_WARNING = "Bạn đang có gói Wordly Pro. Xoá tài khoản KHÔNG tự huỷ gói trên App Store — hãy huỷ gói trước để không bị trừ tiền kỳ sau. Toàn bộ dữ liệu sẽ bị xoá và không khôi phục được.";
+import { DATA_LOSS, SUBSCRIPTION_WARNING, useDeleteAccount } from "./useDeleteAccount";
 
 export default function DeleteAccountModal({ mode, warnSubscription, onClose }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { busy, error, remove } = useDeleteAccount();
 
   if (mode === "app") {
     return (
@@ -30,20 +23,6 @@ export default function DeleteAccountModal({ mode, warnSubscription, onClose }) 
     );
   }
 
-  const remove = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/account", { method: "DELETE" });
-      if (!res.ok) throw new Error();
-      await createClient().auth.signOut();
-      router.push("/login");
-      router.refresh();
-    } catch {
-      setError("Không xoá được tài khoản, thử lại sau.");
-      setBusy(false);
-    }
-  };
 
   return (
     <Modal onClose={busy ? undefined : onClose} maxWidth="26rem">

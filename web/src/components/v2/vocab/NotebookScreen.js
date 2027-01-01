@@ -4,15 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/ui/cozy/Icon";
-import NewWords from "@/components/vocabulary/NewWords";
-import Journal from "@/components/review/Journal";
 import { ROUTES } from "@/lib/routes";
 import { NOTEBOOK_TABS } from "@/lib/learning/notebook";
 import { useNotebook } from "./useNotebook";
 import MyWords from "./MyWords";
+import WordBank from "./WordBank";
+import Phrases from "./Phrases";
 
 // ⑨ Sổ từ (spec §4.4, plan Phase 2 lát C): Từ của tôi · Kho từ · Câu hay.
-// Kho từ và Câu hay dùng lại component có sẵn (logic + API giữ nguyên) trong khung Cozy.
+// Kho từ và Câu hay (lát G) vẽ bằng Cozy, logic + API dùng chung bản cũ qua useNewWords / useJournal.
 // Đoạn + chip nằm trên URL (?tab=&chip=) để link cũ (?tab=saved|reminded|new) vẫn đúng chỗ.
 export default function NotebookScreen({ initialView }) {
   const router = useRouter();
@@ -57,8 +57,8 @@ export default function NotebookScreen({ initialView }) {
       {NOTEBOOK_TABS.filter((t) => visited.includes(t.key)).map((t) => (
         <div key={t.key} role="tabpanel" id={`notebook-${t.key}`} aria-label={t.label} hidden={t.key !== view.tab}>
           {t.key === "mine" && <MyWords notebook={notebook} chip={view.chip} onChip={(chip) => go({ tab: "mine", chip })} />}
-          {t.key === "bank" && <NewWords />}
-          {t.key === "phrases" && <Journal />}
+          {t.key === "bank" && <WordBank />}
+          {t.key === "phrases" && <Phrases />}
         </div>
       ))}
     </div>

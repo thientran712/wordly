@@ -1,83 +1,19 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
 import { X, Play, Pause, RotateCcw, Mic, ChevronDown } from "lucide-react";
 import VocabSuggestions from "./VocabSuggestions";
-import { useDialog } from "@/lib/ui/use-dialog";
+import { useSpeakTimer } from "./useSpeakTimer";
+import { formatClock as fmt } from "@/lib/spinner/spin";
 
 const CIRCUMFERENCE = 2 * Math.PI * 120; // r=120
-
-function fmt(s) {
-  const m = Math.floor(s / 60);
-  const ss = String(s % 60).padStart(2, "0");
-  return `${m}:${ss}`;
-}
 
 // Ported from TimerModal.astro. Opened imperatively via the `open` prop
 // (parent flips it true on "Start Timer" click) rather than a global custom
 // event, since this is now a proper React component instead of an Astro island.
+// Logic đồng hồ ở useSpeakTimer (dùng chung với bản Cozy).
 export default function TimerModal({ open, onClose, defaultSeconds = 60, topicLabel, vocabWords, vocabLoading, frameworks, recommendedFrameworkId }) {
-  const [totalSecs, setTotalSecs] = useState(defaultSeconds);
-  const [remaining, setRemaining] = useState(defaultSeconds);
-  const [running, setRunning] = useState(false);
-  const [justFinished, setJustFinished] = useState(false);
-  const [openFramework, setOpenFramework] = useState(null);
-  const intervalRef = useRef(null);
-
-  const pause = useCallback(() => {
-    setRunning(false);
-    clearInterval(intervalRef.current);
-  }, []);
-
-  const reset = useCallback(() => {
-    pause();
-    setJustFinished(false);
-    setTotalSecs(defaultSeconds);
-    setRemaining(defaultSeconds);
-  }, [pause, defaultSeconds]);
-
-  // Reset whenever the modal (re)opens with a new topic/question/word.
-  useEffect(() => {
-    if (open) {
-      reset();
-      setOpenFramework(recommendedFrameworkId || null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, recommendedFrameworkId]);
-
-  useEffect(() => () => clearInterval(intervalRef.current), []);
-
-  const start = () => {
-    if (remaining <= 0) return;
-    setJustFinished(false);
-    setRunning(true);
-    intervalRef.current = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          clearInterval(intervalRef.current);
-          setRunning(false);
-          setJustFinished(true);
-          return 0;
-        }
-        return r - 1;
-      });
-    }, 1000);
-  };
-
-  const adjust = (delta) => {
-    setTotalSecs((prev) => {
-      const next = Math.max(30, Math.min(300, prev + delta));
-      setRemaining((r) => (delta < 0 ? Math.min(r, next) : (running ? r : next)));
-      return next;
-    });
-  };
-
-  const handleClose = () => {
-    pause();
-    onClose?.();
-  };
-
-  const dialogRef = useDialog({ open, onClose: handleClose });
+  const { totalSecs, remaining, running, justFinished, openFramework, setOpenFramework, start, pause, reset, adjust, handleClose, dialogRef } =
+    useSpeakTimer({ open, onClose, defaultSeconds, recommendedFrameworkId });
 
   if (!open) return null;
 

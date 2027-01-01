@@ -26,7 +26,7 @@ test("form đăng ký + trang đặt lại mật khẩu dùng chung luật độ
   const reset = src("components/auth/useResetPassword.js");
   assert.match(reset, /newPasswordError\(password, confirm\)/);
   assert.doesNotMatch(reset, /length < 6/);
-  const change = src("components/profile/ChangePasswordModal.js");
+  const change = src("components/profile/useChangePassword.js"); // logic tách khỏi ChangePasswordModal (lát G)
   assert.match(change, /newPasswordError\(password, confirm\)/);
   assert.doesNotMatch(change, /length < 6|6 ký tự/);
 });

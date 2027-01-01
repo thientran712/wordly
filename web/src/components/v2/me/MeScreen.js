@@ -10,8 +10,6 @@ import CozyButton from "@/components/ui/cozy/CozyButton";
 import Icon from "@/components/ui/cozy/Icon";
 import ProBadge from "@/components/ui/cozy/ProBadge";
 import SettingRow, { SettingGroup } from "@/components/ui/cozy/SettingRow";
-import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
-import DeleteAccountModal from "@/components/profile/DeleteAccountModal";
 import { useProfileHub } from "@/components/profile/useProfileHub";
 import { buttonVariant } from "@/lib/design/variants";
 import { OPEN_CONSENT_EVENT } from "@/lib/privacy/analytics-consent";
@@ -25,6 +23,8 @@ import { useVoicePreference } from "@/lib/ui/use-voice";
 import GoalPicker from "@/components/v2/goal/GoalPicker";
 import IdCard from "./IdCard";
 import NameSheet from "./NameSheet";
+import PasswordSheet from "./PasswordSheet";
+import DeleteAccountSheet from "./DeleteAccountSheet";
 
 const PROVIDER_LABEL = { google: "Đăng nhập bằng Google", apple: "Đăng nhập bằng Apple" };
 
@@ -47,9 +47,9 @@ export default function MeScreen() {
           <GoalPicker profile={data?.profile} submitLabel="Lưu mục tiêu" onSaved={saved} />
         </BottomSheet>
       )}
-      {modal === "password" && <ChangePasswordModal onClose={() => setModal(null)} />}
+      {modal === "password" && <PasswordSheet onClose={() => setModal(null)} />}
       {modal === "delete" && (
-        <DeleteAccountModal mode={deletionMode(provider)} warnSubscription={Boolean(billing?.has_active_subscription)} onClose={() => setModal(null)} />
+        <DeleteAccountSheet mode={deletionMode(provider)} warnSubscription={Boolean(billing?.has_active_subscription)} onClose={() => setModal(null)} />
       )}
 
       {failed ? (

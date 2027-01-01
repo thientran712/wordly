@@ -24,7 +24,7 @@
       "count": 1
     }
   },
-  "src/components/spinner/TimerModal.js": {
+  "src/components/spinner/useSpeakTimer.js": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
