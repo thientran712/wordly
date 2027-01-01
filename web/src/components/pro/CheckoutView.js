@@ -3,12 +3,13 @@
 // /pro/checkout/[id] — quét VietQR, trang tự hỏi lại trạng thái mỗi 3 giây
 // (spec 2026-12-03 §3, mockup màn 2–3). Không có nút "Tôi đã chuyển": webhook
 // SePay tự xác nhận.
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { POLL_MS, checkoutPhase, formatDateVn, formatVnd } from "@/lib/billing/pro-ui";
+import { formatDateVn, formatVnd } from "@/lib/billing/pro-ui";
+import { useCheckout } from "@/components/pro/useCheckout";
 
 const PLAN_LABEL = { month: "Gói tháng", year: "Gói năm" };
 
@@ -32,35 +33,8 @@ function CopyRow({ label, value, copyValue, mono }) {
   );
 }
 
-async function fetchOrder(id) {
-  const res = await fetch(`/api/billing/web-orders/${id}`, { cache: "no-store" });
-  const d = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(d.error || "Không tải được đơn");
-  return d;
-}
-
 export default function CheckoutView({ id }) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [now, setNow] = useState(() => new Date());
-
-  const load = useCallback(
-    () => fetchOrder(id).then((d) => { setData(d); setError(""); }, (e) => setError(e.message)),
-    [id],
-  );
-
-  const phase = data ? checkoutPhase(data.order, now) : null;
-
-  // Tải lần đầu, rồi hỏi lại mỗi 3 giây khi còn chờ tiền (dừng khi paid/review/hết hạn)
-  useEffect(() => {
-    if (phase && phase !== "pending") return undefined;
-    if (!phase) load();
-    const t = setInterval(() => {
-      setNow(new Date());
-      load();
-    }, POLL_MS);
-    return () => clearInterval(t);
-  }, [phase, load]);
+  const { data, error, phase } = useCheckout(id);
 
   if (error && !data) {
     return (

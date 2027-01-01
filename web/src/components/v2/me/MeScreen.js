@@ -15,7 +15,9 @@ import DeleteAccountModal from "@/components/profile/DeleteAccountModal";
 import { useProfileHub } from "@/components/profile/useProfileHub";
 import { buttonVariant } from "@/lib/design/variants";
 import { OPEN_CONSENT_EVENT } from "@/lib/privacy/analytics-consent";
-import { canChangePassword, deletionMode, proCardState } from "@/lib/profile/hub";
+import { canChangePassword, deletionMode } from "@/lib/profile/hub";
+import { proCardState } from "@/lib/billing/pro-card";
+import { proCardText } from "@/lib/billing/pro-view";
 import { goalSummary, idCard } from "@/lib/profile/me";
 import { ROUTES } from "@/lib/routes";
 import { VOICE_OPTIONS } from "@/lib/ui/voice";
@@ -74,7 +76,10 @@ export default function MeScreen() {
       <SettingGroup title="Học & nhắc">
         <SettingRow icon="k-bell" title="Thông báo nhắc ôn" subtitle={summaries[0]} href={ROUTES.reminders} />
         <SettingRow icon="k-book" title="Nguồn từ" subtitle={summaries[1]} href={ROUTES.wordSource} />
-        <SettingRow icon="k-speaker" title="Giọng đọc mặc định" subtitle="Cho mọi nút phát tiếng Anh" right={<VoiceSwitch value={voice} onChange={setVoice} />} />
+        <div className="pb-3">
+          <SettingRow icon="k-speaker" title="Giọng đọc mặc định" subtitle="Cho mọi nút phát tiếng Anh" />
+          <div className="px-4"><VoiceSwitch value={voice} onChange={setVoice} /></div>
+        </div>
       </SettingGroup>
 
       <SettingGroup title="Tài khoản" footer={data ? (PROVIDER_LABEL[provider] || "Đăng nhập bằng email") : null}>
@@ -106,25 +111,28 @@ export default function MeScreen() {
 
 const proLink = buttonVariant({ tone: "butter", block: true });
 
+// Thẻ Pro (spec §5.5): free / đang Pro (+ nguồn gói) / sắp hết / Apple lỗi trừ tiền / đã hết hạn.
 function ProCard({ pro }) {
-  const isPro = pro.kind === "pro";
+  const t = proCardText(pro);
+  const alert = pro.kind === "grace" || pro.kind === "expired";
+  const tint = pro.kind === "pro" ? "var(--cz-card)" : alert ? "var(--cz-coral-100)" : "var(--cz-butter-100)";
+  const showBig = t.action === "upgrade" || (t.action === "renew" && pro.kind === "expired");
   return (
-    <Card className="flex flex-col gap-3" style={{ background: isPro ? "var(--cz-card)" : "var(--cz-butter-100)" }}>
+    <Card className="flex flex-col gap-3" style={{ background: tint }}>
       <div className="flex items-center gap-3">
-        <Icon name="k-crown" size={40} />
+        <Icon name={alert ? "k-warning" : "k-crown"} size={40} />
         <div className="flex-1 min-w-0">
           <p className="flex items-center gap-2 cz-text-title-3">Wordly Pro <ProBadge size="sm" /></p>
-          <p className="cz-text-body-soft" style={{ color: "var(--cz-ink-soft)" }}>
-            {isPro ? (pro.until ? `Đang dùng Pro đến ${pro.until}` : "Đang dùng Pro") : "Dịch ảnh, giọng nói không giới hạn"}
-          </p>
-          {pro.soon && <p className="cz-text-body-soft font-extrabold" style={{ color: "var(--cz-coral-600)" }}>{pro.soon}</p>}
+          <p className="cz-text-body-soft" style={{ color: alert ? "var(--cz-ink)" : "var(--cz-ink-soft)" }}>{t.line}</p>
+          {t.note && <p className="cz-text-body-soft" style={{ color: "var(--cz-ink-soft)" }}>{t.note}</p>}
+          {t.warn && <p className="cz-text-body-soft font-extrabold" style={{ color: "var(--cz-coral-600)" }}>{t.warn}</p>}
         </div>
-        {isPro && pro.renew && (
+        {t.action === "renew" && !showBig && (
           <Link href={ROUTES.pro} className="cz-text-action shrink-0" style={{ color: "var(--cz-leaf-700)" }}>Gia hạn</Link>
         )}
       </div>
-      {!isPro && (
-        <Link href={ROUTES.pro} className={proLink.className} style={proLink.style}>Xem gói Pro</Link>
+      {showBig && (
+        <Link href={ROUTES.pro} className={proLink.className} style={proLink.style}>{t.action === "upgrade" ? "Xem gói Pro" : "Gia hạn Pro"}</Link>
       )}
     </Card>
   );
@@ -132,7 +140,7 @@ function ProCard({ pro }) {
 
 function VoiceSwitch({ value, onChange }) {
   return (
-    <div role="radiogroup" aria-label="Giọng đọc mặc định" className="flex gap-1 p-1 shrink-0" style={{ background: "var(--cz-line)", borderRadius: "var(--cz-radius-pill)" }}>
+    <div role="radiogroup" aria-label="Giọng đọc mặc định" className="flex gap-1 p-1" style={{ background: "var(--cz-line)", borderRadius: "var(--cz-radius-pill)" }}>
       {VOICE_OPTIONS.map((o) => {
         const on = o.key === value;
         return (
@@ -141,13 +149,12 @@ function VoiceSwitch({ value, onChange }) {
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={o.label}
             onClick={() => onChange(o.key)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 cz-text-action"
-            style={{ background: on ? "var(--cz-card)" : "transparent", borderRadius: "var(--cz-radius-pill)", boxShadow: on ? "var(--cz-shadow-chip)" : "none", color: "var(--cz-ink)" }}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 cz-text-action"
+            style={{ background: on ? "var(--cz-card)" : "transparent", borderRadius: "var(--cz-radius-pill)", boxShadow: on ? "var(--cz-shadow-chip)" : "none", color: on ? "var(--cz-ink)" : "var(--cz-ink-soft)", border: "none" }}
           >
-            <Icon name={o.key === "US" ? "f-us" : "f-uk"} size={20} />
-            {o.key}
+            <Icon name={o.key === "US" ? "f-us" : "f-uk"} size={22} />
+            {o.label}
           </button>
         );
       })}

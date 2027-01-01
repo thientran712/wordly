@@ -39,7 +39,7 @@ export default async function RootLayout({ children }) {
   const ui = await currentUiContext();
   if (ui.version === "v2") {
     return (
-      <V2Root signedIn={ui.signedIn} monthPrice={webProConfig().prices.month} gaId={GA_MEASUREMENT_ID}>
+      <V2Root signedIn={ui.signedIn} proConfig={webProConfig()} gaId={GA_MEASUREMENT_ID}>
         {children}
       </V2Root>
     );

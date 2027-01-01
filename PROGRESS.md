@@ -3,6 +3,19 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát D (Tôi + cài đặt ⑩): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-d/` (Tôi 1280 + 390, giọng Anh, sheet Mục tiêu, sheet tên, Nhắc ôn, Nguồn từ) và `ios-d/` (Tôi trên/dưới, sheet Mục tiêu, giọng Anh).
+- **Web:** `b7c23dd` logic thuần `lib/ui/voice.js` (`ttsVoicePreference`, `resolveSpeakLang`, `entrySpeakLang`) + `lib/profile/me.js` (`idCard`, `goalSummary`), bảng ca `voice` + `me`; `speak()` nhận `"en"` = theo giọng đã chọn (localStorage `wordly.ttsVoice`). `cded4eb` + `fc9e3df` tách `useProfileHub` / `useReminders` / `useWordSource`, v1 sang `ProfileHubV1` / `RemindersV1` / `WordSourceV1` (JSX giữ). `981f181` + `23f9f66` `components/v2/me` (Tôi, IdCard, sửa tên, Nhắc ôn, Nguồn từ), `components/v2/goal/GoalPicker` (lát F dùng lại), `SettingRow`/`Switch`/`Segmented` Cozy.
+- **iOS:** `05a77fc` `TTSVoice` + `MeLogic` (cùng bảng ca, 8 test); `TTSManager` đổi `"en"` → giọng đã chọn ngay trước `/api/tts`, nút phát chung (Sổ từ, quiz, luyện nói, spinner, câu dịch) gửi `"en"`, nút US/UK ghi rõ giữ nguyên. `1c5ae3a` `ProfileView` vẽ lại (giữ tên struct, id `profile.pro`/`entry*`, câu cảnh báo xoá), `MeComponents` (IdCard, nhóm, dòng, `GoalPickerSheet`/`GoalPickerContent`), `screenBackground()` sang nền kem Cozy cho mọi màn con.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - IdCard chưa có ghi chú "Đối thủ thấy thẻ này" (chưa có Thi đấu). Đổi mật khẩu / xoá tài khoản web vẫn dùng hộp thoại cũ; màn con iOS (Nhắc ôn, Nguồn từ, Widget) giữ `Form` cũ, chỉ đổi nền.
+  - iOS: bấm cả danh thiếp vẫn mở "Hồ sơ học tập" (tên, trình độ, `learning_goal`) — giữ test cũ; nhãn `learning_goal` đổi "Mục tiêu" → "Chủ đề từ mới" để khỏi trùng Mục tiêu Hành trình. Web: bút mở sheet sửa tên.
+  - Giọng đọc chỉ áp cho UI v2 trên web (v1 giữ `en-US`); iOS áp mọi nút phát chung.
+  - Web thêm dòng "Cài đặt cookie" ở Thông tin (trước chỉ có trong /privacy).
+- **Bằng chứng (web):** `npm test` 1174/1174; eslint file sửa 0 lỗi; `next build` exit 0; bản build thật `UI_V2=all` + `test1@` Bearer: chọn mục tiêu → `PUT /api/profile {"journey_goal":"work","skill_level":"B1"}`, dòng Mục tiêu đổi; sửa tên → tải lại vẫn còn; giọng Anh → `/api/tts` nhận `en-GB`, giọng Mỹ → `en-US`. Ghi chú: dữ liệu local `test1@` đã đổi tên "Test Free D", bật nhắc ôn + ngày Tuỳ chọn.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 480 test đạt (417 unit + 63 UI, gồm `MeCozyUITests` 3 mới; `ProfileScreen`, `ProfileNoStreak`, `SettingsRedesign` không đổi gì).
+
 ### 01/01/2027 — UI Cozy Phase 2 lát C (Ôn tập + Sổ từ ⑦⑨): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
 - **Chủ dự án duyệt ảnh A+B** ("Đã duyệt, làm lát C luôn đi") và **duyệt đổi kỳ vọng `RemindedTabUITests`** (chip "Đã nhắc 7 ngày" đứng sau "Tất cả", commit riêng `64e9da2`).

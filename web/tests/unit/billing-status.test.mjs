@@ -58,3 +58,31 @@ test("app-config: min_build từ APP_MIN_BUILD, mặc định 0", () => {
   assert.equal(appConfigBody({}).min_build, 0);
   assert.equal(appConfigBody({ APP_MIN_BUILD: "21" }).min_build, 21);
 });
+
+// Lát E Phase 2 (chủ dự án duyệt 01/01/2027): lapsed_at = mốc hết hạn gần nhất đã qua khi hiện KHÔNG Pro,
+// để thẻ Pro hiện "Pro đã hết hạn dd/MM". Trường thêm: app iOS cũ bỏ qua.
+function lapsedDeps({ entitlement = null, webPro = null } = {}) {
+  return { ...deps({ entitlement }), getWebPro: async () => webPro };
+}
+
+test("lapsed_at: gói web đã hết hạn (entitlement rỗng) → ngày hết hạn web", async () => {
+  const s = await loadBillingStatus({ deps: lapsedDeps({ webPro: { expires_at: "2026-10-01T03:00:00Z" } }), enforced: true, now: NOW });
+  assert.equal(s.pro, false);
+  assert.equal(s.expires_at, null, "expires_at giữ nguyên nghĩa cũ");
+  assert.equal(s.lapsed_at, "2026-10-01T03:00:00Z");
+});
+
+test("lapsed_at: Apple hết hạn → mốc Apple; cả hai → mốc gần nhất", async () => {
+  const apple = { source: "app_store", expires_at: "2026-09-20T00:00:00Z", auto_renew: false };
+  let s = await loadBillingStatus({ deps: lapsedDeps({ entitlement: apple }), enforced: true, now: NOW });
+  assert.equal(s.lapsed_at, "2026-09-20T00:00:00Z");
+  s = await loadBillingStatus({ deps: lapsedDeps({ entitlement: apple, webPro: { expires_at: "2026-10-01T03:00:00Z" } }), enforced: true, now: NOW });
+  assert.equal(s.lapsed_at, "2026-10-01T03:00:00Z");
+});
+
+test("lapsed_at: chưa từng Pro / đang Pro / deps cũ không có getWebPro → null", async () => {
+  assert.equal((await loadBillingStatus({ deps: lapsedDeps(), enforced: true, now: NOW })).lapsed_at, null);
+  const pro = { source: "app_store", expires_at: "2026-11-16T00:00:00Z", auto_renew: true };
+  assert.equal((await loadBillingStatus({ deps: lapsedDeps({ entitlement: pro, webPro: { expires_at: "2026-10-01T03:00:00Z" } }), enforced: true, now: NOW })).lapsed_at, null);
+  assert.equal((await loadBillingStatus({ deps: deps(), enforced: true, now: NOW })).lapsed_at, null);
+});

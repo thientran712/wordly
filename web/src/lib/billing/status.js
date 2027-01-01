@@ -1,6 +1,6 @@
 // Trạng thái gói cho app (GET /api/billing/status, POST /api/billing/sync) +
 // ghi quyền Pro bằng service role + cấu hình app công khai. Spec 2026-10-16 §8.
-import { isPro, buildStatus, appMinBuild } from "./plan.js";
+import { isPro, buildStatus, appMinBuild, effectiveExpiry } from "./plan.js";
 import { adsAppConfig } from "../ads/config.js";
 
 /**
@@ -10,8 +10,21 @@ import { adsAppConfig } from "../ads/config.js";
 export async function loadBillingStatus({ deps, enforced, now = new Date() }) {
   const entitlement = await deps.getEntitlement();
   const pro = isPro(entitlement, now);
-  const [usage, savedCount] = await Promise.all([pro ? {} : deps.usageToday(), deps.countSaved()]);
-  return buildStatus({ entitlement, usage, savedCount, enforced, now });
+  const [usage, savedCount, webPro] = await Promise.all([
+    pro ? {} : deps.usageToday(), deps.countSaved(), pro ? null : deps.getWebPro?.() ?? null,
+  ]);
+  return { ...buildStatus({ entitlement, usage, savedCount, enforced, now }), lapsed_at: pro ? null : lapsedAt([effectiveExpiry(entitlement), webPro?.expires_at], now) };
+}
+
+/**
+ * Mốc hết hạn gần nhất đã qua (Apple/quà hoặc gói web) — thẻ Pro hiện "Pro đã hết hạn dd/MM".
+ * Chưa từng Pro → null. Trường thêm (lát E Phase 2 UI Cozy, chủ dự án duyệt 01/01/2027).
+ */
+function lapsedAt(dates, now) {
+  const past = dates
+    .filter((d) => typeof d === "string" && !Number.isNaN(new Date(d).getTime()) && new Date(d).getTime() <= now.getTime())
+    .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+  return past[0] ?? null;
 }
 
 /**
