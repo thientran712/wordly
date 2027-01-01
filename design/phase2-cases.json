@@ -1249,5 +1249,52 @@
       }
     ],
     "abuse": "Hôm nay bạn đã dùng rất nhiều, mai quay lại nha"
+  },
+  "proCompare": {
+    "$comment": "Bảng so sánh Free / Pro (P2, spec §5.3) — số khớp FREE_LIMITS/PRO_LIMITS (web/src/lib/billing/plan.js). iosLabel: chữ riêng trong app iPhone; ios=true: dòng chỉ có trên iPhone (widget).",
+    "rows": [
+      {
+        "label": "Lưu từ",
+        "free": "30 từ",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch câu mỗi ngày",
+        "free": "5 câu",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Tra từ mới mỗi ngày",
+        "free": "5 từ",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch bằng ảnh",
+        "free": "1 lần/ngày",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch bằng giọng nói",
+        "free": "1 lần/ngày",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Khung giờ nhắc ôn",
+        "free": "1",
+        "pro": "10"
+      },
+      {
+        "label": "Quảng cáo trên app iPhone",
+        "iosLabel": "Quảng cáo",
+        "free": "Có",
+        "pro": "Không"
+      },
+      {
+        "label": "Theme widget",
+        "free": "6 theme",
+        "pro": "Tất cả + ảnh, màu riêng",
+        "ios": true
+      }
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PRO_BENEFITS, paywallBenefits, compareRows, proCardText } from "../../src/lib/billing/pro-view.js";
@@ -36,6 +37,12 @@ test("compareRows: số Free/Pro lấy từ hạn mức thật (FREE_LIMITS/PRO_
   assert.deepEqual(rows["Dịch bằng giọng nói"], [`${FREE_LIMITS.voice} lần/ngày`, "Không giới hạn"]);
   assert.deepEqual(rows["Khung giờ nhắc ôn"], [String(FREE_LIMITS.push_slots), String(PRO_LIMITS.push_slots)]);
   assert.deepEqual(rows["Quảng cáo trên app iPhone"], ["Có", "Không"]);
+});
+
+test("compareRows khớp bảng ca chung với iOS (phase2-cases › proCompare, bỏ dòng chỉ-iOS)", () => {
+  const cases = JSON.parse(readFileSync(new URL("../../../design/phase2-cases.json", import.meta.url), "utf8"));
+  const want = cases.proCompare.rows.filter((r) => !r.ios).map(({ label, free, pro }) => ({ label, free, pro }));
+  assert.deepEqual(compareRows(), want);
 });
 
 test("proCardText: chữ + nút của thẻ Pro theo 5 trạng thái", () => {
