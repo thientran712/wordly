@@ -3,7 +3,7 @@
 > **Từ 23/12/2026 Wordly chạy trên VPS Contabo** (IP trong `vars.DEPLOY_HOST_PRODUCTION` / `~/.ssh/config`; 4 vCPU, 7,8 GB, Ubuntu 24.04,
 > dùng chung với Classora — KHÔNG đụng `/opt/classora`, `/etc/cron.d/classora-backup`, site nginx `classora.*`).
 > Droplet DigitalOcean cũ đã huỷ. SSH: `ssh wordly-new`
-> (user `deploy-wordly`, nhóm docker, không sudo). Đường dẫn dưới đây giữ nguyên như trên droplet cũ.
+> (user `deploy-wordly`, nhóm docker; sudo hẹp ở `/etc/sudoers.d/deploy-wordly` chỉ để áp nginx/logrotate Wordly, xem mục "nginx Contabo"). Đường dẫn dưới đây giữ nguyên như trên droplet cũ.
 
 Đây là **bản sao** config đang chạy thật trên VPS
 (`wordly.skillproof.work`) — đưa vào git để tránh "cấu hình trôi không ai
@@ -27,7 +27,7 @@ Xem quy trình triển khai từng bước: `docs/superpowers/plans/2026-10-10-v
 | `supabase/migrate.sh` | `/opt/wordly/prod/supabase/migrate.sh` | Chạy MỘT migration (lấy từ `origin/main` trong `src.git`) lên DB prod rồi ghi version vào `public.schema_versions`. Chỉ chạy khi chủ dự án đồng ý |
 | `web/check-migrations.sh` | `/opt/wordly/prod/web/check-migrations.sh` | `deploy-sha.sh` gọi trước khi build: commit có migration chưa ghi trong `public.schema_versions` → dừng deploy (exit 4) |
 | `web/cron-log-check.sh` | `/opt/wordly/prod/web/cron-log-check.sh` | watchdog gọi để đọc log cron nhắc ôn: fatal → báo ngay; failed/budget_exhausted/job lỗi → khi 3 lượt liên tiếp |
-| `logrotate/wordly` | `/etc/logrotate.d/wordly` | Xoay log cron (`/opt/wordly/prod/web/*.log`, `backup.log`) hằng tuần, giữ 8, nén. Cài bằng root: `install -m 644 wordly /etc/logrotate.d/wordly && logrotate -d /etc/logrotate.d/wordly` |
+| `logrotate/wordly` | `/etc/logrotate.d/wordly` | Xoay log cron (`/opt/wordly/prod/web/*.log`, `backup.log`) hằng tuần, giữ 8, nén. Đã cài 31/12. Cài lại: `scp` vào `~/staging/logrotate-wordly` rồi `sudo -n /usr/bin/install -m 644 /home/deploy-wordly/staging/logrotate-wordly /etc/logrotate.d/wordly` |
 | `nginx/wordly.contabo.conf` | `/etc/nginx/sites-available/wordly.conf` (VPS Contabo, đang chạy từ 23/12/2026) | 2 vhost `app.` + `api.` — xem mục "nginx Contabo" |
 | `nginx/wordly.prod.webapp.conf` | `/etc/nginx/sites-available/wordly.prod.webapp.conf` | vhost `app.wordly.skillproof.work`, SSL do certbot tự quản |
 | `nginx/wordly.prod.api.conf` | `/etc/nginx/sites-available/wordly.prod.api.conf` | vhost `api.wordly.skillproof.work` |
@@ -80,11 +80,16 @@ Thay đổi 28/12/2026 (rà soát NFR A6/C1/C6) so với bản đang chạy:
 - `add_header` trong `location` xoá header của `server` → location
   `/_next/static/` lặp lại khối header bảo mật. Thêm header mới thì sửa cả 2 chỗ.
 
-**Áp lên VPS (cần root — user `deploy` không có sudo):**
+**Đã áp 31/12/2026** (bản cũ lưu ở `~deploy-wordly/nginx-backup/`).
+
+**Áp lên VPS** — `deploy-wordly` có sudo hẹp (`/etc/sudoers.d/deploy-wordly`): chỉ `install` từ
+`~/staging/wordly.conf` / `~/staging/logrotate-wordly` vào đúng chỗ, `nginx -t`, `systemctl reload nginx`.
 
 ```bash
-sudo cp wordly.contabo.conf /etc/nginx/sites-available/wordly.conf
-sudo nginx -t && sudo systemctl reload nginx     # nginx -t lỗi thì KHÔNG reload
+ssh wordly-new 'cp /etc/nginx/sites-available/wordly.conf ~/nginx-backup/wordly.conf.$(date -u +%Y%m%dT%H%M%SZ)'
+scp infra/vps/nginx/wordly.contabo.conf wordly-new:staging/wordly.conf
+ssh wordly-new 'sudo -n /usr/bin/install -m 644 /home/deploy-wordly/staging/wordly.conf /etc/nginx/sites-available/wordly.conf \
+  && sudo -n /usr/sbin/nginx -t && sudo -n /usr/bin/systemctl reload nginx'   # nginx -t lỗi → chép bản backup vào staging, install lại
 curl -sI https://app.wordly.skillproof.work | grep -i strict-transport  # có HSTS
 curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/      # 404
 curl -s -o /dev/null -w "%{http_code}\n" https://api.wordly.skillproof.work/auth/v1/health  # 200 (hoặc 401 thiếu apikey)
@@ -147,6 +152,14 @@ docker compose up -d --no-deps --force-recreate auth   # restart không đọc l
   khi bật ở GoTrue** — bật sớm thì bản iOS cũ không đăng ký/đăng nhập được.
 - Thứ tự: web + iOS gửi token (GoTrue chưa bật vẫn bỏ qua token) → đa số người
   dùng lên bản mới → bật GoTrue.
+
+## Cập nhật hệ điều hành (Contabo, cả máy — Wordly + Classora)
+
+- `unattended-upgrades` tự cài bản vá bảo mật mỗi ngày.
+- Từ 31/12/2026 tự reboot khi bản vá cần (`/etc/apt/apt.conf.d/52auto-reboot`): `Automatic-Reboot "true"`,
+  giờ `21:30` UTC = 04:30 VN — sau backup Classora (19:30 UTC) và Wordly (20:30 UTC). Chỉ reboot khi có
+  `/var/run/reboot-required`. Mọi container `unless-stopped`, docker + nginx enabled → tự lên lại.
+- Tắt: root xoá file `52auto-reboot`.
 
 ## Cron trên VPS Contabo: `/etc/cron.d/wordly` (root sở hữu, chạy bằng `deploy-wordly`)
 
