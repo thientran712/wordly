@@ -3,6 +3,20 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát E (Pro: paywall, so sánh, thanh toán, ăn mừng, thẻ Pro): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Chủ dự án duyệt trong lát:** thêm trường `lapsed_at` vào `GET /api/billing/status` (chỉ thêm, app cũ bỏ qua) và đổi câu tiêu đề paywall theo bảng đề xuất (`design/phase2-cases.json › paywallCopy`).
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-e/` (paywall 390, paywall chống lạm dụng, paywall đang Pro, /pro 390 + 1280, quét QR, ăn mừng, thẻ Pro 5 trạng thái) và `ios-e/` (paywall, so sánh, ăn mừng, thẻ Pro grace/expired/expiring/gift).
+- **Web:** `25bfa6a` `proCardState` (bảng ca `proCard`), `770ff11` `lapsed_at` trong `loadBillingStatus`, `f786ec6` câu paywall mới + `abuseCopy`, `780b8b6` `pro-view.js` (`paywallBenefits`, `compareRows`, `proCardText`), `5d57762` tách `useBuyWebPro`/`useCheckout`, `b7c63e8` UI: `components/v2/pro/` (PaywallSheet thay PaywallModal trong V2Root, PlanPicker, ProScreen có bảng so sánh, CheckoutCozy + Confetti), thẻ Pro ở Tôi dùng `proCardState`+`proCardText`; `bd802ab` bảng ca `proCompare` (web kiểm `compareRows()` = bảng).
+- **iOS:** `74ede65` `ProCardState`/`ProCardText` (cùng bảng ca; chữ không nhắc web/chuyển khoản), `BillingStatus.lapsedAt`, `PaywallReason.headline` theo câu duyệt; `b48857f` PaywallView Cozy (giữ id `paywall.*`), `ProCompareView` + `PaywallBenefits` (lợi ích liên quan lên đầu), `ProCelebrationView`, thẻ Pro ở Tôi; cờ xem trước `-WordlyProCard <grace|expired|expiring|gift>`.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - iOS, gói web sắp hết: chỉ cảnh báo "Pro hết hạn sau n ngày", **không** có nút (vẫn đang Pro → paywall ở chế độ quản lý, nút gia hạn là ngõ cụt). Hết hạn rồi mới có "Gia hạn Pro" (mua qua Apple). Gói App Store: ghi "Gói App Store" + "Quản lý gói" (không khẳng định "tự gia hạn" vì người dùng có thể đã tắt).
+  - Web paywall đang Pro (gói web): nút "Gia hạn thêm" dẫn sang /pro; gói Apple: chỉ báo đổi/huỷ trong app iPhone.
+  - Bảng so sánh iOS có thêm dòng "Theme widget" (chỉ trên iPhone); dòng quảng cáo iOS ghi "Quảng cáo".
+- **Bằng chứng (web):** `npm test` 1184/1184 (+ test bảng ca `proCompare`, đã thấy fail khi sửa tạm số); eslint file sửa 0 lỗi; `next build` "Compiled successfully"; bản build thật `UI_V2=all` + SePay giả + `test1@`: paywall mở qua `wordly:limit`, "Tiếp tục" tạo đơn → trang QR (ảnh QR chặn, không gọi qr.sepay.vn), đổi đơn sang `paid` trong DB local → màn ăn mừng hiện sau lượt hỏi 3 giây. Ghi chú: còn 2 đơn thử (`d1e00649…`, `73b0db31…`, trạng thái paid, không cộng Pro) trong `web_pro_orders` local — xoá tay nếu muốn.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 490 test đạt (425 unit + 65 UI, gồm `ProCardTests`, `ProCompareTests`, `ProCozyUITests` mới).
+- **Chưa kiểm:** mua thật qua StoreKit sandbox (xem trước giả lập mua thành công); giao dịch SePay thật.
+
 ### 01/01/2027 — UI Cozy Phase 2 lát D (Tôi + cài đặt ⑩): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
 - **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-d/` (Tôi 1280 + 390, giọng Anh, sheet Mục tiêu, sheet tên, Nhắc ôn, Nguồn từ) và `ios-d/` (Tôi trên/dưới, sheet Mục tiêu, giọng Anh).
