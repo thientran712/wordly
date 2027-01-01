@@ -3,6 +3,45 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát F (auth, cổng mục tiêu, giới thiệu, Setup, widget) + KIỂM CUỐI PHASE 2: XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-f/` (390 `-ip` + 1280 `-desk`: đăng nhập, đăng ký, mã 6 số, quên mật khẩu 2 bước, đặt lại, cổng Điều khoản + "Không đồng ý", cổng mục tiêu người cũ/người mới, sau khi chọn) và `ios-f/` (`Wordly-Test`: đăng nhập, đăng ký, quên mật khẩu, nhập mã, Điều khoản, bắt cập nhật, giới thiệu 1–2, SetupFlow bước 1, gợi ý widget, mời bật nhắc ôn, cổng mục tiêu đoán/người mới).
+- **Chung:** `3387df8` hàm thuần thứ tự màn `lib/ui/onboarding.js` (`onboardingScreen`, `webGateStep`) + bảng ca `goalGate`, `onboarding`, `webGate` trong `design/phase2-cases.json`. Thứ tự: [bắt cập nhật] → giới thiệu → đăng nhập → Điều khoản (bản mới) → Chọn mục tiêu → SetupFlow → Dịch.
+- **Web:** `d542ec3` tách `useAuthForm`/`useSignupCode`/`useForgotPassword`/`useResetPassword` (JSX v1 giữ; `password-reset-pin.test.mjs` chỉ đổi đường dẫn file quét). `0df43fc` `components/v2/auth/` (5 màn + `AuthFrame`), 4 trang auth chọn v1/v2, `OnboardingGate` thay `TermsGate` trong `V2Root` (sheet Điều khoản bắt buộc → lớp phủ Chọn mục tiêu dùng `GoalPicker`, không có đường bỏ qua). `a0a7544` bảng so sánh "7 theme", chú thích token.
+- **iOS:** `0bd5dd2` `Onboarding.screen` (cùng bảng ca). `8f878b2` theme widget **Cozy** (bg → card, chữ ink/ink-soft, tương phản 10,2 / 4,59) làm mặc định cho máy **chưa từng lưu** cài đặt widget; người đã chọn giữ nguyên. `0937fbb` **xoá `WordlyColors`** (527 chỗ thay theo bảng ánh xạ cố định; `grep WordlyColors` = 0 trong app, widget, test); kiểu cũ tách sang `WordlyStyles.swift` (chỉ app) vì `DesignSystem.swift` còn vào widget. `41464d1` cổng mục tiêu trong `TermsGate` + `GoalGateView` (xem trước: chỉ bật với `-WordlyGoalGate`, `-WordlyNewAccount` = tài khoản mới). `15fd218` vẽ lại Login/Signup/Forgot/EmailCode, 4 màn giới thiệu, SetupFlow, `TermsConsentView`, `ForceUpdateView`, Splash, `WidgetNudgeSheet`, `PushReminderOfferSheet`; màn xem trước `nudge`/`pushoffer`.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - **Theme Cozy vào nhóm miễn phí → 7 theme free** (bảng so sánh Pro "6 theme" → "7 theme"; `ProTests` thêm `cozy` vào tập free). Lý do: luật cũ "theme mặc định dùng được ở gói free" (`WidgetDefaultsTests`). Đây là đổi kỳ vọng test Pro — commit riêng `8f878b2` + `a0a7544`, **chờ chủ dự án xác nhận**.
+  - Theme mặc định cũ "Bàn sáng mai" vẫn là theme ảnh free dùng thử; đếm theme màu 10 → 11 (`WidgetThemeTests`, `WidgetPhotoThemeTests`).
+  - iOS: người đã đồng ý Điều khoản trên máy vào thẳng, kiểm ở nền → cổng mục tiêu có thể hiện sau một thoáng (người cũ cập nhật app). Người mới luôn qua màn chờ nên không thấy nháy.
+  - Thông báo đẩy mẫu (giới thiệu, SetupFlow) giữ icon app thật; các đầu màn khác dùng linh vật. Câu mời nhắc ôn chỉ "Tôi → Nhắc ôn". Ánh xạ màu: nút/nền `electric` → leaf-600, chữ nhấn → leaf-700, lỗi → coral-600. Màn chưa vẽ lại thật (Luyện nói, Kho từ, Câu hay, Lịch sử…) mới chỉ đổi màu, font cũ Plus Jakarta còn ở đó.
+  - Web: câu bong bóng auth mới; đặt lại mật khẩu dùng link "Hiện/Ẩn mật khẩu"; chọn mục tiêu xong về Dịch.
+- **UI test iOS:** không đổi đường đi hay kỳ vọng test cũ nào ở lát này. Mới: `GoalGateUITests` (4: có mục tiêu vào thẳng, người cũ thấy câu đoán, Điều khoản trước mục tiêu, tài khoản mới mục tiêu trước SetupFlow — đã kiểm test fail khi tạm tắt cổng), `AuthCozyUITests` (5).
+- **Bằng chứng (web):** `npm test` 1188/1188; `npm run test:rls` 80/80 (Supabase local); `next build` "Compiled successfully"; eslint file sửa 0 lỗi (1 cảnh báo `<img>` trong `AuthForm.js` có từ trước). Bản build thật `UI_V2=all` + `test1@`: cổng Điều khoản → "Không đồng ý" → quay lại → đồng ý → cổng mục tiêu (câu đoán) → chọn Du lịch → `PUT /api/profile` ghi `journey_goal=travel`, giữ `skill_level` B1 → về `/`, tải lại không hiện lại.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự, `-parallel-testing-enabled NO`):** toàn bộ **498 test đạt lần đầu** (424 unit + 74 UI); build app + widget `generic/platform=iOS Simulator` thành công. Sau merge nhánh web: `CozyTokensTests`, `ProCompareTests`, `ProTests` 23/23.
+- **Chưa kiểm:** cổng Điều khoản web chưa ghi đồng ý thật vào DB (cột `terms_version` có CHECK nên không hạ được; giả `terms_current_version`=2 + giả `POST /api/consent` trong trình duyệt). Mã 6 số / quên mật khẩu bước 2 dùng phản hồi GoTrue giả (không gửi email thật). Google OAuth, Apple Sign In, push thật, widget trên máy thật chưa thử. Migration không có mới ở lát F (`journey_goal` đã `db reset` sạch ở lát A).
+- **Dữ liệu local:** `test1@` trả lại `terms_version=1`, `journey_goal=work`, `learning_goal=null`, `skill_level=B1`.
+
+#### Kiểm cuối Phase 2 (spec §8.2, §8.3)
+
+- §8.2: đủ cả (npm test, test:rls, next build, eslint, build iOS app + widget, iOS test tuần tự một máy ảo). `supabase db reset` không chạy lại ở lát F (không có migration mới).
+- §8.3 checklist — trạng thái thật:
+  | # | Mục | Tự động / đã chạy | Còn thiếu |
+  |---|---|---|---|
+  | 1 | Khách: dịch, tra, US/UK, Lưu → mời đăng nhập, `/speak` | web lát B (ảnh khách, build thật) | — |
+  | 2 | Đăng ký → mục tiêu → Setup → Dịch; quên mật khẩu; Google; Apple | `GoalGateUITests`, `OnboardingUITests`, `AuthCozyUITests`, web build thật lát F | mã OTP thật, Google, Apple |
+  | 3 | Dịch đủ công cụ + lịch sử | `TranslateCozyUITests`, `HistoryClear/Pick`, web lát B | ảnh chụp camera thật |
+  | 4 | Free hết lượt → đúng paywall | `ImageVoiceLimitUITests`, `ProCozyUITests`, `pro-ui`/`enforce` test | khung giờ nhắc thứ 2 + theme Pro chưa chạy tay lát F |
+  | 5 | Sổ từ đủ thao tác, quiz | `NotebookCozyUITests`, `QuizSessionUITests`, web lát C | — |
+  | 6 | Nhắc ôn, push thật | `PushSettingsUITests`, `ReminderTimePickerUITests` | push trên iPhone thật |
+  | 7 | Widget | `WidgetDeepLinkUITests`, `WidgetPhotoThemeUITests`, theme test | thêm widget thật trên máy |
+  | 8 | Pro web SePay | web lát E (QR, đơn paid → ăn mừng) | giao dịch SePay thật |
+  | 9 | Pro iOS StoreKit | `ProCozyUITests`, `ProStoreTests` | mua sandbox thật |
+  | 10 | Tôi | `MeCozyUITests`, `ProfileScreenUITests`, web lát D | đổi mật khẩu/xoá tài khoản chưa chạy tay |
+  | 11 | Bàn phím, VoiceOver, Dynamic Type | `ShellUITests` (nhãn 5 tab), `DynamicTypeTests` | chưa rà tay VoiceOver/Esc toàn bộ |
+  | 12 | iOS build 27 với backend mới | API chỉ thêm trường (`journey_goal`, `lapsed_at`, lịch ôn) | chưa chạy build 27 thật |
+- **Điểm ship được Phase 2:** code xong cả hai nền tảng; ship chỉ khi chủ dự án ra lệnh (merge, deploy web bật `UI_V2`, migration `journey_goal` production, build TestFlight — đều **chưa** làm).
+- **Chờ quyết định:** (1) theme Cozy miễn phí → 7 theme free; (2) duyệt ảnh `web-f/`, `ios-f/`; (3) thứ tự merge/ship Phase 2 (PR #109/#110 còn mở).
+
 ### 01/01/2027 — UI Cozy Phase 2 lát E (Pro: paywall, so sánh, thanh toán, ăn mừng, thẻ Pro): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
 - **Chủ dự án duyệt trong lát:** thêm trường `lapsed_at` vào `GET /api/billing/status` (chỉ thêm, app cũ bỏ qua) và đổi câu tiêu đề paywall theo bảng đề xuất (`design/phase2-cases.json › paywallCopy`).
