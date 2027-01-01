@@ -1,5 +1,5 @@
 // SINH TỰ ĐỘNG từ design/tokens.json bởi web/scripts/gen-tokens.mjs. Đừng sửa tay.
-// UI Cozy Journey (spec 2026-12-28 §3). Tiền tố Cozy: chạy song song WordlyColors cũ tới Phase 2.
+// UI Cozy Journey (spec 2026-12-28 §3). Tiền tố Cozy; bảng màu cũ đã bỏ ở Phase 2 lát F.
 
 import SwiftUI
 

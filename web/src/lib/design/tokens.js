@@ -105,7 +105,7 @@ function swiftRgb(hex) {
 export function renderSwift(t) {
   const L = [];
   L.push(`// ${HEADER_NOTE}`);
-  L.push("// UI Cozy Journey (spec 2026-12-28 §3). Tiền tố Cozy: chạy song song WordlyColors cũ tới Phase 2.");
+  L.push("// UI Cozy Journey (spec 2026-12-28 §3). Tiền tố Cozy; bảng màu cũ đã bỏ ở Phase 2 lát F.");
   L.push("");
   L.push("import SwiftUI");
   L.push("");
