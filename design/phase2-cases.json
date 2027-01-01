@@ -1,5 +1,5 @@
 {
-  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift). Lát E: `paywallCopy` (pro-ui.test.mjs / ProTests.swift) — câu chữ chủ dự án duyệt 01/01/2027.",
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift). Lát E: `paywallCopy` (pro-ui.test.mjs / ProTests.swift) — câu chữ chủ dự án duyệt 01/01/2027. Lát F: `goalGate` (journey-goal.test.mjs / JourneyGoalTests.swift), `onboarding` thứ tự màn (onboarding.test.mjs / OnboardingTests.swift), `webGate` (chỉ web).",
   "journeyGoals": [
     "study",
     "work",
@@ -1294,6 +1294,271 @@
         "free": "6 theme",
         "pro": "Tất cả + ảnh, màu riêng",
         "ios": true
+      }
+    ]
+  },
+  "goalGate": [
+    {
+      "$comment": "Chưa tải được hồ sơ (lỗi mạng) → không chặn",
+      "profile": null,
+      "needed": false
+    },
+    {
+      "$comment": "Người mới: hồ sơ chưa có mục tiêu",
+      "profile": {
+        "journey_goal": null
+      },
+      "needed": true
+    },
+    {
+      "$comment": "Người dùng cũ: hiện một lần (giá trị đoán sẵn từ learning_goal)",
+      "profile": {
+        "journey_goal": null,
+        "learning_goal": "ielts"
+      },
+      "needed": true
+    },
+    {
+      "$comment": "Đã chọn rồi → không hiện nữa",
+      "profile": {
+        "journey_goal": "work"
+      },
+      "needed": false
+    },
+    {
+      "$comment": "Giá trị lạ coi như chưa chọn",
+      "profile": {
+        "journey_goal": "space"
+      },
+      "needed": true
+    }
+  ],
+  "onboarding": {
+    "$comment": "Thứ tự màn (spec §4.1): [bắt cập nhật] → 4 màn giới thiệu → đăng nhập → Điều khoản (nếu lên bản mới) → Chọn mục tiêu → SetupFlow 3 bước → Dịch. terms: checking | prompt | ok.",
+    "cases": [
+      {
+        "$comment": "Bắt cập nhật chặn trước mọi thứ",
+        "state": {
+          "forceUpdate": true,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "forceUpdate"
+      },
+      {
+        "$comment": "Đang khôi phục phiên đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": true,
+          "signedIn": false,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "splash"
+      },
+      {
+        "$comment": "Cài mới, chưa đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": false,
+          "introSeen": false,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "intro"
+      },
+      {
+        "$comment": "Đã xem giới thiệu, chưa đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": false,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "auth"
+      },
+      {
+        "$comment": "Đang kiểm Điều khoản lần đầu trên máy",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "checking",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "splash"
+      },
+      {
+        "$comment": "Điều khoản trước mục tiêu",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "prompt",
+          "goalNeeded": true,
+          "setupNeeded": true
+        },
+        "screen": "terms"
+      },
+      {
+        "$comment": "Mục tiêu trước SetupFlow",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": true
+        },
+        "screen": "goal"
+      },
+      {
+        "$comment": "Đã có mục tiêu, tài khoản mới chưa có từ → SetupFlow",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": true
+        },
+        "screen": "setup"
+      },
+      {
+        "$comment": "Xong hết → Dịch",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "main"
+      },
+      {
+        "$comment": "Cập nhật từ bản cũ, đăng nhập sẵn: không bắt xem giới thiệu, chỉ chọn mục tiêu",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": false,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "goal"
+      }
+    ]
+  },
+  "webGate": {
+    "$comment": "Web: sau đăng nhập, GET /api/profile → cổng nào hiện. Khách / lỗi mạng / trang đăng nhập + pháp lý → không chặn.",
+    "cases": [
+      {
+        "$comment": "Khách hoặc lỗi mạng",
+        "response": null,
+        "path": "/",
+        "step": "none"
+      },
+      {
+        "$comment": "Trang đăng nhập không chặn",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 1
+        },
+        "path": "/login",
+        "step": "none"
+      },
+      {
+        "$comment": "Trang pháp lý phải đọc được",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 2
+        },
+        "path": "/terms",
+        "step": "none"
+      },
+      {
+        "$comment": "Điều khoản lên bản mới: hỏi trước mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 2
+        },
+        "path": "/",
+        "step": "terms"
+      },
+      {
+        "$comment": "Chưa ghi đồng ý lần nào: tự ghi, sang mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": null,
+            "journey_goal": null
+          },
+          "terms_current_version": 1
+        },
+        "path": "/",
+        "step": "goal"
+      },
+      {
+        "$comment": "Người dùng cũ chưa chọn mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null,
+            "learning_goal": "business"
+          },
+          "terms_current_version": 1
+        },
+        "path": "/vocabulary",
+        "step": "goal"
+      },
+      {
+        "$comment": "Xong hết",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": "daily"
+          },
+          "terms_current_version": 1
+        },
+        "path": "/",
+        "step": "none"
+      },
+      {
+        "$comment": "Server không báo phiên bản Điều khoản: không khoá, vẫn hỏi mục tiêu",
+        "response": {
+          "profile": {
+            "journey_goal": null
+          }
+        },
+        "path": "/",
+        "step": "goal"
       }
     ]
   }

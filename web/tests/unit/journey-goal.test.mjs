@@ -61,3 +61,7 @@ test("validateProfileUpdate: app iOS cũ không gửi journey_goal → không đ
   const r = validateProfileUpdate({ name: "An" });
   assert.equal("journey_goal" in r.updates, false);
 });
+
+test("goalGateNeeded theo bảng chung (lát F)", () => {
+  for (const c of cases.goalGate) assert.equal(goalGateNeeded(c.profile), c.needed, c.$comment);
+});
