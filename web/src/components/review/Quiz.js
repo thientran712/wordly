@@ -4,176 +4,28 @@
 // kết quả. Mỗi lựa chọn được chấm ngay (POST /api/quiz/check); câu cuối nộp
 // cả bài (POST /api/quiz) để server chấm lại và hẹn ôn từ sai.
 // Đáp án đúng KHÔNG có trong câu hỏi client nhận — chỉ biết sau khi đã chọn.
+// State + API ở useQuiz (dùng chung với Quiz Cozy, components/v2/review/QuizCozy.js).
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Check, X, Loader2, CircleCheck, Circle, AlertTriangle, Bookmark } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { trackEvent } from "@/lib/analytics";
 import {
-  createSession, currentQuestion, pickOption, recordCheck, recordCheckFailed,
-  isChecking, shouldAutoAdvance, advance, nextLabel, retryWrong, wrongCount,
-  quizStartOutcome, readQuizMode, writeQuizMode, QUIZ_MODES,
+  currentQuestion, isChecking, nextLabel, wrongCount, QUIZ_MODES,
 } from "@/lib/learning/quiz-session";
+import { useQuiz } from "./useQuiz";
 
 const MODE_COPY = {
   en_to_vi: { title: "Anh → Việt", subtitle: "Xem từ tiếng Anh, chọn nghĩa đúng" },
   vi_to_en: { title: "Việt → Anh", subtitle: "Xem nghĩa, chọn từ tiếng Anh đúng" },
 };
-const AUTO_ADVANCE_MS = 800;
-const SUBMIT_ERROR = "Chưa nộp được bài — kiểm tra mạng rồi thử lại.";
-
-// Chế độ lần trước nằm ở localStorage: đọc qua useSyncExternalStore để bản
-// render trên server (mặc định) và trên trình duyệt không lệch nhau.
-const noSubscribe = () => () => {};
-const storedModeSnapshot = () => readQuizMode(window.localStorage);
-const defaultModeSnapshot = () => QUIZ_MODES[0];
-
-async function readJson(res) {
-  try {
-    return await res.json();
-  } catch {
-    return {};
-  }
-}
 
 export default function Quiz({ onSessionChange }) {
-  const storedMode = useSyncExternalStore(noSubscribe, storedModeSnapshot, defaultModeSnapshot);
-  const [chosenMode, setChosenMode] = useState(null);
-  const mode = chosenMode ?? storedMode;
-
-  const [phase, setPhase] = useState("setup"); // setup | playing | submitting | done
-  const [session, setSession] = useState(() => createSession([]));
-  const sessionRef = useRef(session);
-  const [result, setResult] = useState(null);
-  const [finished, setFinished] = useState([]); // câu của lượt vừa nộp
-  const [requeued, setRequeued] = useState(0);
-  const [error, setError] = useState(null);
-  const [needsWords, setNeedsWords] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const startedAt = useRef(null);
-  const timer = useRef(null);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const commit = (next) => {
-    sessionRef.current = next;
-    setSession(next);
-  };
-
-  const chooseMode = (m) => {
-    setChosenMode(m);
-    writeQuizMode(window.localStorage, m);
-  };
-
-  const begin = (next) => {
-    clearTimeout(timer.current);
-    commit(next);
-    setResult(null);
-    setError(null);
-    startedAt.current = Date.now();
-    setPhase("playing");
-    onSessionChange?.(true);
-  };
-
-  const start = async () => {
-    if (loading) return;
-    setLoading(true);
-    setError(null);
-    setNeedsWords(false);
-    try {
-      const res = await fetch(`/api/quiz?${new URLSearchParams({ mode, count: "10", source: "saved" })}`);
-      const outcome = quizStartOutcome(res.status, await readJson(res));
-      if (outcome.questions) {
-        begin(createSession(outcome.questions));
-        trackEvent("quiz_start", { mode, count: outcome.questions.length });
-        return;
-      }
-      setError(outcome.error);
-      setNeedsWords(outcome.needsWords);
-      setPhase("setup");
-      onSessionChange?.(false);
-    } catch {
-      setError("Có lỗi xảy ra, vui lòng thử lại.");
-      setPhase("setup");
-      onSessionChange?.(false);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const submit = async (done) => {
-    setPhase("submitting");
-    try {
-      const res = await fetch("/api/quiz", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          answers: done.answers,
-          mode,
-          duration_ms: startedAt.current ? Date.now() - startedAt.current : null,
-        }),
-      });
-      const d = await readJson(res);
-      if (!res.ok || !d.result) throw new Error("submit failed");
-      setResult(d.result);
-      setRequeued(d.requeued_words || 0);
-      setFinished(done.questions);
-      setPhase("done");
-      onSessionChange?.(false);
-      trackEvent("quiz_complete", { mode, percent: d.result.percent });
-    } catch {
-      setError(SUBMIT_ERROR);
-      setPhase("playing");
-    }
-  };
-
-  // fromId: lần tự sang câu chỉ chạy nếu người học chưa tự bấm "Tiếp"
-  const next = (fromId) => {
-    const s = sessionRef.current;
-    if (fromId && currentQuestion(s)?.id !== fromId) return;
-    clearTimeout(timer.current);
-    const { session: moved, submit: shouldSubmit } = advance(s);
-    commit(moved);
-    if (shouldSubmit) {
-      setError(null);
-      submit(moved);
-    }
-  };
-
-  const pick = (option) => {
-    const q = currentQuestion(sessionRef.current);
-    if (!q || sessionRef.current.picked !== null) return;
-    commit(pickOption(sessionRef.current, option));
-    fetch("/api/quiz/check", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ word_id: q.word_id, mode, given: option }),
-    })
-      .then(async (res) => {
-        const d = await readJson(res);
-        if (!res.ok || typeof d.correct !== "boolean") throw new Error("check failed");
-        commit(recordCheck(sessionRef.current, q.id, d));
-        if (shouldAutoAdvance(sessionRef.current)) {
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => next(q.id), AUTO_ADVANCE_MS);
-        }
-      })
-      .catch(() => {
-        // Không chặn làm bài khi chấm-ngay lỗi mạng: vẫn nộp được cả bài
-        commit(recordCheckFailed(sessionRef.current, q.id));
-      });
-  };
-
-  const restart = () => {
-    clearTimeout(timer.current);
-    setPhase("setup");
-    setResult(null);
-    setError(null);
-    onSessionChange?.(false);
-  };
+  const {
+    mode, chooseMode, phase, session, result, finished, requeued, error, needsWords, loading,
+    start, pick, next, restart, retryWrongWords,
+  } = useQuiz({ onSessionChange });
 
   if (phase === "done" && result) {
     return (
@@ -182,7 +34,7 @@ export default function Quiz({ onSessionChange }) {
         questions={finished}
         requeued={requeued}
         loading={loading}
-        onRetryWrong={() => begin(retryWrong(finished, result))}
+        onRetryWrong={retryWrongWords}
         onNewRound={start}
         onChangeMode={restart}
       />

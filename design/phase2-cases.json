@@ -1,5 +1,5 @@
 {
-  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh.",
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh.",
   "journeyGoals": [
     "study",
     "work",
@@ -400,6 +400,444 @@
         "text": "go",
         "direction": "EN→VI",
         "translated": "đi"
+      }
+    ]
+  },
+  "notebook": {
+    "$comment": "Sổ từ (lát C). now = 12:00 giờ VN 10/01/2027. Ngày tính theo giờ VN. Đến hạn: due_at trống hoặc rơi vào hôm nay/trước đó. Nhớ chắc: review_count ≥ 4 và không relearning. Mới lưu: lưu trong 7 ngày (hôm nay lùi 6). Tìm: không phân biệt hoa thường, dấu, khoảng trắng hai đầu; khớp từ hoặc nghĩa. Nhóm: due_at trống trước rồi tăng dần, bằng nhau giữ thứ tự vào.",
+    "now": "2027-01-10T05:00:00Z",
+    "words": [
+      {
+        "id": "w1",
+        "source_text": "apple",
+        "translated_text": "quả táo",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-09T03:00:00Z",
+        "is_saved": true,
+        "due_at": null,
+        "state": "new",
+        "review_count": 0
+      },
+      {
+        "id": "w6",
+        "source_text": "fable",
+        "translated_text": "truyện ngụ ngôn",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-03T18:00:00Z",
+        "is_saved": true,
+        "due_at": "2026-12-31T00:00:00Z",
+        "state": "review",
+        "review_count": 6
+      },
+      {
+        "id": "w7",
+        "source_text": "gap",
+        "translated_text": "khoảng trống",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-03T16:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-02-09T05:00:00Z",
+        "state": "review",
+        "review_count": 2
+      },
+      {
+        "id": "w2",
+        "source_text": "Bridge",
+        "translated_text": "cây cầu",
+        "direction": "EN→VI",
+        "saved_at": "2026-12-20T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-10T16:30:00Z",
+        "state": "review",
+        "review_count": 1
+      },
+      {
+        "id": "w3",
+        "source_text": "cấu trúc",
+        "translated_text": "structure",
+        "direction": "VI→EN",
+        "saved_at": "2026-12-01T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-10T17:30:00Z",
+        "state": "learning",
+        "review_count": 1
+      },
+      {
+        "id": "w4",
+        "source_text": "delight",
+        "translated_text": "niềm vui",
+        "direction": "EN→VI",
+        "saved_at": "2026-11-01T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-22T02:00:00Z",
+        "state": "review",
+        "review_count": 4
+      },
+      {
+        "id": "w5",
+        "source_text": "eager",
+        "translated_text": "háo hức",
+        "direction": "EN→VI",
+        "saved_at": "2026-10-15T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-11T05:00:00Z",
+        "state": "relearning",
+        "review_count": 5
+      }
+    ],
+    "pinnedIds": [
+      "w4",
+      "khong-con"
+    ],
+    "chips": [
+      {
+        "key": "all",
+        "label": "Tất cả"
+      },
+      {
+        "key": "due",
+        "label": "Đến hạn"
+      },
+      {
+        "key": "recent",
+        "label": "Mới lưu"
+      },
+      {
+        "key": "reminded",
+        "label": "Đã nhắc 7 ngày"
+      },
+      {
+        "key": "pinned",
+        "label": "Đã ghim"
+      }
+    ],
+    "filter": [
+      {
+        "chip": "all",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "due",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w2"
+        ]
+      },
+      {
+        "chip": "recent",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6"
+        ]
+      },
+      {
+        "chip": "pinned",
+        "query": "",
+        "ids": [
+          "w4"
+        ]
+      },
+      {
+        "chip": "lạ",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "  CAU ",
+        "ids": [
+          "w2",
+          "w3"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "struct",
+        "ids": [
+          "w3"
+        ]
+      },
+      {
+        "chip": "due",
+        "query": "bri",
+        "ids": [
+          "w2"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "   ",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "khoang trong",
+        "ids": [
+          "w7"
+        ]
+      }
+    ],
+    "dueCount": 3,
+    "groups": [
+      {
+        "key": "upcoming",
+        "title": "Sắp được nhắn để ôn",
+        "ids": [
+          "w1",
+          "w2",
+          "w3",
+          "w5",
+          "w7"
+        ]
+      },
+      {
+        "key": "mastered",
+        "title": "Đã nhớ chắc",
+        "ids": [
+          "w6",
+          "w4"
+        ]
+      }
+    ],
+    "groupsOnlyMastered": {
+      "ids": [
+        "w4"
+      ],
+      "groups": [
+        {
+          "key": "mastered",
+          "title": "Đã nhớ chắc",
+          "ids": [
+            "w4"
+          ]
+        }
+      ]
+    },
+    "nextReview": [
+      {
+        "due_at": null,
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2026-12-31T00:00:00Z",
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2027-01-10T16:30:00Z",
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2027-01-10T17:30:00Z",
+        "label": "sau 1 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "2027-01-22T02:00:00Z",
+        "label": "sau 12 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "2027-02-09T05:00:00Z",
+        "label": "sau 30 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "không phải ngày",
+        "label": null,
+        "tone": null
+      }
+    ],
+    "reminded": {
+      "items": [
+        {
+          "id": "r1",
+          "word": "Apple",
+          "meaning": "quả táo",
+          "source": "push",
+          "shown_at": "2027-01-10T01:00:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r2",
+          "word": "apple.",
+          "meaning": "quả táo",
+          "source": "widget",
+          "shown_at": "2027-01-09T01:00:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r3",
+          "word": "bridge",
+          "meaning": "cây cầu",
+          "source": "push",
+          "shown_at": "2027-01-04T00:00:00Z",
+          "entry_type": "bank"
+        },
+        {
+          "id": "r4",
+          "word": "old",
+          "meaning": "cũ",
+          "source": "push",
+          "shown_at": "2027-01-03T16:59:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r5",
+          "word": "hay lắm",
+          "meaning": "",
+          "source": "push",
+          "shown_at": "2027-01-10T02:00:00Z",
+          "entry_type": "journal_entries"
+        },
+        {
+          "id": "r6",
+          "word": "mail",
+          "meaning": "thư",
+          "source": "email",
+          "shown_at": "2027-01-10T02:00:00Z",
+          "entry_type": "translate_history"
+        }
+      ],
+      "words": [
+        "Apple",
+        "bridge"
+      ]
+    },
+    "quickQuiz": [
+      {
+        "count": 0,
+        "enabled": false
+      },
+      {
+        "count": 3,
+        "enabled": false
+      },
+      {
+        "count": 4,
+        "enabled": true
+      },
+      {
+        "count": 30,
+        "enabled": true
+      }
+    ],
+    "tabs": [
+      {
+        "key": "mine",
+        "label": "Từ của tôi"
+      },
+      {
+        "key": "bank",
+        "label": "Kho từ"
+      },
+      {
+        "key": "phrases",
+        "label": "Câu hay"
+      }
+    ],
+    "view": [
+      {
+        "tab": null,
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "mine",
+        "chip": "due",
+        "view": {
+          "tab": "mine",
+          "chip": "due"
+        }
+      },
+      {
+        "tab": "saved",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "reminded",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "reminded"
+        }
+      },
+      {
+        "tab": "new",
+        "chip": null,
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "bank",
+        "chip": "due",
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "journal",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "phrases",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "lạ",
+        "chip": "lạ",
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
       }
     ]
   }

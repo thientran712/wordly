@@ -13,3 +13,6 @@ export function parseHistoryQuery(searchParams) {
   const offset = Number.isNaN(rawOffset) ? 0 : Math.max(rawOffset, 0);
   return { limit, offset, savedOnly };
 }
+
+// Cột trả về — kèm lịch ôn (due_at, state, review_count) cho Sổ từ Cozy (Phase 2 lát C).
+export const HISTORY_FIELDS = "id, source_text, translated_text, direction, saved_at, is_saved, due_at, state, review_count";

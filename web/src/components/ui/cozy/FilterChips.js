@@ -1,10 +1,23 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 // Hàng chip lọc (spec §3.5, mockup .fchips). Mỗi chip là nút bật/tắt
 // (aria-pressed); chỉ một chip được chọn.
 export default function FilterChips({ options, value, onChange, label }) {
+  // Chip đang chọn nằm ngoài khung (vd. mở thẳng ?chip=reminded trên điện thoại) → cuộn ngang tới nó.
+  const rowRef = useRef(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const on = row?.querySelector('[aria-pressed="true"]');
+    if (!row || !on) return;
+    const left = on.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + on.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = Math.max(0, left - 16);
+    }
+  }, [value]);
   return (
-    <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto pb-1.5">
+    <div ref={rowRef} role="group" aria-label={label} className="flex gap-2 overflow-x-auto pb-1.5">
       {options.map((o) => {
         const on = o.value === value;
         return (

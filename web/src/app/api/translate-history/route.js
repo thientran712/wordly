@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserFast } from "@/lib/auth/get-user-fast";
 import { clearAllTargets } from "@/lib/learning/history-delete";
-import { parseHistoryQuery } from "@/lib/learning/history-query";
+import { HISTORY_FIELDS, parseHistoryQuery } from "@/lib/learning/history-query";
 import { resolveSaveLimit, saveLimitResponse } from "@/lib/billing/enforce";
 import { billingForRequest } from "@/lib/billing/request";
 import { dbErrorResponse } from "@/lib/security/db-error";
@@ -92,7 +92,7 @@ export async function GET(request) {
   // Fetch limit+1 to know if there are more rows without a separate count query.
   let query = supabase
     .from("translate_history")
-    .select("id, source_text, translated_text, direction, saved_at, is_saved")
+    .select(HISTORY_FIELDS)
     .eq("user_id", user.id)
     .is("deleted_at", null);
   if (savedOnly) query = query.eq("is_saved", true);
