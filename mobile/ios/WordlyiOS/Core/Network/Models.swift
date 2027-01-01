@@ -95,6 +95,10 @@ struct TranslateHistoryEntry: Codable, Identifiable, Equatable {
     let direction: String
     let savedAt: String
     var isSaved: Bool?
+    /// Lịch ôn (Sổ từ Cozy, Phase 2 lát C) — API cũ không có thì nil.
+    var dueAt: String? = nil
+    var state: String? = nil
+    var reviewCount: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -103,6 +107,9 @@ struct TranslateHistoryEntry: Codable, Identifiable, Equatable {
         case direction
         case savedAt = "saved_at"
         case isSaved = "is_saved"
+        case dueAt = "due_at"
+        case state
+        case reviewCount = "review_count"
     }
 
     var savedDate: Date {
