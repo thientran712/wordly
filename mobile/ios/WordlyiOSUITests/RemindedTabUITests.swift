@@ -8,10 +8,12 @@ final class RemindedTabUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "vocab"]
         app.launch()
 
-        let tab = app.buttons["Đã nhắc"]
+        // Phase 2 UI Cozy: "Đã nhắc" thành chip "Đã nhắc 7 ngày" trong Sổ từ › Từ của tôi.
+        // Thứ tự chip theo spec §4.4 ⑨ đã duyệt (Tất cả / Đến hạn / Mới lưu / Đã nhắc 7 ngày / Đã ghim),
+        // thay cho "Đã nhắc đứng đầu" (13/10/2026) — chủ dự án duyệt đổi kỳ vọng này 01/01/2027.
+        let tab = app.buttons["Đã nhắc 7 ngày"]
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
-        // "Đã nhắc" là tab con đầu tiên (bên trái "Đã lưu")
-        XCTAssertLessThan(tab.frame.minX, app.buttons["Đã lưu"].frame.minX)
+        XCTAssertGreaterThan(tab.frame.minX, app.buttons["Tất cả"].frame.minX)
         tab.tap()
 
         XCTAssertTrue(app.staticTexts["Hôm nay"].waitForExistence(timeout: 5))
