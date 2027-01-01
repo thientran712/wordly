@@ -15,7 +15,9 @@ import DeleteAccountModal from "@/components/profile/DeleteAccountModal";
 import { useProfileHub } from "@/components/profile/useProfileHub";
 import { buttonVariant } from "@/lib/design/variants";
 import { OPEN_CONSENT_EVENT } from "@/lib/privacy/analytics-consent";
-import { canChangePassword, deletionMode, proCardState } from "@/lib/profile/hub";
+import { canChangePassword, deletionMode } from "@/lib/profile/hub";
+import { proCardState } from "@/lib/billing/pro-card";
+import { proCardText } from "@/lib/billing/pro-view";
 import { goalSummary, idCard } from "@/lib/profile/me";
 import { ROUTES } from "@/lib/routes";
 import { VOICE_OPTIONS } from "@/lib/ui/voice";
@@ -109,25 +111,28 @@ export default function MeScreen() {
 
 const proLink = buttonVariant({ tone: "butter", block: true });
 
+// Thẻ Pro (spec §5.5): free / đang Pro (+ nguồn gói) / sắp hết / Apple lỗi trừ tiền / đã hết hạn.
 function ProCard({ pro }) {
-  const isPro = pro.kind === "pro";
+  const t = proCardText(pro);
+  const alert = pro.kind === "grace" || pro.kind === "expired";
+  const tint = pro.kind === "pro" ? "var(--cz-card)" : alert ? "var(--cz-coral-100)" : "var(--cz-butter-100)";
+  const showBig = t.action === "upgrade" || (t.action === "renew" && pro.kind === "expired");
   return (
-    <Card className="flex flex-col gap-3" style={{ background: isPro ? "var(--cz-card)" : "var(--cz-butter-100)" }}>
+    <Card className="flex flex-col gap-3" style={{ background: tint }}>
       <div className="flex items-center gap-3">
-        <Icon name="k-crown" size={40} />
+        <Icon name={alert ? "k-warning" : "k-crown"} size={40} />
         <div className="flex-1 min-w-0">
           <p className="flex items-center gap-2 cz-text-title-3">Wordly Pro <ProBadge size="sm" /></p>
-          <p className="cz-text-body-soft" style={{ color: "var(--cz-ink-soft)" }}>
-            {isPro ? (pro.until ? `Đang dùng Pro đến ${pro.until}` : "Đang dùng Pro") : "Dịch ảnh, giọng nói không giới hạn"}
-          </p>
-          {pro.soon && <p className="cz-text-body-soft font-extrabold" style={{ color: "var(--cz-coral-600)" }}>{pro.soon}</p>}
+          <p className="cz-text-body-soft" style={{ color: alert ? "var(--cz-ink)" : "var(--cz-ink-soft)" }}>{t.line}</p>
+          {t.note && <p className="cz-text-body-soft" style={{ color: "var(--cz-ink-soft)" }}>{t.note}</p>}
+          {t.warn && <p className="cz-text-body-soft font-extrabold" style={{ color: "var(--cz-coral-600)" }}>{t.warn}</p>}
         </div>
-        {isPro && pro.renew && (
+        {t.action === "renew" && !showBig && (
           <Link href={ROUTES.pro} className="cz-text-action shrink-0" style={{ color: "var(--cz-leaf-700)" }}>Gia hạn</Link>
         )}
       </div>
-      {!isPro && (
-        <Link href={ROUTES.pro} className={proLink.className} style={proLink.style}>Xem gói Pro</Link>
+      {showBig && (
+        <Link href={ROUTES.pro} className={proLink.className} style={proLink.style}>{t.action === "upgrade" ? "Xem gói Pro" : "Gia hạn Pro"}</Link>
       )}
     </Card>
   );
