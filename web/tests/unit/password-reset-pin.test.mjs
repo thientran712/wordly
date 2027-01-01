@@ -20,10 +20,10 @@ test("passwordLengthError: đăng ký kiểm ≥ 8 phía client trước khi g�
 });
 
 test("form đăng ký + trang đặt lại mật khẩu dùng chung luật độ dài; đăng nhập KHÔNG chặn (tài khoản cũ 6-7 ký tự)", () => {
-  const form = src("components/auth/AuthForm.js");
+  const form = src("components/auth/useAuthForm.js"); // logic tách khỏi AuthForm (lát F)
   assert.match(form, /passwordLengthError\(password\)/);
   assert.doesNotMatch(form, /minLength=\{6\}/);
-  const reset = src("app/(auth)/reset-password/page.js");
+  const reset = src("components/auth/useResetPassword.js");
   assert.match(reset, /newPasswordError\(password, confirm\)/);
   assert.doesNotMatch(reset, /length < 6/);
   const change = src("components/profile/ChangePasswordModal.js");
@@ -32,7 +32,7 @@ test("form đăng ký + trang đặt lại mật khẩu dùng chung luật độ
 });
 
 test("quên mật khẩu: nhập mã 6 số (email chỉ có mã), không chờ bấm link", () => {
-  const s = src("app/(auth)/forgot-password/page.js");
+  const s = src("components/auth/useForgotPassword.js") + src("components/auth/ForgotPasswordV1.js");
   assert.match(s, /verifyOtp\(\{[^}]*type:\s*"recovery"/);
   assert.match(s, /updateUser\(\{\s*password/);
   assert.match(s, /Gửi mã xác nhận/);

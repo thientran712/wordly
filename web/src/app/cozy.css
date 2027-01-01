@@ -116,3 +116,9 @@
 div.cz-setting-row { cursor: default; }
 a.cz-setting-row:hover,
 button.cz-setting-row:hover { background: var(--cz-bg); }
+
+/* Ô nhập màn auth Cozy: viền lá khi focus (thay khung vuông :focus-visible chung). */
+.cz-auth-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cz-leaf-600), 0 0 0 3px var(--cz-leaf-100) !important;
+}
