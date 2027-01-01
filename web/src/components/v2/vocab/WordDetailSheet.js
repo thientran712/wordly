@@ -7,9 +7,10 @@ import Icon from "@/components/ui/cozy/Icon";
 import IconButton from "@/components/ui/cozy/IconButton";
 import MemoryBar from "@/components/ui/cozy/MemoryBar";
 import { Meanings } from "@/components/v2/translate/WordCard";
-import { speak } from "@/components/home/useTranslate";
+import { speak } from "@/lib/ui/speak";
+import { entrySpeakLang } from "@/lib/ui/voice";
 import { lookupWord } from "@/lib/ai/dictionary-client";
-import { canLookUpEntry, speakLangOf } from "@/lib/learning/vocabulary";
+import { canLookUpEntry } from "@/lib/learning/vocabulary";
 import { ReviewTag } from "./WordRow";
 
 const RATINGS = [
@@ -77,7 +78,7 @@ export default function WordDetailSheet({ word, personal, now, pinned, canPin, o
           </h2>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <IconButton icon="k-speaker" label="Phát âm" onClick={() => speak(text, speakLangOf(current))} />
+          <IconButton icon="k-speaker" label="Phát âm" onClick={() => speak(text, entrySpeakLang(current))} />
           <IconButton icon="k-copy" label="Sao chép" onClick={copy} />
           {canPin && (
             <CozyButton tone={pinned ? "sky" : "white"} icon="k-pin" loading={busy === "pin"} onClick={pin} aria-pressed={pinned}>

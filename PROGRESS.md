@@ -3,6 +3,21 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát C (Ôn tập + Sổ từ ⑦⑨): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Chủ dự án duyệt ảnh A+B** ("Đã duyệt, làm lát C luôn đi") và **duyệt đổi kỳ vọng `RemindedTabUITests`** (chip "Đã nhắc 7 ngày" đứng sau "Tất cả", commit riêng `64e9da2`).
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-c/` (1280 + 390, `test1@`, `UI_V2=all`: Ôn tập, quiz, Sổ từ, lọc Đến hạn, tìm không dấu, Đã nhắc, chi tiết + đánh giá, xoá/hoàn tác, Kho từ, Câu hay, trống) và `ios-c/` (`Wordly-Test`).
+- **Web:** `430894a` logic thuần `lib/learning/notebook.js` (`vocabFilter`, `dueCount`, `vocabGroups`, `nextReviewLabel`, `notebookView`) + `remindedWithin7Days`, bảng ca `design/phase2-cases.json › notebook`; `GET /api/translate-history` trả thêm `due_at, state, review_count` (chỉ thêm trường). `a1d5d1d` tách `useQuiz` (JSX v1 giữ). `81433b1` `components/v2/review` (Ôn tập + `QuizCozy`) và `components/v2/vocab` (Sổ từ, chi tiết, đánh giá qua `PATCH /api/learning/schedule` có sẵn, xoá 6 giây hoàn tác). `/review?tab=journal` → `/vocabulary?tab=phrases` khi v2.
+- **iOS:** `1ee9950` `NotebookLogic` (cùng bảng ca, 8 test). `6560bd0` `ReviewCozyView`, `NotebookView` (+ sheet chi tiết), `QuizView` vẽ lại (VM không đổi), `APIClient.rateWord`. Xoá `ReviewHubView`; `VocabularyHubView`/`RemindedWordsView` chỉ còn view model.
+- **Sửa lỗi phát hiện khi test:** `CozyPulse` dùng `withAnimation(repeatForever)` → rò animation ra cả sheet, app không bao giờ "idle" (XCUITest chờ 60 giây mỗi thao tác, toast hoàn tác hết hạn trước khi kiểm). Chuyển sang `.animation(_, value:)` gắn phạm vi view.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - "Ôn từ đã được nhắc" mở **cùng quiz** như "Ôn nhanh" (lọc theo từ đã nhắc cần tham số mới ở `/api/quiz` → để Phase 3 cùng hộp thư).
+  - Kho từ / Câu hay dùng lại component cũ trong khung Cozy (web `NewWords`/`Journal`, iOS `TopicVocabularyView`/`JournalView`). Sheet Lịch sử iOS vẫn là `HistoryView` cũ.
+  - Chip "Đã nhắc 7 ngày" gồm cả từ kho (bấm mở xem, không đánh giá được). Chip "Theo tình huống" để Phase 4.
+- **UI test iOS chỉ đổi đường đi:** `NewWordsScreen` ("Kho từ"), `AppStoreScreenshot` (test03/04), `WidgetDeepLink` ("Từ của tôi", nhãn Nghĩa không phân biệt hoa thường), `QuizSession` (bấm "Ôn nhanh 10 câu"), `KeyboardDismiss` (Sổ từ › Câu hay; "Từ đã lưu (" không phân biệt hoa thường), `SavedWordSheet` (nhắm hàng Sổ từ, không phải thẻ widget). Mới: `NotebookCozyUITests` (5).
+- **Bằng chứng (web):** `npm test` 1165/1165; eslint file sửa 0 lỗi; `next build` "Compiled successfully"; bản build thật + `test1@` Bearer: API có 3 trường lịch ôn, "Nhớ rồi" → "sau 14 ngày", xoá → Hoàn tác khôi phục (đối chiếu DB), quiz chơi + nộp được. Ghi chú: script quiz đổi lịch ôn dữ liệu local của `test1@`.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 469 test: 467 đạt, 2 fail (`KeyboardDismiss`, `SavedWordSheet` — đường đi/nhãn viết hoa) → sửa, chạy lại đạt cùng `WidgetDeepLink` + `NotebookCozy` (11/11).
+
 ### 01/01/2027 — UI Cozy Phase 2 lát B (màn Dịch ①②③): XONG, **CHỜ DUYỆT ẢNH A+B** (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
 - **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/` — `web/` (1280 + iPhone 13 390×844, đã đăng nhập `test1@` và khách, `UI_V2=all`), `ios/` (`Wordly-Test`: 5 tab, máy tối vẫn sáng, Dịch Free còn lượt / hết lượt ảnh-giọng / Pro / thẻ từ / sheet Lịch sử).
@@ -19,7 +34,7 @@
 - **Bằng chứng (web):** `npm test` 1156/1156; eslint toàn repo 0 lỗi (2 cảnh báo `<img>` có từ trước); `next build` "Compiled successfully"; chạy bản build thật `UI_V2=all` + Supabase local, đăng nhập Bearer `test1@`, dịch câu/từ thật (dùng 3 khoá DeepL/Gemini/Groq từ `.env.local`, vài lượt).
 - **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 456 test: 455 đạt, 1 fail (`AppStoreScreenshotTests.test01Translate` bấm thanh điều hướng đã bỏ) → sửa đường đi, chạy lại đạt.
 - **Ghi chú test:** `RemindedTabUITests` **fail nếu chạy trong 0h–1h sáng** (dữ liệu mẫu "cách đây 1 giờ" rơi sang hôm qua → 'resilient' 2 dòng) — có từ trước, không do Cozy; chạy lại sau 1h đạt.
-- **Việc tiếp:** chủ dự án duyệt ảnh A+B → sửa theo góp ý → lát C (Ôn tập + Sổ từ).
+- **Việc tiếp:** xem mục lát C.
 
 ### 31/12/2026–01/01/2027 — UI Cozy Phase 2 lát A (vỏ 5 tab + mục tiêu): XONG (nhánh web `feat/ui-cozy-p2-web`, iOS `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2-web`, `../wordly-wt/ui-cozy-p2-ios`; chưa push)
 
