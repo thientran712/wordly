@@ -102,14 +102,8 @@ final class ProTests: XCTestCase {
 
     // MARK: Paywall đúng ngữ cảnh — nói rõ đang chặn gì
 
-    func testPaywallReasonHeadlines() {
-        XCTAssertEqual(PaywallReason.limit(.savedWords, 30).headline, "Bạn đã lưu đủ 30 từ")
-        XCTAssertEqual(PaywallReason.limit(.advancedTranslate, 5).headline, "Hết 5 lượt dịch nâng cao hôm nay")
-        XCTAssertEqual(PaywallReason.limit(.dictionary, 5).headline, "Hết 5 lượt tra từ mới hôm nay")
-        XCTAssertEqual(PaywallReason.limit(.pushSlots, 1).headline, "Thêm khung giờ nhắc ôn với Pro")
-        XCTAssertEqual(PaywallReason.limit(.image, 1).headline, "Hết lượt dịch ảnh miễn phí hôm nay")
-        XCTAssertEqual(PaywallReason.limit(.voice, 1).headline, "Hết lượt dịch giọng nói miễn phí hôm nay")
-        XCTAssertEqual(PaywallReason.theme.headline, "Mở khoá toàn bộ theme")
+    // Tiêu đề: bảng ca chung ở ProCardTests.testPaywallHeadlinesMatchSharedTable (duyệt 01/01/2027)
+    func testPaywallUnsaveHint() {
         XCTAssertTrue(PaywallReason.limit(.savedWords, 30).offersUnsaveHint, "đủ 30 từ → gợi ý bỏ lưu bớt, không xoá gì")
         XCTAssertFalse(PaywallReason.theme.offersUnsaveHint)
     }
