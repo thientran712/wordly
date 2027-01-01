@@ -355,7 +355,7 @@ struct SpeakTimerSheet: View {
                         Button { tts.toggle(w.word) } label: {
                             Image(systemName: "speaker.wave.2.fill").foregroundStyle(WordlyColors.electric)
                         }
-                        .speakLocked(tts, text: w.word, lang: "en-US")
+                        .speakLocked(tts, text: w.word, lang: "en")
                         .accessibilityLabel("Phát âm")
                     }
                     if let vi = w.meaningVi { Text(vi).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(WordlyColors.grass) }

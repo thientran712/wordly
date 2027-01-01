@@ -117,7 +117,8 @@ struct TranslateHistoryEntry: Codable, Identifiable, Equatable {
     }
 
     /// Giọng đọc câu gốc theo chiều dịch.
-    var speakLang: String { direction == "EN→VI" ? "en-US" : "vi-VN" }
+    /// "en" = tiếng Anh theo giọng mặc định (TTSVoice); VI→EN đọc tiếng Việt.
+    var speakLang: String { direction == "EN→VI" ? "en" : "vi-VN" }
 }
 
 struct TranslateHistoryResponse: Codable {

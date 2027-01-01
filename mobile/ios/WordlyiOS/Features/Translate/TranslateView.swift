@@ -195,7 +195,7 @@ struct TranslateView: View {
                                 .foregroundStyle(Cozy.Color.ink)
                                 .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            speakChip("", lang: vm.direction == .enToVi ? "vi-VN" : "en-US", text: vm.translatedText)
+                            speakChip("", lang: vm.direction == .enToVi ? "vi-VN" : "en", text: vm.translatedText)
                         }
                         if vm.canLookUp && !vm.dictionaryLocked {
                             Button { vm.retryLookup() } label: {

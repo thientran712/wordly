@@ -426,14 +426,14 @@ struct MessageBubble: View {
                             .overlay(BubbleShape(isUser: false).stroke(WordlyColors.divider(scheme: scheme), lineWidth: 1))
 
                         Button {
-                            tts.toggle(message.content, lang: "en-US")
+                            tts.toggle(message.content, lang: "en")
                         } label: {
                             Image(systemName: "speaker.wave.2")
                                 .font(WordlyFonts.body(11))
                                 .foregroundStyle(WordlyColors.electric.opacity(0.5))
                                 .padding(6)
                         }
-                        .speakLocked(tts, text: message.content, lang: "en-US")
+                        .speakLocked(tts, text: message.content, lang: "en")
                     } else {
                         Text(message.content)
                             .font(WordlyFonts.body(14))

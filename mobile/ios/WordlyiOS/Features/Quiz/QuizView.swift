@@ -280,8 +280,8 @@ struct QuizView: View {
                                 .frame(maxWidth: .infinity)
                             // Nghe từ tiếng Anh (Anh → Việt) — nghe + nhìn nhớ lâu hơn
                             if vm.mode == .enToVi {
-                                CozyIconButton(.kSpeaker, label: "Phát âm") { tts.toggle(q.prompt, lang: "en-US") }
-                                    .speakLocked(tts, text: q.prompt, lang: "en-US")
+                                CozyIconButton(.kSpeaker, label: "Phát âm") { tts.toggle(q.prompt, lang: "en") }
+                                    .speakLocked(tts, text: q.prompt, lang: "en")
                             }
                         }
                         // Chấm ngay khi chọn (POST /api/quiz/check)
