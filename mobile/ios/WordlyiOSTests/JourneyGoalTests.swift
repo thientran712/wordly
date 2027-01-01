@@ -13,12 +13,18 @@ final class JourneyGoalTests: XCTestCase {
             let picked: String?; let guessed: Bool; let comfort: String?
         }
         struct Save: Decodable { let currentSkill: String?; let comfort: String?; let save: String? }
+        struct Gate: Decodable {
+            struct Profile: Decodable { let journey_goal: String? }
+            let note: String; let profile: Profile?; let needed: Bool
+            enum CodingKeys: String, CodingKey { case note = "$comment", profile, needed }
+        }
         let journeyGoals: [String]
         let inferJourneyGoal: [Infer]
         let comfortLevels: [Comfort]
         let comfortFromSkill: [FromSkill]
         let goalChoice: [Choice]
         let skillToSave: [Save]
+        let goalGate: [Gate]
     }
 
     private func cases() throws -> Cases {
@@ -68,6 +74,14 @@ final class JourneyGoalTests: XCTestCase {
         XCTAssertTrue(JourneyGoal.gateNeeded(profileLoaded: true, journeyGoal: "lạ"))
         XCTAssertFalse(JourneyGoal.gateNeeded(profileLoaded: true, journeyGoal: "work"))
         XCTAssertFalse(JourneyGoal.gateNeeded(profileLoaded: false, journeyGoal: nil), "chưa tải được hồ sơ → không chặn")
+    }
+
+    /// Lát F: cổng Chọn mục tiêu theo bảng chung với web (goalGateNeeded).
+    func testGoalGateSharedTable() throws {
+        for c in try cases().goalGate {
+            XCTAssertEqual(JourneyGoal.gateNeeded(profileLoaded: c.profile != nil, journeyGoal: c.profile?.journey_goal),
+                           c.needed, c.note)
+        }
     }
 
     func testProfileDecodesJourneyGoalAndOldServerWithout() throws {
