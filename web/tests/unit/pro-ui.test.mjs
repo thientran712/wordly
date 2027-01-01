@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { formatVnd, yearlySavingsPercent, monthlyEquivalent, checkoutPhase, POLL_MS, formatDateVn } from "../../src/lib/billing/pro-ui.js";
 
 test("formatVnd: dấu chấm hàng nghìn + đ, không xuống dòng", () => {
@@ -29,20 +30,23 @@ test("formatDateVn: dd/MM/yyyy giờ Việt Nam", () => {
   assert.equal(formatDateVn(null), "");
 });
 
-import { paywallCopy, showsLimits, remainingOf } from "../../src/lib/billing/pro-ui.js";
+import { paywallCopy, abuseCopy, showsLimits, remainingOf } from "../../src/lib/billing/pro-ui.js";
 
-test("paywallCopy: tiêu đề theo mã giới hạn, như PaywallView iOS", () => {
-  assert.deepEqual(paywallCopy("limit_saved_words", 30), {
-    title: "Bạn đã lưu đủ 30 từ",
-    hint: "Từ đã lưu vẫn giữ nguyên. Bạn có thể bỏ lưu bớt từ đã thuộc để lưu từ mới.",
-  });
-  assert.equal(paywallCopy("limit_advanced_translate", 5).title, "Hết 5 lượt dịch câu hôm nay");
-  assert.equal(paywallCopy("limit_dictionary", 5).title, "Hết 5 lượt tra từ mới hôm nay");
-  assert.equal(paywallCopy("limit_image", 1).title, "Hết lượt dịch ảnh miễn phí hôm nay");
-  assert.equal(paywallCopy("limit_voice", 1).title, "Hết lượt dịch giọng nói miễn phí hôm nay");
-  assert.equal(paywallCopy("limit_push_slots", 1).title, "Thêm khung giờ nhắc ôn với Pro");
-  assert.equal(paywallCopy("la", null).title, "Học không giới hạn với Wordly Pro");
+// Câu chữ chủ dự án duyệt 01/01/2027 (lát E Phase 2 UI Cozy) — bảng chung với iOS (ProTests.swift).
+const sharedCopy = JSON.parse(readFileSync(new URL("../../../design/phase2-cases.json", import.meta.url), "utf8")).paywallCopy;
+
+test("paywallCopy: tiêu đề theo mã giới hạn, khớp bảng chung với iOS", () => {
+  for (const c of sharedCopy.cases.filter((x) => !x.ios)) {
+    assert.equal(paywallCopy(c.code, c.limit).title, c.title, c.code);
+  }
+  assert.equal(paywallCopy("la", null).title, paywallCopy("general", null).title, "mã lạ → tiêu đề chung");
+  assert.equal(paywallCopy("limit_saved_words", 30).hint, "Từ đã lưu vẫn giữ nguyên. Bạn có thể bỏ lưu bớt từ đã thuộc để lưu từ mới.");
   assert.equal(paywallCopy("limit_dictionary", 5).hint, "Lượt miễn phí làm mới lúc 0:00.");
+  assert.equal(paywallCopy("limit_push_slots", 1).hint, null);
+});
+
+test("abuseCopy: Pro chạm trần chỉ báo nhẹ nhàng, không mời mua", () => {
+  assert.equal(abuseCopy, sharedCopy.abuse);
 });
 
 test("showsLimits: chỉ khi đang chặn và chưa Pro", () => {

@@ -145,7 +145,7 @@ final class PracticeViewModel: ObservableObject {
     }
 
     private func speakAndWait(_ text: String) async {
-        await tts.speak(text, lang: "en-US")
+        await tts.speak(text, lang: "en")
     }
 
     // MARK: - End session

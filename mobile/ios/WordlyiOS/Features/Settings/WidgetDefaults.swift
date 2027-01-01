@@ -1,9 +1,9 @@
 import Foundation
 
-/// Nền mặc định của widget màn hình chính (chủ dự án 11/11/2026): theme ảnh
-/// "Bàn sáng mai" — cũng là theme ảnh gói free được dùng thử (`ThemeAccess`).
+/// Nền mặc định của widget màn hình chính cho máy chưa từng chọn theme: "Cozy" theo token UI Cozy
+/// (spec §6.3, §9-D9; trước đó là theme ảnh "Bàn sáng mai" từ 11/11/2026). Phải nằm trong nhóm free.
 enum WidgetDefaults {
-    static let homeThemeId = "study-bright"
+    static let homeThemeId = "cozy"
 
     static var homeTheme: WidgetTheme {
         guard let theme = WidgetTheme.all.first(where: { $0.id == homeThemeId }) else {

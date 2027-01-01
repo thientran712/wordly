@@ -9,9 +9,10 @@ final class WidgetDeepLinkUITests: XCTestCase {
         XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 10))
 
         app.open(URL(string: "wordly://word?id=h2&w=resilient&m=ki%C3%AAn%20c%C6%B0%E1%BB%9Dng&bank=0")!)
-        XCTAssertTrue(app.buttons["Đã lưu"].waitForExistence(timeout: 5))
+        // Phase 2 UI Cozy: "Đã lưu" thành Sổ từ › Từ của tôi (chỉ đổi đường đi)
+        XCTAssertTrue(app.buttons["Từ của tôi"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["/rɪˈzɪljənt/"].waitForExistence(timeout: 5)
-                      || app.staticTexts["Nghĩa"].waitForExistence(timeout: 1), "popup từ đã lưu phải mở")
+                      || app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Nghĩa")).firstMatch.waitForExistence(timeout: 1), "popup từ đã lưu phải mở")
         add(shot(app, "deeplink-saved"))
     }
 

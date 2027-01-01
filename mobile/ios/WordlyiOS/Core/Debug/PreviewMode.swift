@@ -20,9 +20,15 @@ enum PreviewMode {
 
     static func isEnabled(in arguments: [String]) -> Bool { arguments.contains(flag) }
 
+    /// `-WordlyUIPreview design` → màn xem thử token/icon/component UI Cozy (CozyDesignCatalogView).
+    static var showsDesignCatalog: Bool { showsDesignCatalog(in: CommandLine.arguments) }
+    static func showsDesignCatalog(in arguments: [String]) -> Bool { initialTab(from: arguments) == "design" }
+
     /// `-WordlyNeedsConsent` → hồ sơ mẫu chưa đồng ý Điều khoản (thấy màn đồng ý)
     static var needsConsent: Bool { CommandLine.arguments.contains("-WordlyNeedsConsent") }
     /// `-WordlyTermsOutdated` → đã đồng ý bản cũ, Điều khoản vừa lên bản mới (thấy màn đồng ý lại)
+    /// Cổng Chọn mục tiêu (lát F) chỉ bật khi có cờ này — UI test khác vào thẳng app như trước.
+    static var goalGate: Bool { CommandLine.arguments.contains("-WordlyGoalGate") }
     static var termsOutdated: Bool { CommandLine.arguments.contains("-WordlyTermsOutdated") }
 
     static func initialTab(from arguments: [String]) -> String? {
@@ -75,6 +81,9 @@ enum PreviewMode {
         // Xoá mềm: "Xoá hết" trả id mục chưa lưu (h3) để hiện "Hoàn tác"
         case ("DELETE", "/api/translate-history"): json = #"{"success": true, "ids": ["h3"]}"#
         case ("POST", "/api/translate-history/restore"): json = #"{"success": true, "restored": 1}"#
+        case ("PATCH", "/api/learning/schedule"):
+            let due = ISO8601DateFormatter().string(from: Date().addingTimeInterval(14 * 86_400))
+            json = #"{"success": true, "state": "review", "review_count": 3, "due_at": "\#(due)", "scheduled_days": 14}"#
         case ("POST", "/api/translate-history"), ("PATCH", _), ("DELETE", _), ("PUT", _), ("POST", "/api/spinner/history"):
             json = #"{"success": true}"#
         default: json = nil
@@ -82,15 +91,19 @@ enum PreviewMode {
         return json.map { Data($0.utf8) }
     }
 
-    private static let history = #"""
+    /// Lịch ôn tính theo giờ chạy (nhãn "hôm nay / sau n ngày" của Sổ từ Cozy có ý nghĩa khi chụp ảnh).
+    private static var history: String {
+        func due(_ days: Double) -> String { "\"\(ISO8601DateFormatter().string(from: Date().addingTimeInterval(days * 86_400)))\"" }
+        return #"""
     {"hasMore": false, "history": [
-      {"id": "h1", "is_saved": true, "source_text": "ephemeral", "translated_text": "thoáng qua, không bền", "direction": "EN→VI", "saved_at": "2026-10-06T08:15:02.123456+00:00"},
-      {"id": "h2", "is_saved": true, "source_text": "resilient", "translated_text": "kiên cường, mau phục hồi", "direction": "EN→VI", "saved_at": "2026-10-06T02:40:10.5+00:00"},
+      {"id": "h1", "is_saved": true, "source_text": "ephemeral", "translated_text": "thoáng qua, không bền", "direction": "EN→VI", "saved_at": "2026-10-06T08:15:02.123456+00:00", "due_at": null, "state": "new", "review_count": 0},
+      {"id": "h2", "is_saved": true, "source_text": "resilient", "translated_text": "kiên cường, mau phục hồi", "direction": "EN→VI", "saved_at": "2026-10-06T02:40:10.5+00:00", "due_at": \#(due(-0.5)), "state": "relearning", "review_count": 2},
       {"id": "h3", "source_text": "cơ hội", "translated_text": "opportunity", "direction": "VI→EN", "saved_at": "2026-10-05T14:05:00+00:00"},
-      {"id": "h4", "is_saved": true, "source_text": "meticulous", "translated_text": "tỉ mỉ, kỹ lưỡng", "direction": "EN→VI", "saved_at": "2026-10-03T11:30:00.000001+00:00"},
-      {"id": "h5", "is_saved": true, "source_text": "Practice makes perfect, so keep going every day.", "translated_text": "Có công mài sắt có ngày nên kim, nên hãy tiếp tục mỗi ngày.", "direction": "EN→VI", "saved_at": "2026-10-02T09:00:00+00:00"}
+      {"id": "h4", "is_saved": true, "source_text": "meticulous", "translated_text": "tỉ mỉ, kỹ lưỡng", "direction": "EN→VI", "saved_at": "2026-10-03T11:30:00.000001+00:00", "due_at": \#(due(12)), "state": "review", "review_count": 4},
+      {"id": "h5", "is_saved": true, "source_text": "Practice makes perfect, so keep going every day.", "translated_text": "Có công mài sắt có ngày nên kim, nên hãy tiếp tục mỗi ngày.", "direction": "EN→VI", "saved_at": "2026-10-02T09:00:00+00:00", "due_at": \#(due(3)), "state": "review", "review_count": 2}
     ]}
     """#
+    }
 
     private static let journal = #"""
     {"entries": [
@@ -106,20 +119,20 @@ enum PreviewMode {
     ]}
     """#
 
-    private static let profile = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh", "terms_version": 1},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 1}
-    """#
+    /// Hồ sơ xem trước: chưa có `journey_goal` (Tôi đoán "Đi học, thi cử" từ learning_goal "ielts").
+    /// `-WordlyNewAccount` = tài khoản mới (chưa có learning_goal/skill_level).
+    private static func profileJSON(termsVersion: Int?, current: Int) -> String {
+        let args = CommandLine.arguments
+        let newAccount = args.contains("-WordlyNewAccount")
+        var fields = [#""id": "u1""#, #""name": "Thiên""#, #""timezone": "Asia/Ho_Chi_Minh""#]
+        if !newAccount { fields += [#""skill_level": "B1""#, #""learning_goal": "ielts""#] }
+        if let termsVersion { fields.append(#""terms_version": \#(termsVersion)"#) }
+        return #"{"profile": {\#(fields.joined(separator: ", "))}, "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": \#(current)}"#
+    }
 
-    private static let profileOutdatedTerms = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh", "terms_version": 1},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 2}
-    """#
-
-    private static let profileNoConsent = #"""
-    {"profile": {"id": "u1", "name": "Thiên", "skill_level": "B1", "learning_goal": "ielts", "timezone": "Asia/Ho_Chi_Minh"},
-     "email": "preview@wordly.app", "auth_provider": "email", "terms_current_version": 1}
-    """#
+    private static var profile: String { profileJSON(termsVersion: 1, current: 1) }
+    private static var profileOutdatedTerms: String { profileJSON(termsVersion: 1, current: 2) }
+    private static var profileNoConsent: String { profileJSON(termsVersion: nil, current: 1) }
 }
 
 /// Khung cho màn mở thẳng: thay MainTabView nên phải tự hiện paywall như app thật.
@@ -166,6 +179,8 @@ enum PreviewScreens {
         case "homestyle": NavigationStack { HomeStyleView(vm: WidgetSettingsViewModel()) }.task { await AdsCenter.shared.refresh() }
         case "paywall": PaywallView(reason: .limit(.savedWords, 30))
         case "forceupdate": ForceUpdateView()
+        case "nudge": WidgetNudgeSheet(word: WidgetWordItem(id: "w1", word: "resilient", meaning: "kiên cường", isSaved: true))
+        case "pushoffer": PushReminderOfferSheet(isPresented: .constant(true))
         case "widgetbg": WidgetBackgroundEditorView(source: sampleBackground, vm: WidgetSettingsViewModel(), onDone: {})
         default: Text("Không có màn \(name)")
         }

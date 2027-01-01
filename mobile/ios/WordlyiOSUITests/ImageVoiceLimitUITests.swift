@@ -17,7 +17,7 @@ final class ImageVoiceLimitUITests: XCTestCase {
         mic.tap()
         let headline = app.staticTexts["paywall.headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5), "hết lượt giọng nói → paywall ngay")
-        XCTAssertEqual(headline.label, "Hết lượt dịch giọng nói miễn phí hôm nay")
+        XCTAssertEqual(headline.label, "Lượt dịch giọng nói miễn phí hôm nay hết rồi. Lên Pro để nói dịch thoải mái nha")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "paywall-voice"
         shot.lifetime = .keepAlways
@@ -29,7 +29,7 @@ final class ImageVoiceLimitUITests: XCTestCase {
         XCTAssertTrue(camera.waitForExistence(timeout: 5))
         camera.tap()
         XCTAssertTrue(app.staticTexts["paywall.headline"].waitForExistence(timeout: 5), "hết lượt ảnh → paywall ngay")
-        XCTAssertEqual(app.staticTexts["paywall.headline"].label, "Hết lượt dịch ảnh miễn phí hôm nay")
+        XCTAssertEqual(app.staticTexts["paywall.headline"].label, "Lượt dịch ảnh miễn phí hôm nay hết rồi. Lên Pro để chụp dịch thoải mái nha")
         XCTAssertFalse(app.buttons["Chụp ảnh"].exists, "không mở hộp chọn ảnh")
     }
 

@@ -22,6 +22,7 @@ function must({ data, error, count }, what) {
 
 export function createBillingDeps({ supabase, sharedSupabase, userId, now = () => Date.now() }) {
   let entitlement; // nhớ trong một request: một route có thể hỏi nhiều lần
+  let webProRow = null; // dòng web_pro gốc (kể cả đã hết hạn) — cho lapsed_at
   return {
     async getEntitlement() {
       if (entitlement === undefined) {
@@ -35,9 +36,15 @@ export function createBillingDeps({ supabase, sharedSupabase, userId, now = () =
         // Bảng web_pro chưa có (code deploy trước migration 20261203000100) →
         // coi như không có Pro web, KHÔNG làm hỏng trạng thái Pro Apple của app iOS.
         const webPro = MISSING_TABLE.has(w?.error?.code) ? null : must(w, "web_pro");
+        webProRow = webPro ?? null;
         entitlement = mergeWebPro(must(r, "entitlements") ?? null, webPro, new Date(now()));
       }
       return entitlement;
+    },
+    /** Dòng web_pro gốc, kể cả đã hết hạn (mergeWebPro bỏ gói web hết hạn). Dùng chung truy vấn trên. */
+    async getWebPro() {
+      await this.getEntitlement();
+      return webProRow;
     },
     async usageToday(wordKey, quotaKey) {
       const args = {};

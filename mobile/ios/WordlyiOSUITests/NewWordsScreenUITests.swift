@@ -7,7 +7,7 @@ final class NewWordsScreenUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-WordlyUIPreview", "vocab"]
         app.launch()
-        let tab = app.buttons["Từ mới"]
+        let tab = app.buttons["Kho từ"]  // Phase 2 UI Cozy: "Từ mới" thành Sổ từ › Kho từ (chỉ đổi đường đi)
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
         tab.tap()
         return app

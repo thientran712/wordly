@@ -156,11 +156,12 @@ extension WidgetSettings.TextAlign {
 }
 
 extension WidgetSettings.TextWeight {
-    var swiftUIWeight: Font.Weight {
+    /// Ba mức người dùng chọn → ba file Nunito khác nhau (700/800/900).
+    var nunitoName: String {
         switch self {
-        case .light: return .light
-        case .regular: return .regular
-        case .bold: return .bold
+        case .light: return "Nunito-Bold"
+        case .regular: return "Nunito-ExtraBold"
+        case .bold: return "Nunito-Black"
         }
     }
 }

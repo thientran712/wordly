@@ -3,6 +3,228 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG, ĐÃ DUYỆT ẢNH, gộp vào PR #115/#116 (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-g/` (33 ảnh, 390 `-ip` + 1280 `-desk`: Kho từ + lọc + chi tiết + trống, Câu hay + xoá/hoàn tác + trống, /speak 3 chế độ trước/sau quay, hẹn giờ + đang chạy, khách, đổi mật khẩu + lỗi, xoá tài khoản) và `ios-g/` (17 ảnh `Wordly-Test`: Kho từ + lọc + chi tiết, Câu hay, Lịch sử dịch, Luyện nói + sau quay + hẹn giờ, Thông báo, Widget khoá/chính, Màn hình chính, Ảnh nền widget, Nguồn từ, Chọn từ ghim, Hồ sơ học tập, Đổi mật khẩu).
+- **Web:**
+  - `c18dea7` tách vòng quay + đồng hồ ra `lib/spinner/spin.js` + hook `useReelSpinner`/`useSpeakTimer`/`useSpinMode`; trang cũ thành `SpeakV1`.
+  - `53ad6c7` tách hook `useNewWords`/`useNewWordDetail`/`useJournal`/`useChangePassword`/`useDeleteAccount`. JSX v1 giữ nguyên. `password-reset-pin.test.mjs` chỉ đổi đường dẫn file quét.
+  - `db213ad` `components/v2/vocab/{WordBank,BankWordSheet,Phrases}`, `v2/me/{PasswordSheet,DeleteAccountSheet}` (BottomSheet).
+  - `bd525da` `v2/speak/{SpeakScreen,ReelCozy,TimerSheet,VocabHints}`; `/speak` chọn v1/v2 theo `UI_V2`.
+- **iOS:**
+  - `698201c` **bỏ Plus Jakarta**: gỡ 5 file ttf + OFL khỏi `project.yml`/Info.plist. `WordlyFonts` → `NunitoFace` + `Font.nunitoFixed` (widget), hàm Dynamic Type chuyển sang `CozyFont`. **`grep WordlyFonts` = 0** (app, widget, test, project.yml, README).
+  - `d0348f2` nhãn chip Luyện nói bỏ emoji, khớp `SPEAK_CATEGORIES` web. Chip chế độ dùng nhãn ngắn "IELTS".
+  - `216e613` vẽ lại: SpeakSpinnerView + hẹn giờ, TopicVocabularyView, HistoryView, JournalView, ReminderSettings, PushSettingsView, HomeStyleView, WidgetSettingsView, WidgetBackgroundEditorView, WordSourceView + PinnedWordsView, EditProfileView, ChangePasswordView, phần sót TranslateView (PosBadge, thu âm, mời nhắc ôn), HubPicker, OfflineBanner, ProBadge.
+    - Component mới: `CozySearchField`, `CozyToggleRow`, `CozySegmented`, `.cozyRow()`. `MeGroup` nhận `footer`/`headerID`.
+    - `WordlyUI` (LoadingState/ErrorState/EmptyState/FilterChip/Badge/ProgressRing/`.toast`) chuyển sang Cozy.
+    - Xoá kiểu cũ không còn dùng: ElectricButtonStyle, GhostButtonStyle, SectionHeader, ActionCard, ChipBar, ToastView, FSRSBadge, LevelBadge, DictionaryCard, HubHeader, scaledSystemFont.
+  - `ae83384` UI test chụp ảnh `CozyScreensLatGUITests` (5). Sửa `RemindedTabUITests`: chỉ đổi cách tìm phần tử, kỳ vọng giữ nguyên (xem dưới).
+- **Quyết định (tự quyết, đảo lại được):**
+  - Widget: độ đậm chữ người dùng chọn nhẹ/thường/đậm → Nunito 700/800/900. Nunito không có bản mảnh hơn 700 trong bộ font đã nhúng.
+  - PracticeView chỉ đổi hàm font, không vẽ lại (ngoài phạm vi).
+  - HistoryView bỏ chế độ toàn màn, vì không nơi nào dùng.
+  - Khung giờ nhắc bỏ vuốt-xoá; xoá vẫn có trong bảng chọn giờ ("Xoá khung giờ này").
+  - Đổi mật khẩu iOS: nút đổi "Lưu" → "Lưu mật khẩu".
+  - Câu hay: nút thêm tắt khi chỉ có khoảng trắng.
+  - Kho từ: nút US/UK tông sky.
+  - Nhãn mục tiêu ở Hồ sơ học tập bỏ emoji.
+  - Web: hộp thoại đổi mật khẩu/xoá tài khoản thành BottomSheet. /speak: chọn nhóm bằng chip, nút đồng hồ bằng chữ (sprite chưa có play/pause), nút quay lại về Hành trình. Thêm metadata title "Luyện nói" cho `/speak` (đổi cả tiêu đề tab của v1).
+- **Lỗi có sẵn phát hiện khi kiểm:** `RemindedTabUITests` fail theo giờ chạy. Băng "Tiếp theo trên widget: <từ>" đổi theo lịch xoay; khi rơi đúng "resilient" thì màn có 2 chữ trùng. Đã sửa bằng cách đếm trừ phần trong băng `savedWidgetCard`.
+- **Bằng chứng (web, tự chạy lại sau subagent):**
+  - `npm test` 1200/1200 (gồm 80 RLS, Supabase local)
+  - `npx next build` "✓ Compiled successfully"
+  - eslint 32 file js/mjs đã đổi: 0 lỗi
+  - 12/12 test mới (`speak-spinner`, `v2-cozy-g`)
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự, `-parallel-testing-enabled NO`):**
+  - Lượt đầy đủ cuối: **428/428 unit, 78/79 UI**. Test fail duy nhất là `RemindedTabUITests` (lỗi theo giờ ở trên); sau khi sửa, chạy riêng đạt.
+  - Lượt đầy đủ trước (trước khi thêm nhãn chip + test chụp ảnh): 426 unit + 74 UI đạt hết.
+  - TDD: `DesignSystemTests`/`DynamicTypeTests` RED (thiếu `NunitoFace`/`CozyFont.textStyle`) → GREEN 11/11. `SpinnerLogicTests` RED (nhãn còn emoji, thiếu `chipLabel`) → GREEN 9/9.
+  - Build `generic/platform=iOS Simulator` cả `WordlyiOS` và `WordlyWidget` thành công.
+- **Chưa kiểm:**
+  - Web chưa đổi mật khẩu thật, chưa xoá tài khoản thật.
+  - Web chưa xem được cảnh báo "đang có gói Pro App Store" và bản hộp thoại cho tài khoản Apple.
+  - Web chưa chụp: Kho từ lỗi mạng, hẹn giờ lúc hết giờ, Câu hay trống khổ 1280.
+  - Ảnh `speak-khach-ip` chụp trước khi rút nhãn tab (còn "IELTS Speaking" xuống dòng).
+  - Cần gạt kéo chuột/chạm thật chưa thử.
+  - iOS: widget trên máy thật với Nunito chưa xem; Dynamic Type cỡ lớn trên các màn mới chưa rà tay.
+  - DB local vẫn không có kho từ theo chủ đề và câu phỏng vấn (subagent nạp tạm để chụp rồi xoá).
+- **Chủ dự án duyệt 01/01/2027:** ảnh `web-g/`, `ios-g/` ổn; lát G **gộp vào PR #115 (web) / #116 (iOS)** — nhánh `feat/ui-cozy-p2-web`/`-ios` fast-forward tới lát G rồi push (chưa merge PR, chưa deploy/TestFlight).
+
+### 01/01/2027 — UI Cozy Phase 2 lát F (auth, cổng mục tiêu, giới thiệu, Setup, widget) + KIỂM CUỐI PHASE 2: XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-f/` (390 `-ip` + 1280 `-desk`: đăng nhập, đăng ký, mã 6 số, quên mật khẩu 2 bước, đặt lại, cổng Điều khoản + "Không đồng ý", cổng mục tiêu người cũ/người mới, sau khi chọn) và `ios-f/` (`Wordly-Test`: đăng nhập, đăng ký, quên mật khẩu, nhập mã, Điều khoản, bắt cập nhật, giới thiệu 1–2, SetupFlow bước 1, gợi ý widget, mời bật nhắc ôn, cổng mục tiêu đoán/người mới).
+- **Chung:** `3387df8` hàm thuần thứ tự màn `lib/ui/onboarding.js` (`onboardingScreen`, `webGateStep`) + bảng ca `goalGate`, `onboarding`, `webGate` trong `design/phase2-cases.json`. Thứ tự: [bắt cập nhật] → giới thiệu → đăng nhập → Điều khoản (bản mới) → Chọn mục tiêu → SetupFlow → Dịch.
+- **Web:** `d542ec3` tách `useAuthForm`/`useSignupCode`/`useForgotPassword`/`useResetPassword` (JSX v1 giữ; `password-reset-pin.test.mjs` chỉ đổi đường dẫn file quét). `0df43fc` `components/v2/auth/` (5 màn + `AuthFrame`), 4 trang auth chọn v1/v2, `OnboardingGate` thay `TermsGate` trong `V2Root` (sheet Điều khoản bắt buộc → lớp phủ Chọn mục tiêu dùng `GoalPicker`, không có đường bỏ qua). `a0a7544` bảng so sánh "7 theme", chú thích token.
+- **iOS:** `0bd5dd2` `Onboarding.screen` (cùng bảng ca). `8f878b2` theme widget **Cozy** (bg → card, chữ ink/ink-soft, tương phản 10,2 / 4,59) làm mặc định cho máy **chưa từng lưu** cài đặt widget; người đã chọn giữ nguyên. `0937fbb` **xoá `WordlyColors`** (527 chỗ thay theo bảng ánh xạ cố định; `grep WordlyColors` = 0 trong app, widget, test); kiểu cũ tách sang `WordlyStyles.swift` (chỉ app) vì `DesignSystem.swift` còn vào widget. `41464d1` cổng mục tiêu trong `TermsGate` + `GoalGateView` (xem trước: chỉ bật với `-WordlyGoalGate`, `-WordlyNewAccount` = tài khoản mới). `15fd218` vẽ lại Login/Signup/Forgot/EmailCode, 4 màn giới thiệu, SetupFlow, `TermsConsentView`, `ForceUpdateView`, Splash, `WidgetNudgeSheet`, `PushReminderOfferSheet`; màn xem trước `nudge`/`pushoffer`.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - **Theme Cozy vào nhóm miễn phí → 7 theme free** (bảng so sánh Pro "6 theme" → "7 theme"; `ProTests` thêm `cozy` vào tập free). Lý do: luật cũ "theme mặc định dùng được ở gói free" (`WidgetDefaultsTests`). Đây là đổi kỳ vọng test Pro — commit riêng `8f878b2` + `a0a7544`. **Chủ dự án duyệt 01/01/2027** ("Đồng ý giữ Cozy miễn phí, 7 theme free").
+  - Theme mặc định cũ "Bàn sáng mai" vẫn là theme ảnh free dùng thử; đếm theme màu 10 → 11 (`WidgetThemeTests`, `WidgetPhotoThemeTests`).
+  - iOS: người đã đồng ý Điều khoản trên máy vào thẳng, kiểm ở nền → cổng mục tiêu có thể hiện sau một thoáng (người cũ cập nhật app). Người mới luôn qua màn chờ nên không thấy nháy.
+  - Thông báo đẩy mẫu (giới thiệu, SetupFlow) giữ icon app thật; các đầu màn khác dùng linh vật. Câu mời nhắc ôn chỉ "Tôi → Nhắc ôn". Ánh xạ màu: nút/nền `electric` → leaf-600, chữ nhấn → leaf-700, lỗi → coral-600. Màn chưa vẽ lại thật (Luyện nói, Kho từ, Câu hay, Lịch sử…) mới chỉ đổi màu, font cũ Plus Jakarta còn ở đó.
+  - Web: câu bong bóng auth mới; đặt lại mật khẩu dùng link "Hiện/Ẩn mật khẩu"; chọn mục tiêu xong về Dịch.
+- **UI test iOS:** không đổi đường đi hay kỳ vọng test cũ nào ở lát này. Mới: `GoalGateUITests` (4: có mục tiêu vào thẳng, người cũ thấy câu đoán, Điều khoản trước mục tiêu, tài khoản mới mục tiêu trước SetupFlow — đã kiểm test fail khi tạm tắt cổng), `AuthCozyUITests` (5).
+- **Bằng chứng (web):** `npm test` 1188/1188; `npm run test:rls` 80/80 (Supabase local); `next build` "Compiled successfully"; eslint file sửa 0 lỗi (1 cảnh báo `<img>` trong `AuthForm.js` có từ trước). Bản build thật `UI_V2=all` + `test1@`: cổng Điều khoản → "Không đồng ý" → quay lại → đồng ý → cổng mục tiêu (câu đoán) → chọn Du lịch → `PUT /api/profile` ghi `journey_goal=travel`, giữ `skill_level` B1 → về `/`, tải lại không hiện lại.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự, `-parallel-testing-enabled NO`):** toàn bộ **498 test đạt lần đầu** (424 unit + 74 UI); build app + widget `generic/platform=iOS Simulator` thành công. Sau merge nhánh web: `CozyTokensTests`, `ProCompareTests`, `ProTests` 23/23.
+- **Chưa kiểm:** cổng Điều khoản web chưa ghi đồng ý thật vào DB (cột `terms_version` có CHECK nên không hạ được; giả `terms_current_version`=2 + giả `POST /api/consent` trong trình duyệt). Mã 6 số / quên mật khẩu bước 2 dùng phản hồi GoTrue giả (không gửi email thật). Google OAuth, Apple Sign In, push thật, widget trên máy thật chưa thử. Migration không có mới ở lát F (`journey_goal` đã `db reset` sạch ở lát A).
+- **Dữ liệu local:** `test1@` trả lại `terms_version=1`, `journey_goal=work`, `learning_goal=null`, `skill_level=B1`.
+
+#### Kiểm cuối Phase 2 (spec §8.2, §8.3)
+
+- §8.2: đủ cả (npm test, test:rls, next build, eslint, build iOS app + widget, iOS test tuần tự một máy ảo). `supabase db reset` không chạy lại ở lát F (không có migration mới).
+- §8.3 checklist — trạng thái thật:
+  | # | Mục | Tự động / đã chạy | Còn thiếu |
+  |---|---|---|---|
+  | 1 | Khách: dịch, tra, US/UK, Lưu → mời đăng nhập, `/speak` | web lát B (ảnh khách, build thật) | — |
+  | 2 | Đăng ký → mục tiêu → Setup → Dịch; quên mật khẩu; Google; Apple | `GoalGateUITests`, `OnboardingUITests`, `AuthCozyUITests`, web build thật lát F | mã OTP thật, Google, Apple |
+  | 3 | Dịch đủ công cụ + lịch sử | `TranslateCozyUITests`, `HistoryClear/Pick`, web lát B | ảnh chụp camera thật |
+  | 4 | Free hết lượt → đúng paywall | `ImageVoiceLimitUITests`, `ProCozyUITests`, `pro-ui`/`enforce` test | khung giờ nhắc thứ 2 + theme Pro chưa chạy tay lát F |
+  | 5 | Sổ từ đủ thao tác, quiz | `NotebookCozyUITests`, `QuizSessionUITests`, web lát C | — |
+  | 6 | Nhắc ôn, push thật | `PushSettingsUITests`, `ReminderTimePickerUITests` | push trên iPhone thật |
+  | 7 | Widget | `WidgetDeepLinkUITests`, `WidgetPhotoThemeUITests`, theme test | thêm widget thật trên máy |
+  | 8 | Pro web SePay | web lát E (QR, đơn paid → ăn mừng) | giao dịch SePay thật |
+  | 9 | Pro iOS StoreKit | `ProCozyUITests`, `ProStoreTests` | mua sandbox thật |
+  | 10 | Tôi | `MeCozyUITests`, `ProfileScreenUITests`, web lát D | đổi mật khẩu/xoá tài khoản chưa chạy tay |
+  | 11 | Bàn phím, VoiceOver, Dynamic Type | `ShellUITests` (nhãn 5 tab), `DynamicTypeTests` | chưa rà tay VoiceOver/Esc toàn bộ |
+  | 12 | iOS build 27 với backend mới | API chỉ thêm trường (`journey_goal`, `lapsed_at`, lịch ôn) | chưa chạy build 27 thật |
+- **Điểm ship được Phase 2:** code xong cả hai nền tảng; ship chỉ khi chủ dự án ra lệnh (merge, deploy web bật `UI_V2`, migration `journey_goal` production, build TestFlight — đều **chưa** làm).
+- **Chờ quyết định:** (1) duyệt ảnh `web-f/`, `ios-f/`; (2) thứ tự merge/ship Phase 2 (PR #109/#110 còn mở). Đã duyệt: theme Cozy miễn phí, 7 theme free.
+
+### 01/01/2027 — UI Cozy Phase 2 lát E (Pro: paywall, so sánh, thanh toán, ăn mừng, thẻ Pro): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Chủ dự án duyệt trong lát:** thêm trường `lapsed_at` vào `GET /api/billing/status` (chỉ thêm, app cũ bỏ qua) và đổi câu tiêu đề paywall theo bảng đề xuất (`design/phase2-cases.json › paywallCopy`).
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-e/` (paywall 390, paywall chống lạm dụng, paywall đang Pro, /pro 390 + 1280, quét QR, ăn mừng, thẻ Pro 5 trạng thái) và `ios-e/` (paywall, so sánh, ăn mừng, thẻ Pro grace/expired/expiring/gift).
+- **Web:** `25bfa6a` `proCardState` (bảng ca `proCard`), `770ff11` `lapsed_at` trong `loadBillingStatus`, `f786ec6` câu paywall mới + `abuseCopy`, `780b8b6` `pro-view.js` (`paywallBenefits`, `compareRows`, `proCardText`), `5d57762` tách `useBuyWebPro`/`useCheckout`, `b7c63e8` UI: `components/v2/pro/` (PaywallSheet thay PaywallModal trong V2Root, PlanPicker, ProScreen có bảng so sánh, CheckoutCozy + Confetti), thẻ Pro ở Tôi dùng `proCardState`+`proCardText`; `bd802ab` bảng ca `proCompare` (web kiểm `compareRows()` = bảng).
+- **iOS:** `74ede65` `ProCardState`/`ProCardText` (cùng bảng ca; chữ không nhắc web/chuyển khoản), `BillingStatus.lapsedAt`, `PaywallReason.headline` theo câu duyệt; `b48857f` PaywallView Cozy (giữ id `paywall.*`), `ProCompareView` + `PaywallBenefits` (lợi ích liên quan lên đầu), `ProCelebrationView`, thẻ Pro ở Tôi; cờ xem trước `-WordlyProCard <grace|expired|expiring|gift>`.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - iOS, gói web sắp hết: chỉ cảnh báo "Pro hết hạn sau n ngày", **không** có nút (vẫn đang Pro → paywall ở chế độ quản lý, nút gia hạn là ngõ cụt). Hết hạn rồi mới có "Gia hạn Pro" (mua qua Apple). Gói App Store: ghi "Gói App Store" + "Quản lý gói" (không khẳng định "tự gia hạn" vì người dùng có thể đã tắt).
+  - Web paywall đang Pro (gói web): nút "Gia hạn thêm" dẫn sang /pro; gói Apple: chỉ báo đổi/huỷ trong app iPhone.
+  - Bảng so sánh iOS có thêm dòng "Theme widget" (chỉ trên iPhone); dòng quảng cáo iOS ghi "Quảng cáo".
+- **Bằng chứng (web):** `npm test` 1184/1184 (+ test bảng ca `proCompare`, đã thấy fail khi sửa tạm số); eslint file sửa 0 lỗi; `next build` "Compiled successfully"; bản build thật `UI_V2=all` + SePay giả + `test1@`: paywall mở qua `wordly:limit`, "Tiếp tục" tạo đơn → trang QR (ảnh QR chặn, không gọi qr.sepay.vn), đổi đơn sang `paid` trong DB local → màn ăn mừng hiện sau lượt hỏi 3 giây. Ghi chú: còn 2 đơn thử (`d1e00649…`, `73b0db31…`, trạng thái paid, không cộng Pro) trong `web_pro_orders` local — xoá tay nếu muốn.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 490 test đạt (425 unit + 65 UI, gồm `ProCardTests`, `ProCompareTests`, `ProCozyUITests` mới).
+- **Chưa kiểm:** mua thật qua StoreKit sandbox (xem trước giả lập mua thành công); giao dịch SePay thật.
+
+### 01/01/2027 — UI Cozy Phase 2 lát D (Tôi + cài đặt ⑩): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-d/` (Tôi 1280 + 390, giọng Anh, sheet Mục tiêu, sheet tên, Nhắc ôn, Nguồn từ) và `ios-d/` (Tôi trên/dưới, sheet Mục tiêu, giọng Anh).
+- **Web:** `b7c23dd` logic thuần `lib/ui/voice.js` (`ttsVoicePreference`, `resolveSpeakLang`, `entrySpeakLang`) + `lib/profile/me.js` (`idCard`, `goalSummary`), bảng ca `voice` + `me`; `speak()` nhận `"en"` = theo giọng đã chọn (localStorage `wordly.ttsVoice`). `cded4eb` + `fc9e3df` tách `useProfileHub` / `useReminders` / `useWordSource`, v1 sang `ProfileHubV1` / `RemindersV1` / `WordSourceV1` (JSX giữ). `981f181` + `23f9f66` `components/v2/me` (Tôi, IdCard, sửa tên, Nhắc ôn, Nguồn từ), `components/v2/goal/GoalPicker` (lát F dùng lại), `SettingRow`/`Switch`/`Segmented` Cozy.
+- **iOS:** `05a77fc` `TTSVoice` + `MeLogic` (cùng bảng ca, 8 test); `TTSManager` đổi `"en"` → giọng đã chọn ngay trước `/api/tts`, nút phát chung (Sổ từ, quiz, luyện nói, spinner, câu dịch) gửi `"en"`, nút US/UK ghi rõ giữ nguyên. `1c5ae3a` `ProfileView` vẽ lại (giữ tên struct, id `profile.pro`/`entry*`, câu cảnh báo xoá), `MeComponents` (IdCard, nhóm, dòng, `GoalPickerSheet`/`GoalPickerContent`), `screenBackground()` sang nền kem Cozy cho mọi màn con.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - IdCard chưa có ghi chú "Đối thủ thấy thẻ này" (chưa có Thi đấu). Đổi mật khẩu / xoá tài khoản web vẫn dùng hộp thoại cũ; màn con iOS (Nhắc ôn, Nguồn từ, Widget) giữ `Form` cũ, chỉ đổi nền.
+  - iOS: bấm cả danh thiếp vẫn mở "Hồ sơ học tập" (tên, trình độ, `learning_goal`) — giữ test cũ; nhãn `learning_goal` đổi "Mục tiêu" → "Chủ đề từ mới" để khỏi trùng Mục tiêu Hành trình. Web: bút mở sheet sửa tên.
+  - Giọng đọc chỉ áp cho UI v2 trên web (v1 giữ `en-US`); iOS áp mọi nút phát chung.
+  - Web thêm dòng "Cài đặt cookie" ở Thông tin (trước chỉ có trong /privacy).
+- **Bằng chứng (web):** `npm test` 1174/1174; eslint file sửa 0 lỗi; `next build` exit 0; bản build thật `UI_V2=all` + `test1@` Bearer: chọn mục tiêu → `PUT /api/profile {"journey_goal":"work","skill_level":"B1"}`, dòng Mục tiêu đổi; sửa tên → tải lại vẫn còn; giọng Anh → `/api/tts` nhận `en-GB`, giọng Mỹ → `en-US`. Ghi chú: dữ liệu local `test1@` đã đổi tên "Test Free D", bật nhắc ôn + ngày Tuỳ chọn.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 480 test đạt (417 unit + 63 UI, gồm `MeCozyUITests` 3 mới; `ProfileScreen`, `ProfileNoStreak`, `SettingsRedesign` không đổi gì).
+
+### 01/01/2027 — UI Cozy Phase 2 lát C (Ôn tập + Sổ từ ⑦⑨): XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Chủ dự án duyệt ảnh A+B** ("Đã duyệt, làm lát C luôn đi") và **duyệt đổi kỳ vọng `RemindedTabUITests`** (chip "Đã nhắc 7 ngày" đứng sau "Tất cả", commit riêng `64e9da2`).
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-c/` (1280 + 390, `test1@`, `UI_V2=all`: Ôn tập, quiz, Sổ từ, lọc Đến hạn, tìm không dấu, Đã nhắc, chi tiết + đánh giá, xoá/hoàn tác, Kho từ, Câu hay, trống) và `ios-c/` (`Wordly-Test`).
+- **Web:** `430894a` logic thuần `lib/learning/notebook.js` (`vocabFilter`, `dueCount`, `vocabGroups`, `nextReviewLabel`, `notebookView`) + `remindedWithin7Days`, bảng ca `design/phase2-cases.json › notebook`; `GET /api/translate-history` trả thêm `due_at, state, review_count` (chỉ thêm trường). `a1d5d1d` tách `useQuiz` (JSX v1 giữ). `81433b1` `components/v2/review` (Ôn tập + `QuizCozy`) và `components/v2/vocab` (Sổ từ, chi tiết, đánh giá qua `PATCH /api/learning/schedule` có sẵn, xoá 6 giây hoàn tác). `/review?tab=journal` → `/vocabulary?tab=phrases` khi v2.
+- **iOS:** `1ee9950` `NotebookLogic` (cùng bảng ca, 8 test). `6560bd0` `ReviewCozyView`, `NotebookView` (+ sheet chi tiết), `QuizView` vẽ lại (VM không đổi), `APIClient.rateWord`. Xoá `ReviewHubView`; `VocabularyHubView`/`RemindedWordsView` chỉ còn view model.
+- **Sửa lỗi phát hiện khi test:** `CozyPulse` dùng `withAnimation(repeatForever)` → rò animation ra cả sheet, app không bao giờ "idle" (XCUITest chờ 60 giây mỗi thao tác, toast hoàn tác hết hạn trước khi kiểm). Chuyển sang `.animation(_, value:)` gắn phạm vi view.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - "Ôn từ đã được nhắc" mở **cùng quiz** như "Ôn nhanh" (lọc theo từ đã nhắc cần tham số mới ở `/api/quiz` → để Phase 3 cùng hộp thư).
+  - Kho từ / Câu hay dùng lại component cũ trong khung Cozy (web `NewWords`/`Journal`, iOS `TopicVocabularyView`/`JournalView`). Sheet Lịch sử iOS vẫn là `HistoryView` cũ.
+  - Chip "Đã nhắc 7 ngày" gồm cả từ kho (bấm mở xem, không đánh giá được). Chip "Theo tình huống" để Phase 4.
+- **UI test iOS chỉ đổi đường đi:** `NewWordsScreen` ("Kho từ"), `AppStoreScreenshot` (test03/04), `WidgetDeepLink` ("Từ của tôi", nhãn Nghĩa không phân biệt hoa thường), `QuizSession` (bấm "Ôn nhanh 10 câu"), `KeyboardDismiss` (Sổ từ › Câu hay; "Từ đã lưu (" không phân biệt hoa thường), `SavedWordSheet` (nhắm hàng Sổ từ, không phải thẻ widget). Mới: `NotebookCozyUITests` (5).
+- **Bằng chứng (web):** `npm test` 1165/1165; eslint file sửa 0 lỗi; `next build` "Compiled successfully"; bản build thật + `test1@` Bearer: API có 3 trường lịch ôn, "Nhớ rồi" → "sau 14 ngày", xoá → Hoàn tác khôi phục (đối chiếu DB), quiz chơi + nộp được. Ghi chú: script quiz đổi lịch ôn dữ liệu local của `test1@`.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 469 test: 467 đạt, 2 fail (`KeyboardDismiss`, `SavedWordSheet` — đường đi/nhãn viết hoa) → sửa, chạy lại đạt cùng `WidgetDeepLink` + `NotebookCozy` (11/11).
+
+### 01/01/2027 — UI Cozy Phase 2 lát B (màn Dịch ①②③): XONG, **CHỜ DUYỆT ẢNH A+B** (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/` — `web/` (1280 + iPhone 13 390×844, đã đăng nhập `test1@` và khách, `UI_V2=all`), `ios/` (`Wordly-Test`: 5 tab, máy tối vẫn sáng, Dịch Free còn lượt / hết lượt ảnh-giọng / Pro / thẻ từ / sheet Lịch sử).
+- **Web:** `85ffd67` + `9be2941` tách logic ra hook `useTranslate` / `useTranslateHistory` (refactor riêng, JSX v1 giữ từng ký tự, mục baseline eslint có từ trước dời theo file). `3a790b2` + `a9c488a` hàm thuần `lib/ui/translate-view.js` (`dailyGoalProgress`, `cefrFromLevel`, `toolState`, `savedTodayCount`, `recentLookups`) đối chiếu `design/phase2-cases.json`. `11035fb` màn `components/v2/translate/` sau cờ: `/` thành server component chọn `TranslateScreen` (v2) / `HomeV1` (giao diện cũ, nguyên vẹn).
+- **iOS:** `dbc1cdb` `TranslateCozy` (cùng bảng ca, 5 test). `0d2a2c9` vẽ lại `TranslateView` + `TranslateCozyViews.swift`; `TranslateViewModel` không đổi. UI test mới `TranslateCozyUITests` (4). UI test cũ chỉ đổi đường đi: lịch sử nằm trong sheet "Xem hết" (`HistoryClear`, `HistoryPick`), ảnh App Store ẩn bàn phím bằng chạm ra ngoài.
+- **Sửa lát A khi chạy đủ test:** thanh tab iOS che dòng cuối danh sách (`safeAreaInset` gắn ngoài `NavigationStack` không tới ScrollView bên trong) → chừa chỗ bằng `contentMargins` ở từng tab. Web: nhãn tab mobile bỏ viết hoa ("Hành trình" bị xuống dòng ở 390px).
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - Thẻ mục tiêu ngày + chip "Vừa tra" lấy từ `/api/translate-history` có sẵn (`saved_at` theo giờ VN) — không thêm API.
+  - **CEFR ở gợi ý/thẻ từ chưa hiện**: gợi ý lấy từ Datamuse, kết quả từ điển không có `level` → cần truy vấn mới bảng `words` (để chung với ★ Phase 4). Component đã sẵn, có dữ liệu là hiện.
+  - "Đã lưu ✓" chỉ là trạng thái (web và iOS hiện đều chưa có bỏ lưu — giữ hành vi cũ, không tự thêm).
+  - Web: gợi ý từ chỉ hiện khi gõ 1 từ (trước đây câu cũng hiện "Xem nghĩa"). Khách bấm Lưu → sheet mời đăng nhập; thẻ mời đăng ký Cozy thay `GuestBanner`.
+  - iOS: sheet Lịch sử dùng lại `HistoryView` (giao diện cũ bên trong sheet) — vẽ lại cùng Sổ từ ở lát C.
+  - Lưới 3 cột ≥ 1100px viết bằng CSS (`.cz-translate-grid` trong `cozy.css`) vì biến thể `min-[1100px]` của Tailwind không thắng `md:col-span-2`.
+- **Bằng chứng (web):** `npm test` 1156/1156; eslint toàn repo 0 lỗi (2 cảnh báo `<img>` có từ trước); `next build` "Compiled successfully"; chạy bản build thật `UI_V2=all` + Supabase local, đăng nhập Bearer `test1@`, dịch câu/từ thật (dùng 3 khoá DeepL/Gemini/Groq từ `.env.local`, vài lượt).
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** toàn bộ 456 test: 455 đạt, 1 fail (`AppStoreScreenshotTests.test01Translate` bấm thanh điều hướng đã bỏ) → sửa đường đi, chạy lại đạt.
+- **Ghi chú test:** `RemindedTabUITests` **fail nếu chạy trong 0h–1h sáng** (dữ liệu mẫu "cách đây 1 giờ" rơi sang hôm qua → 'resilient' 2 dòng) — có từ trước, không do Cozy; chạy lại sau 1h đạt.
+- **Việc tiếp:** xem mục lát C.
+
+### 31/12/2026–01/01/2027 — UI Cozy Phase 2 lát A (vỏ 5 tab + mục tiêu): XONG (nhánh web `feat/ui-cozy-p2-web`, iOS `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2-web`, `../wordly-wt/ui-cozy-p2-ios`; chưa push)
+
+- **PR #109** `feat/ui-cozy-p1-web` → `main`, **PR #110 draft** `feat/ui-cozy-ios` → base `feat/ui-cozy-p1-web`. Chưa merge. Deploy là bấm tay (`deploy-production.yml` chỉ `workflow_dispatch`), merge không tự deploy.
+- **Chủ dự án duyệt 31/12** ("Okay"): plan `docs/superpowers/plans/2026-12-31-ui-cozy-phase2-shell.md` + Q1–Q7; ảnh màn xem thử iOS Phase 1 không có góp ý.
+- **Nhánh iOS Phase 2** `feat/ui-cozy-p2-ios` tách từ `feat/ui-cozy-ios` + merge `feat/ui-cozy-p2-web` (cần `design/phase2-cases.json`) — PR #110 giữ sạch để duyệt Phase 1.
+- **Web (TDD):** `a7865ef` cờ `UI_V2` off/test/all + `lib/routes.js` (5 tab, mọi URL cũ). `a9424a9` migration `20261231000000_journey_goal` (cột + `GRANT UPDATE (journey_goal)`), validate `PUT /api/profile` tách ra `lib/profile/journey-goal.js`, bảng ca chung `design/phase2-cases.json`. `d65cec2` vỏ v2 (`components/v2/shell`), `/journey` `/arena` "sắp có" (v1 → 404).
+- **iOS (TDD):** `46056cd` sửa onboarding test chập chờn (Q6). `ba76c3a` `JourneyGoal`/`ComfortLevel` + `journey_goal` trong hồ sơ. `73cf53a` vỏ 5 tab `CozyTabBar`.
+- **Q6 — onboarding UI test fail có từ trước: lỗi TEST, không phải app.** App cố ý chờ `WidgetSync.refresh()` xong mới sang bước 2 (`SetupFlowView.save`); máy nặng mất 6–7 giây > chờ 5 giây. Chế độ xem trước còn gọi Supabase thật ở `BankWords.fetch` → chặn ở Debug + chờ 15 giây. Chạy 2 lượt liền: 4/4 test onboarding đạt.
+- **Quyết định mới (tự quyết, đảo lại được):**
+  - Layout gốc web đọc cờ theo từng request → **mọi trang thành động** (trước: 18 trang tĩnh). Lý do: build Docker không thấy env runtime (`UI_V2` chỉ có trong container), dựng tĩnh sẽ "đóng băng" ở v1.
+  - Font Cozy `preload: false` (vỏ v2 nằm trong cây layout gốc; trang v1 không tải font).
+  - Khách bấm tab cần tài khoản (web) → sheet mời đăng nhập; middleware vẫn chuyển `/login` khi vào thẳng URL (không đổi bảo mật).
+  - Chữ tab chưa chọn `ink-soft` (AA) thay `ink-ghost` của spec (~2:1).
+  - iOS: giữ `TabView` (giữ trạng thái từng tab), ẩn thanh hệ thống, `CozyTabBar` ở đáy; quiz ẩn bằng `AppRouter.tabBarHidden`. Tab "Tôi" giữ tên case `.profile` để không đụng test billing. Tab Ôn tập tạm = Ôn tập | Sổ từ (màn cũ) tới lát C. Bỏ `ThemeManager` + mục "Giao diện" (Sáng/Tối), app luôn sáng (`AppAppearance`).
+  - UI test đổi **đường đi** (Q3): `QuizSessionUITests`, `TermsConsentUITests`, `KeyboardDismissUITests` (`app.tabBars` → `cozyTabBar`/`tab.<tên>`; "Từ vựng" → Ôn tập › Sổ từ). Kỳ vọng giữ nguyên.
+- **Bằng chứng (web):** `npm test` 1148/1148; `npm run test:rls` 80/80 sau `supabase db reset` (migration mới chạy sạch từ đầu); `next build` "Compiled successfully"; eslint sạch file sửa. Chạy bản build thật + đăng nhập `test1@`/`test2@wordly.local` (Bearer): off → không ai thấy v2, `/journey` 404; test → chỉ test1 thấy v2; all → mọi người kể cả khách; `/dev/design` 404 mọi chế độ.
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự):** `JourneyGoalTests` 7/7, `AppRouterTests` 5/5, `LightOnlyTests`, `ProRenewalTests` không đổi; UI `ShellUITests` (5 tab, máy tối vẫn sáng — đã kiểm test fail khi tạm cho app tối), Quiz/Terms/Keyboard 11/11.
+- **Môi trường:** Supabase local lần trước khởi động từ worktree `security` đã xoá → `kong` không lên. Đã `supabase stop`/`start` từ `ui-cozy-p2-web` (giữ dữ liệu) rồi `db reset`. Worktree có `web/.env.test.local` + `web/.env.development.local` (local, gitignore) và `mobile/ios/Config/Secrets.xcconfig` (gitignore, KHÔNG commit). Shell của Claude: Node qua `~/.nvm/versions/node/v24.19.0/bin`, xcodegen `/opt/homebrew/bin`, xcodebuild phải `env -u GIT_CONFIG_*` + ngoài sandbox.
+- **Việc tiếp:** xem mục lát B.
+
+### 30/12/2026 — UI Cozy Journey Phase 1 iOS (Task 7–9): XONG, CHỜ DUYỆT ảnh màn xem thử (nhánh `feat/ui-cozy-ios` tách từ `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-ios`, chưa push)
+
+- **Chủ dự án duyệt hết phần web 30/12** (màu, chữ, 17 icon mới, 5 điểm lệch spec bên dưới).
+- **Đã làm (3 commit, TDD):** `62f1452` font Baloo 2 (600/700/800) + Nunito (700/800/900) cắt tĩnh từ google/fonts bằng `fonttools varLib.instancer` (lệnh trong `mobile/ios/README.md`), `UIAppFonts` app + widget, `CozyFont`/`Font.cozy(.title1)`/`.cozyText(_:)` theo Dynamic Type; `Tokens.generated.swift` có thêm `Cozy.Color.all`/`ColorHex.all` để test duyệt hết màu với `tokens.json` (đính kèm bundle test). `dadc990` `gen-icons.mjs` sinh thêm `Icons.xcassets` (76 PDF, icon nét `template`, màu `original`, `SOURCE_DATE_EPOCH=0` → PDF tất định) + `WordlyIcon.generated.swift`. `691a6e8` component `Shared/Components/Cozy/` (CozyButtonStyle, CozyIconButton, CozyCard, CozyChip/Pill/FilterChips, CefrTag, MemoryBar, CozyProgressBar, CozyProBadge, SpeechBubble, CozyToast), logic `Shared/Theme/CozyVariants.swift`, màn `-WordlyUIPreview design` (chỉ Debug).
+- **Bảng ca chung web/iOS:** `design/variant-cases.json` (vạch nhớ, CEFR, tiến độ, màu/cỡ nút) — `cozy-variants.test.mjs` và `CozyVariantsTests.swift` cùng đọc. Đổi luật thì sửa file này.
+- **Lỗi tìm ra khi chụp:** SwiftUI vẽ thẳng PDF vector lên màn hình làm lem nét trắng (`k-undo`, `k-wave`); UIKit vẽ cùng PDF thì đúng (đã so 76 icon với bản rsvg). → `CozyIcon` vẽ bằng UIKit ra bitmap đúng cỡ × scale (`CozyIconBitmap`, có cache). **Quy ước: luôn dùng `CozyIcon`, không `Image("k-…")`.**
+- **Đặt tên:** `ProBadge` trùng huy hiệu cũ ở `PaywallView` → bản mới là `CozyProBadge` (Phase 2 bỏ bản cũ).
+- **Bằng chứng:** iOS unit test 381 (1 skip, 0 fail) gồm `CozyTokensTests`, `CozyFontTests`, `IconCatalogTests`, `CozyVariantsTests`, `PreviewModeTests`; UI test 49, **1 fail có từ trước**: `OnboardingUITests/testNewAccountWalksSetupThenMainScreen` ("bước 2") — chạy trên commit gốc `1b2e253` (chưa có thay đổi iOS) cũng fail y hệt. `DesignPreviewUITests` (2 ca) đạt. Build Debug `generic/platform=iOS Simulator`: BUILD SUCCEEDED. Web: `npm test` 1050/1050, `next build` "Compiled successfully", eslint sạch trên 6 file web đã sửa.
+- **Ảnh:** `../wordly-wt/ui-cozy-p1-shots/ios/` — `page-01…09.png` (cuộn cả màn, iPhone simulator `Wordly-Test` 1206×2622), `design-01…06.png` (theo từng phần).
+- **Chưa kiểm được:** chưa chạy trên iPhone thật; chỉ simulator iOS 26. Widget chưa dùng font/icon mới (plan: Phase 1 chưa đổi widget). Lỗi vẽ PDF của SwiftUI chỉ thấy trên simulator, chưa rõ máy thật có bị không (đã tránh bằng bitmap nên không ảnh hưởng). Chưa kiểm bằng VoiceOver thật, mới kiểm qua nhãn trong UI test.
+- **Việc tiếp:** chủ dự án duyệt ảnh màn xem thử iOS → Task 10 (đã chạy phần lớn kiểm chứng ở trên) → push/PR khi được bảo.
+- **Chờ quyết định:** onboarding UI test fail có từ trước — sửa riêng hay để.
+
+### 30/12/2026 — UI Cozy Journey Phase 1 web (Task 1–6): XONG, CHỜ DUYỆT màu/chữ/icon trước iOS (nhánh `feat/ui-cozy-p1-web`, worktree `../wordly-wt/ui-cozy-p1-web`, chưa push)
+
+- **Đã làm (7 commit `8b93694`…`31f987f`, TDD từng task):** `design/tokens.json` → `web/src/app/tokens.css` + `Tokens.generated.swift` (script `web/scripts/gen-tokens.mjs`, test khớp từng byte); test tương phản mọi cặp trong `tokens.json > pairs`; Baloo 2 + Nunito chỉ nạp ở `/dev/design` (`lib/design/fonts.js`); 76 icon `design/icons/` (59 mockup + 17 vẽ mới) → `public/icons/sprite.svg?v=<hash>` (cache `immutable` trong `next.config.mjs`) + `components/ui/icon-names.js`; 14 component ở `components/ui/cozy/` (logic ở `lib/design/variants.js`); trang `/dev/design` chỉ chạy ở `next dev`.
+- **Bằng chứng:** `npm test` 1043/1043 pass; `npx next build` "Compiled successfully" (env giả như CI), `/dev/design` bản production dựng ra **404** (đã đọc `.next/server/app/dev/design.meta`); eslint sạch trên 35 file đã sửa; `swiftc -typecheck` file Swift sinh ra đạt. Header sprite trên dev: `Cache-Control: public, max-age=31536000, immutable`. BottomSheet: mở → focus trong sheet, `aria-labelledby` đúng tiêu đề, Esc đóng.
+- **Ảnh chụp** (Chrome headless qua CDP — tiện ích Claude in Chrome không kết nối): `../wordly-wt/ui-cozy-p1-shots/` — `design-1280*.png` (khổ 1280), `design-iphone13*.png` (390×844 @3x), `design-iphone13-sheet.png`, `type-zoom.png` (thang chữ @3x: dấu chồng đủ, không bị cắt).
+- **Khác spec/mockup (cần duyệt):**
+  - `ink-soft` #8C7B74 → **#7F6E67**: màu mockup chỉ 3,82:1 trên nền `bg` (plan yêu cầu ≥ 4); màu mới đạt AA 4,5 trên cả `bg` và `card`.
+  - Chiều cao dòng bảng §3.3 (38/56, 28/42, 20/30, 17/26, 13/18) chưa đạt chính luật spike a → nâng lên 38/59, 28/44, 20/31, 17/27, 13/19, nhãn 11.5/17.
+  - Các màu `-600` làm chữ trên nền trắng chỉ 1,9–3,35:1 (spec §3.2 nói dùng được cho chữ ≥ 15px đậm — **không đạt**). Chữ nhấn màu lá dùng `leaf-700` (4,74:1); chữ trên nền màu dùng `ink`.
+  - `CefrTag`: chữ `ink` trên nền màu gốc (sky/lilac/butter) thay vì chữ `-600` trên nền `-100` của mockup (~2,5:1). Thêm token `sand #EFE7E0` (nâu nhạt mockup) cho A1/A2.
+  - `MemoryBar`: `relearning` lùi 2 vạch (spec chỉ ghi "giảm vạch").
+- **Chưa kiểm được:** chưa xem trên Safari/iPhone thật (chỉ Chrome giả lập iPhone 13); `<use>` sprite ngoài file có `clipPath` (cờ) chỉ thấy đúng trên Chrome. Chưa đăng nhập được để xem trang như người dùng: **Docker Desktop đang lỗi** (container `supabase_kong_wordly` dừng từ 28/12, `docker start` báo "read-only file system") → auth local `:54321` không chạy. Để chụp, đã **tạm** thêm `/dev/design` vào trang công khai trong middleware rồi `git checkout` lại ngay — không commit. Khởi động lại Docker Desktop là chạy lại được.
+- **Ghi chú:** `next dev` tự sinh `web/AGENTS.md` (đã xoá, không commit). Worktree có `web/.env.development.local` (copy env Supabase **local**, gitignore) để chạy `next dev -p 3100`.
+- **Việc tiếp:** chủ dự án duyệt màu, chữ, 17 icon mới trên ảnh/`/dev/design` → sửa nếu cần → Task 7–9 (iOS) trên `feat/ui-cozy-ios`.
+
+### 30/12/2026 — UI Cozy Journey: Phase 0 ĐÃ DUYỆT, plan Phase 1 ĐÃ DUYỆT, chưa code
+
+- Chủ dự án duyệt Phase 0 + plan `docs/superpowers/plans/2026-12-30-ui-cozy-phase1-foundation.md` kèm 5 quyết định:
+  Q1 token mới có tiền tố `--cz-*` / `Cozy.*` (chạy song song bảng cũ tới Phase 2); Q2 giữ `ui-contrast.test.mjs` cũ,
+  viết `contrast.test.mjs` mới; Q3 font mới chỉ nạp ở `/dev/design`; Q4 Claude vẽ ~17 icon mới, duyệt trên `/dev/design`;
+  Q5 Phase 1 chỉ làm component dùng chung.
+- **Việc tiếp:** Task 1 trên nhánh `feat/ui-cozy-p1-web`; dừng sau Task 6 gửi ảnh `/dev/design`.
+- Máy Mac 30/12: ổ hệ thống từng còn 9,3 GB → đã dọn cache (npm, pnpm, Yarn, Homebrew, Chrome, hyperframes…) còn ~28 GB.
+
+### 29/12/2026 — UI Cozy Journey, Phase 0 (spike): ĐANG LÀM, chờ duyệt trước Phase 1 (nhánh `feat/ui-cozy-spec`, chưa commit phần sửa)
+
+- **Spec đối chiếu với `origin/main` sau đợt NFR, đã sửa 7 chỗ:** bỏ `/api/stats/streak`, `/api/widget/log-shown` (đã xoá);
+  mã hạn mức mới phải sửa cả `quota_limits` (CHECK + dòng) chứ không chỉ `FREE_LIMITS`; `journey_goal` cần
+  `GRANT UPDATE` theo cột + `allowedFields`; bảng người dùng mới vào `EXPORT_TABLES`; xử lý 503 `billing_unavailable`;
+  tài khoản test `test1@`/`test2@wordly.local`, CI chạy RLS + lint baseline; Modal đã sửa ở #100; `ui-contrast.test.mjs` còn kiểm `#58CC02`.
+- **(a) Baloo 2 + tiếng Việt: CÓ VẤN ĐỀ, đã sửa spec.** Dòng 38/38, 28/28 làm chữ bị cắt mất dấu, đổi nghĩa ("Kiểm" → "Kiếm",
+  "Ổn" → "Ốn"), thấy trên Chrome và máy ảo iOS. Tối thiểu Baloo ≥ 1,55, Nunito ≥ 1,4. Spec §3.3 đã nâng line-height + thêm test.
+- **(b) SVG → PDF: ĐẠT.** Lệch ≤ 0,02% điểm ảnh so với Chrome, nét bo + `clipPath` cờ đúng, Xcode biên dịch 59 icon (~720 KB).
+  Bắt buộc `rsvg-convert --dpi-x 72 --dpi-y 72` (mặc định ra 36pt).
+- **(c) Realtime: CHƯA KIỂM.** Production `realtime v2.134.10` (có kênh riêng + RLS), nginx đã chuyển WebSocket.
+  Supabase local đang `enabled = false`, chưa code nào dùng. Thử thật cần Docker. Chỉ cần trước Phase 6 (Thi đấu), không chặn Phase 1.
+- **(d) Chỉ số giọng nói: ĐẠT CÓ ĐIỀU KIỆN** (macOS, nhận giọng trên máy, 16 file giọng `say`). Lặp 5 lần ra giống hệt.
+  Khoảng lặng 0,9 giây đếm đúng 1/2/3. Từ/phút đổi đúng chiều nhưng bị nén (đặt 120→240, đo 216→306). Không bắt được "um/uh"
+  ("um" thành "him"). Spec §7.5: ngập ngừng = lặng > 0,5 giây, từ/phút chỉ để so sánh. Máy ảo iOS không chạy nhận giọng;
+  chưa thử giọng người thật/có tiếng ồn → làm ở Phase 4 trên iPhone thật.
+- **(e) Bảng màu tối:** đã đo và dựng mockup tối. **Chủ dự án quyết 29/12: bỏ hẳn chế độ tối, chỉ giao diện sáng** (spec §3.2, D3 đã sửa).
+- **Chờ quyết định:** duyệt Phase 0 để sang Phase 1; commit spec + PROGRESS lên `feat/ui-cozy-spec`.
+
 > **⏰ NHẮC CHỦ DỰ ÁN ĐẦU PHIÊN (từ 01/01/2027):** kiểm thông báo Apple (App Store Server Notifications)
 > có về được Contabo không. Người dùng gói Apple tháng duy nhất (`99d6e71a…`) hết ân hạn 31/12/2026 →
 > phải có thông báo (gia hạn thành công hoặc `EXPIRED`/`GRACE_PERIOD_EXPIRED`). Xem `billing_events` /

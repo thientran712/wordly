@@ -1,0 +1,1565 @@
+{
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift). Lát E: `paywallCopy` (pro-ui.test.mjs / ProTests.swift) — câu chữ chủ dự án duyệt 01/01/2027. Lát F: `goalGate` (journey-goal.test.mjs / JourneyGoalTests.swift), `onboarding` thứ tự màn (onboarding.test.mjs / OnboardingTests.swift), `webGate` (chỉ web).",
+  "journeyGoals": [
+    "study",
+    "work",
+    "travel",
+    "daily"
+  ],
+  "inferJourneyGoal": [
+    {
+      "learningGoal": "business",
+      "goal": "work"
+    },
+    {
+      "learningGoal": "travel",
+      "goal": "travel"
+    },
+    {
+      "learningGoal": "toeic",
+      "goal": "study"
+    },
+    {
+      "learningGoal": "ielts",
+      "goal": "study"
+    },
+    {
+      "learningGoal": "daily",
+      "goal": "daily"
+    },
+    {
+      "learningGoal": null,
+      "goal": "daily"
+    },
+    {
+      "learningGoal": "",
+      "goal": "daily"
+    },
+    {
+      "learningGoal": "lạ",
+      "goal": "daily"
+    },
+    {
+      "learningGoal": "BUSINESS",
+      "goal": "work"
+    }
+  ],
+  "comfortLevels": [
+    {
+      "key": "beginner",
+      "label": "Mới bắt đầu",
+      "skill": "A2"
+    },
+    {
+      "key": "some",
+      "label": "Nói được chút",
+      "skill": "B1"
+    },
+    {
+      "key": "confident",
+      "label": "Khá tự tin",
+      "skill": "B2"
+    }
+  ],
+  "comfortFromSkill": [
+    {
+      "skill": "A1",
+      "comfort": "beginner"
+    },
+    {
+      "skill": "A2",
+      "comfort": "beginner"
+    },
+    {
+      "skill": "B1",
+      "comfort": "some"
+    },
+    {
+      "skill": "B2",
+      "comfort": "confident"
+    },
+    {
+      "skill": "C1",
+      "comfort": "confident"
+    },
+    {
+      "skill": "C2",
+      "comfort": "confident"
+    },
+    {
+      "skill": null,
+      "comfort": null
+    },
+    {
+      "skill": "Z9",
+      "comfort": null
+    }
+  ],
+  "goalChoice": [
+    {
+      "$comment": "Người mới: chưa có gì → không chọn sẵn, không có câu đoán",
+      "journeyGoal": null,
+      "learningGoal": null,
+      "skill": null,
+      "picked": null,
+      "guessed": false,
+      "comfort": null
+    },
+    {
+      "$comment": "Người dùng cũ có learning_goal → đoán sẵn + câu 'Mình đoán…'",
+      "journeyGoal": null,
+      "learningGoal": "ielts",
+      "skill": "B1",
+      "picked": "study",
+      "guessed": true,
+      "comfort": "some"
+    },
+    {
+      "$comment": "Đã chọn rồi (mở lại từ Tôi) → chọn sẵn giá trị đang có, không đoán",
+      "journeyGoal": "travel",
+      "learningGoal": "business",
+      "skill": "C1",
+      "picked": "travel",
+      "guessed": false,
+      "comfort": "confident"
+    }
+  ],
+  "skillToSave": [
+    {
+      "$comment": "Không đổi mức trình độ → không ghi đè skill_level (giữ C1, không hạ thành B2)",
+      "currentSkill": "C1",
+      "comfort": "confident",
+      "save": null
+    },
+    {
+      "currentSkill": "C1",
+      "comfort": "some",
+      "save": "B1"
+    },
+    {
+      "currentSkill": null,
+      "comfort": "beginner",
+      "save": "A2"
+    },
+    {
+      "currentSkill": "A1",
+      "comfort": "beginner",
+      "save": null
+    },
+    {
+      "currentSkill": "B1",
+      "comfort": null,
+      "save": null
+    }
+  ],
+  "dailyGoalTarget": 3,
+  "dailyGoalProgress": [
+    {
+      "savedToday": 0,
+      "done": 0,
+      "complete": false
+    },
+    {
+      "savedToday": 1,
+      "done": 1,
+      "complete": false
+    },
+    {
+      "savedToday": 2,
+      "done": 2,
+      "complete": false
+    },
+    {
+      "savedToday": 3,
+      "done": 3,
+      "complete": true
+    },
+    {
+      "savedToday": 7,
+      "done": 3,
+      "complete": true
+    },
+    {
+      "savedToday": null,
+      "done": 0,
+      "complete": false
+    },
+    {
+      "savedToday": -2,
+      "done": 0,
+      "complete": false
+    }
+  ],
+  "cefrFromLevel": [
+    {
+      "level": "A1",
+      "cefr": "A1"
+    },
+    {
+      "level": "c2",
+      "cefr": "C2"
+    },
+    {
+      "level": " B1 ",
+      "cefr": "B1"
+    },
+    {
+      "level": "C3",
+      "cefr": null
+    },
+    {
+      "level": "intermediate",
+      "cefr": null
+    },
+    {
+      "level": "",
+      "cefr": null
+    },
+    {
+      "level": null,
+      "cefr": null
+    }
+  ],
+  "toolState": [
+    {
+      "enforced": false,
+      "pro": false,
+      "used": 9,
+      "limit": 3,
+      "state": "open",
+      "left": null
+    },
+    {
+      "enforced": true,
+      "pro": true,
+      "used": 9,
+      "limit": 3,
+      "state": "open",
+      "left": null
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 0,
+      "limit": null,
+      "state": "open",
+      "left": null
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 0,
+      "limit": 5,
+      "state": "open",
+      "left": 5
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 2,
+      "limit": 5,
+      "state": "open",
+      "left": 3
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 3,
+      "limit": 5,
+      "state": "low",
+      "left": 2
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 4,
+      "limit": 5,
+      "state": "low",
+      "left": 1
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 5,
+      "limit": 5,
+      "state": "locked",
+      "left": 0
+    },
+    {
+      "enforced": true,
+      "pro": false,
+      "used": 8,
+      "limit": 5,
+      "state": "locked",
+      "left": 0
+    }
+  ],
+  "savedTodayCount": {
+    "$comment": "now = 2027-01-01T03:00:00Z (10h sáng VN). Ngày tính theo giờ VN.",
+    "now": "2027-01-01T03:00:00Z",
+    "entries": [
+      {
+        "source_text": "apple",
+        "is_saved": true,
+        "saved_at": "2027-01-01T02:00:00Z"
+      },
+      {
+        "source_text": "pear",
+        "is_saved": true,
+        "saved_at": "2026-12-31T17:30:00Z"
+      },
+      {
+        "source_text": "kiwi",
+        "is_saved": false,
+        "saved_at": "2027-01-01T01:00:00Z"
+      },
+      {
+        "source_text": "plum",
+        "is_saved": true,
+        "saved_at": "2026-12-31T16:30:00Z"
+      },
+      {
+        "source_text": "fig",
+        "is_saved": true,
+        "saved_at": null
+      }
+    ],
+    "count": 2
+  },
+  "recentLookups": {
+    "limit": 5,
+    "entries": [
+      {
+        "source_text": "Apple",
+        "direction": "EN→VI",
+        "translated_text": "quả táo"
+      },
+      {
+        "source_text": "apple ",
+        "direction": "EN→VI",
+        "translated_text": "táo"
+      },
+      {
+        "source_text": "táo",
+        "direction": "VI→EN",
+        "translated_text": "apple"
+      },
+      {
+        "source_text": "run",
+        "direction": "EN→VI",
+        "translated_text": "chạy"
+      },
+      {
+        "source_text": "apple",
+        "direction": "VI→EN",
+        "translated_text": "Apple (VI)"
+      },
+      {
+        "source_text": "",
+        "direction": "EN→VI",
+        "translated_text": ""
+      },
+      {
+        "source_text": "go",
+        "direction": "EN→VI",
+        "translated_text": "đi"
+      },
+      {
+        "source_text": "see",
+        "direction": "EN→VI",
+        "translated_text": "thấy"
+      },
+      {
+        "source_text": "eat",
+        "direction": "EN→VI",
+        "translated_text": "ăn"
+      }
+    ],
+    "result": [
+      {
+        "text": "Apple",
+        "direction": "EN→VI",
+        "translated": "quả táo"
+      },
+      {
+        "text": "táo",
+        "direction": "VI→EN",
+        "translated": "apple"
+      },
+      {
+        "text": "run",
+        "direction": "EN→VI",
+        "translated": "chạy"
+      },
+      {
+        "text": "apple",
+        "direction": "VI→EN",
+        "translated": "Apple (VI)"
+      },
+      {
+        "text": "go",
+        "direction": "EN→VI",
+        "translated": "đi"
+      }
+    ]
+  },
+  "notebook": {
+    "$comment": "Sổ từ (lát C). now = 12:00 giờ VN 10/01/2027. Ngày tính theo giờ VN. Đến hạn: due_at trống hoặc rơi vào hôm nay/trước đó. Nhớ chắc: review_count ≥ 4 và không relearning. Mới lưu: lưu trong 7 ngày (hôm nay lùi 6). Tìm: không phân biệt hoa thường, dấu, khoảng trắng hai đầu; khớp từ hoặc nghĩa. Nhóm: due_at trống trước rồi tăng dần, bằng nhau giữ thứ tự vào.",
+    "now": "2027-01-10T05:00:00Z",
+    "words": [
+      {
+        "id": "w1",
+        "source_text": "apple",
+        "translated_text": "quả táo",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-09T03:00:00Z",
+        "is_saved": true,
+        "due_at": null,
+        "state": "new",
+        "review_count": 0
+      },
+      {
+        "id": "w6",
+        "source_text": "fable",
+        "translated_text": "truyện ngụ ngôn",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-03T18:00:00Z",
+        "is_saved": true,
+        "due_at": "2026-12-31T00:00:00Z",
+        "state": "review",
+        "review_count": 6
+      },
+      {
+        "id": "w7",
+        "source_text": "gap",
+        "translated_text": "khoảng trống",
+        "direction": "EN→VI",
+        "saved_at": "2027-01-03T16:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-02-09T05:00:00Z",
+        "state": "review",
+        "review_count": 2
+      },
+      {
+        "id": "w2",
+        "source_text": "Bridge",
+        "translated_text": "cây cầu",
+        "direction": "EN→VI",
+        "saved_at": "2026-12-20T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-10T16:30:00Z",
+        "state": "review",
+        "review_count": 1
+      },
+      {
+        "id": "w3",
+        "source_text": "cấu trúc",
+        "translated_text": "structure",
+        "direction": "VI→EN",
+        "saved_at": "2026-12-01T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-10T17:30:00Z",
+        "state": "learning",
+        "review_count": 1
+      },
+      {
+        "id": "w4",
+        "source_text": "delight",
+        "translated_text": "niềm vui",
+        "direction": "EN→VI",
+        "saved_at": "2026-11-01T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-22T02:00:00Z",
+        "state": "review",
+        "review_count": 4
+      },
+      {
+        "id": "w5",
+        "source_text": "eager",
+        "translated_text": "háo hức",
+        "direction": "EN→VI",
+        "saved_at": "2026-10-15T00:00:00Z",
+        "is_saved": true,
+        "due_at": "2027-01-11T05:00:00Z",
+        "state": "relearning",
+        "review_count": 5
+      }
+    ],
+    "pinnedIds": [
+      "w4",
+      "khong-con"
+    ],
+    "chips": [
+      {
+        "key": "all",
+        "label": "Tất cả"
+      },
+      {
+        "key": "due",
+        "label": "Đến hạn"
+      },
+      {
+        "key": "recent",
+        "label": "Mới lưu"
+      },
+      {
+        "key": "reminded",
+        "label": "Đã nhắc 7 ngày"
+      },
+      {
+        "key": "pinned",
+        "label": "Đã ghim"
+      }
+    ],
+    "filter": [
+      {
+        "chip": "all",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "due",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w2"
+        ]
+      },
+      {
+        "chip": "recent",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6"
+        ]
+      },
+      {
+        "chip": "pinned",
+        "query": "",
+        "ids": [
+          "w4"
+        ]
+      },
+      {
+        "chip": "lạ",
+        "query": "",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "  CAU ",
+        "ids": [
+          "w2",
+          "w3"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "struct",
+        "ids": [
+          "w3"
+        ]
+      },
+      {
+        "chip": "due",
+        "query": "bri",
+        "ids": [
+          "w2"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "   ",
+        "ids": [
+          "w1",
+          "w6",
+          "w7",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ]
+      },
+      {
+        "chip": "all",
+        "query": "khoang trong",
+        "ids": [
+          "w7"
+        ]
+      }
+    ],
+    "dueCount": 3,
+    "groups": [
+      {
+        "key": "upcoming",
+        "title": "Sắp được nhắn để ôn",
+        "ids": [
+          "w1",
+          "w2",
+          "w3",
+          "w5",
+          "w7"
+        ]
+      },
+      {
+        "key": "mastered",
+        "title": "Đã nhớ chắc",
+        "ids": [
+          "w6",
+          "w4"
+        ]
+      }
+    ],
+    "groupsOnlyMastered": {
+      "ids": [
+        "w4"
+      ],
+      "groups": [
+        {
+          "key": "mastered",
+          "title": "Đã nhớ chắc",
+          "ids": [
+            "w4"
+          ]
+        }
+      ]
+    },
+    "nextReview": [
+      {
+        "due_at": null,
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2026-12-31T00:00:00Z",
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2027-01-10T16:30:00Z",
+        "label": "hôm nay",
+        "tone": "due"
+      },
+      {
+        "due_at": "2027-01-10T17:30:00Z",
+        "label": "sau 1 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "2027-01-22T02:00:00Z",
+        "label": "sau 12 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "2027-02-09T05:00:00Z",
+        "label": "sau 30 ngày",
+        "tone": "later"
+      },
+      {
+        "due_at": "không phải ngày",
+        "label": null,
+        "tone": null
+      }
+    ],
+    "reminded": {
+      "items": [
+        {
+          "id": "r1",
+          "word": "Apple",
+          "meaning": "quả táo",
+          "source": "push",
+          "shown_at": "2027-01-10T01:00:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r2",
+          "word": "apple.",
+          "meaning": "quả táo",
+          "source": "widget",
+          "shown_at": "2027-01-09T01:00:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r3",
+          "word": "bridge",
+          "meaning": "cây cầu",
+          "source": "push",
+          "shown_at": "2027-01-04T00:00:00Z",
+          "entry_type": "bank"
+        },
+        {
+          "id": "r4",
+          "word": "old",
+          "meaning": "cũ",
+          "source": "push",
+          "shown_at": "2027-01-03T16:59:00Z",
+          "entry_type": "translate_history"
+        },
+        {
+          "id": "r5",
+          "word": "hay lắm",
+          "meaning": "",
+          "source": "push",
+          "shown_at": "2027-01-10T02:00:00Z",
+          "entry_type": "journal_entries"
+        },
+        {
+          "id": "r6",
+          "word": "mail",
+          "meaning": "thư",
+          "source": "email",
+          "shown_at": "2027-01-10T02:00:00Z",
+          "entry_type": "translate_history"
+        }
+      ],
+      "words": [
+        "Apple",
+        "bridge"
+      ]
+    },
+    "quickQuiz": [
+      {
+        "count": 0,
+        "enabled": false
+      },
+      {
+        "count": 3,
+        "enabled": false
+      },
+      {
+        "count": 4,
+        "enabled": true
+      },
+      {
+        "count": 30,
+        "enabled": true
+      }
+    ],
+    "tabs": [
+      {
+        "key": "mine",
+        "label": "Từ của tôi"
+      },
+      {
+        "key": "bank",
+        "label": "Kho từ"
+      },
+      {
+        "key": "phrases",
+        "label": "Câu hay"
+      }
+    ],
+    "view": [
+      {
+        "tab": null,
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "mine",
+        "chip": "due",
+        "view": {
+          "tab": "mine",
+          "chip": "due"
+        }
+      },
+      {
+        "tab": "saved",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "reminded",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "reminded"
+        }
+      },
+      {
+        "tab": "new",
+        "chip": null,
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "bank",
+        "chip": "due",
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "journal",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "phrases",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "lạ",
+        "chip": "lạ",
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      }
+    ]
+  },
+  "voice": {
+    "$comment": "Giọng đọc mặc định (spec §4.5 ★): lưu ở máy, giá trị lạ → US. lang 'en' = tiếng Anh không chỉ định giọng → theo tuỳ chọn; en-US/en-GB ghi rõ (nút US/UK) thì giữ.",
+    "storageKey": "wordly.ttsVoice",
+    "options": [
+      {
+        "key": "US",
+        "label": "Giọng Mỹ",
+        "lang": "en-US"
+      },
+      {
+        "key": "UK",
+        "label": "Giọng Anh",
+        "lang": "en-GB"
+      }
+    ],
+    "preference": [
+      {
+        "raw": null,
+        "pref": "US"
+      },
+      {
+        "raw": "",
+        "pref": "US"
+      },
+      {
+        "raw": "UK",
+        "pref": "UK"
+      },
+      {
+        "raw": "uk",
+        "pref": "UK"
+      },
+      {
+        "raw": " UK ",
+        "pref": "UK"
+      },
+      {
+        "raw": "US",
+        "pref": "US"
+      },
+      {
+        "raw": "en-GB",
+        "pref": "US"
+      },
+      {
+        "raw": "british",
+        "pref": "US"
+      }
+    ],
+    "resolve": [
+      {
+        "lang": "en",
+        "pref": "US",
+        "out": "en-US"
+      },
+      {
+        "lang": "en",
+        "pref": "UK",
+        "out": "en-GB"
+      },
+      {
+        "lang": "en-US",
+        "pref": "UK",
+        "out": "en-US"
+      },
+      {
+        "lang": "en-GB",
+        "pref": "US",
+        "out": "en-GB"
+      },
+      {
+        "lang": "vi-VN",
+        "pref": "UK",
+        "out": "vi-VN"
+      }
+    ]
+  },
+  "me": {
+    "$comment": "Màn Tôi (spec §4.5) trước phase 5/6: IdCard chỉ tên, CEFR, mục tiêu. Mục tiêu trống → suy từ learning_goal (như Chọn mục tiêu).",
+    "goalLabels": {
+      "study": "Đi học, thi cử",
+      "work": "Phỏng vấn & đi làm",
+      "travel": "Du lịch",
+      "daily": "Giao tiếp hằng ngày"
+    },
+    "idCard": [
+      {
+        "$comment": "đủ thông tin",
+        "profile": {
+          "name": "Minh Anh",
+          "skill_level": "B1",
+          "journey_goal": "work",
+          "learning_goal": "daily"
+        },
+        "email": "ma@x.vn",
+        "out": {
+          "name": "Minh Anh",
+          "named": true,
+          "initial": "M",
+          "cefr": "B1",
+          "goal": "work"
+        }
+      },
+      {
+        "$comment": "tên toàn khoảng trắng → nhắc thêm tên, chữ đầu lấy từ email; mục tiêu suy từ ielts",
+        "profile": {
+          "name": "  ",
+          "skill_level": null,
+          "journey_goal": null,
+          "learning_goal": "ielts"
+        },
+        "email": "an@x.vn",
+        "out": {
+          "name": "Thêm tên của bạn",
+          "named": false,
+          "initial": "A",
+          "cefr": null,
+          "goal": "study"
+        }
+      },
+      {
+        "$comment": "chữ đầu viết hoa, có dấu",
+        "profile": {
+          "name": " đức ",
+          "skill_level": "c1",
+          "journey_goal": "travel"
+        },
+        "email": null,
+        "out": {
+          "name": "đức",
+          "named": true,
+          "initial": "Đ",
+          "cefr": "C1",
+          "goal": "travel"
+        }
+      },
+      {
+        "$comment": "hồ sơ chưa tải",
+        "profile": null,
+        "email": null,
+        "out": {
+          "name": "Thêm tên của bạn",
+          "named": false,
+          "initial": "?",
+          "cefr": null,
+          "goal": "daily"
+        }
+      }
+    ],
+    "goalSummary": [
+      {
+        "profile": {
+          "journey_goal": "work",
+          "skill_level": "B1"
+        },
+        "out": "Phỏng vấn & đi làm · Nói được chút"
+      },
+      {
+        "profile": {
+          "journey_goal": "study",
+          "skill_level": "C2"
+        },
+        "out": "Đi học, thi cử · Khá tự tin"
+      },
+      {
+        "profile": {
+          "journey_goal": null,
+          "learning_goal": "travel",
+          "skill_level": null
+        },
+        "out": "Du lịch"
+      },
+      {
+        "profile": null,
+        "out": "Giao tiếp hằng ngày"
+      }
+    ]
+  },
+  "proCard": {
+    "$comment": "Trạng thái thẻ Pro ở Tôi (spec §5.4) từ GET /api/billing/status. Sắp hết = logic renewalNotice có sẵn (chỉ gói web, ≤ 3 ngày). Hết hạn: lapsed_at (trường thêm 01/01/2027, mốc hết hạn gần nhất khi không Pro); server cũ chưa có trường → dùng expires_at đã qua.",
+    "now": "2027-01-26T03:00:00Z",
+    "cases": [
+      {
+        "$comment": "chưa tải / lỗi",
+        "status": null,
+        "out": {
+          "kind": "free"
+        }
+      },
+      {
+        "$comment": "miễn phí",
+        "status": {
+          "pro": false,
+          "expires_at": null,
+          "source": null
+        },
+        "out": {
+          "kind": "free"
+        }
+      },
+      {
+        "$comment": "Apple đang chạy",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-03-05T10:00:00Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/03/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "quà vĩnh viễn",
+        "status": {
+          "pro": true,
+          "expires_at": null,
+          "source": "gift",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": null,
+          "source": "gift"
+        }
+      },
+      {
+        "$comment": "web còn 2 ngày (giờ VN)",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-28T03:21:37Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expiring",
+          "until": "28/01/2027",
+          "daysLeft": 2,
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "web hết hạn hôm nay",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-26T15:00:00Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expiring",
+          "until": "26/01/2027",
+          "daysLeft": 0,
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "web còn 10 ngày → chưa sắp hết",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-02-05T03:00:00Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/02/2027",
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "Apple còn 2 ngày: tự gia hạn → không nhắc",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-28T03:21:37Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "28/01/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "ân hạn Apple: expires_at là mốc hết ân hạn",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-02-02T00:00:00Z",
+          "source": "app_store",
+          "in_grace": true
+        },
+        "out": {
+          "kind": "grace",
+          "until": "02/02/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "Apple đã hết hạn",
+        "status": {
+          "pro": false,
+          "expires_at": "2027-01-10T05:00:00Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expired",
+          "on": "10/01/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "gói web hết hạn: API có lapsed_at",
+        "status": {
+          "pro": false,
+          "expires_at": null,
+          "source": null,
+          "lapsed_at": "2027-01-20T03:00:00Z"
+        },
+        "out": {
+          "kind": "expired",
+          "on": "20/01/2027",
+          "source": null
+        }
+      },
+      {
+        "$comment": "đang Pro thì bỏ qua lapsed_at",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-03-05T10:00:00Z",
+          "source": "app_store",
+          "in_grace": false,
+          "lapsed_at": "2027-01-20T03:00:00Z"
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/03/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "ngày lạ → coi như không có hạn",
+        "status": {
+          "pro": false,
+          "expires_at": "không phải ngày",
+          "source": "app_store"
+        },
+        "out": {
+          "kind": "free"
+        }
+      }
+    ]
+  },
+  "paywallCopy": {
+    "$comment": "Tiêu đề paywall (bong bóng linh vật) theo mã 402, chủ dự án duyệt 01/01/2027 thay bảng cũ. ios=true: chỉ có trên iPhone (theme widget). Dòng phụ (hint) giữ nguyên.",
+    "cases": [
+      {
+        "code": "limit_saved_words",
+        "limit": 30,
+        "title": "Sổ từ đầy 30 từ rồi! Lên Pro để lưu không giới hạn nha"
+      },
+      {
+        "code": "limit_advanced_translate",
+        "limit": 5,
+        "title": "Hôm nay bạn dịch đủ 5 câu rồi! Lên Pro để dịch thoải mái nha"
+      },
+      {
+        "code": "limit_dictionary",
+        "limit": 5,
+        "title": "Bạn tra đủ 5 từ mới hôm nay rồi, siêng quá! Lên Pro để tra thoải mái nha"
+      },
+      {
+        "code": "limit_image",
+        "limit": 1,
+        "title": "Lượt dịch ảnh miễn phí hôm nay hết rồi. Lên Pro để chụp dịch thoải mái nha"
+      },
+      {
+        "code": "limit_voice",
+        "limit": 1,
+        "title": "Lượt dịch giọng nói miễn phí hôm nay hết rồi. Lên Pro để nói dịch thoải mái nha"
+      },
+      {
+        "code": "limit_push_slots",
+        "limit": 1,
+        "title": "Muốn được nhắc ôn nhiều lần hơn? Pro có tới 10 khung giờ nha"
+      },
+      {
+        "code": "general",
+        "limit": null,
+        "title": "Học thoải mái, không giới hạn với Wordly Pro"
+      },
+      {
+        "code": "theme",
+        "limit": null,
+        "title": "Widget xinh hơn với toàn bộ theme của Pro",
+        "ios": true
+      },
+      {
+        "code": "custom",
+        "limit": null,
+        "title": "Dùng ảnh và màu riêng cho widget với Pro",
+        "ios": true
+      }
+    ],
+    "abuse": "Hôm nay bạn đã dùng rất nhiều, mai quay lại nha"
+  },
+  "proCompare": {
+    "$comment": "Bảng so sánh Free / Pro (P2, spec §5.3) — số khớp FREE_LIMITS/PRO_LIMITS (web/src/lib/billing/plan.js). iosLabel: chữ riêng trong app iPhone; ios=true: dòng chỉ có trên iPhone (widget).",
+    "rows": [
+      {
+        "label": "Lưu từ",
+        "free": "30 từ",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch câu mỗi ngày",
+        "free": "5 câu",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Tra từ mới mỗi ngày",
+        "free": "5 từ",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch bằng ảnh",
+        "free": "1 lần/ngày",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Dịch bằng giọng nói",
+        "free": "1 lần/ngày",
+        "pro": "Không giới hạn"
+      },
+      {
+        "label": "Khung giờ nhắc ôn",
+        "free": "1",
+        "pro": "10"
+      },
+      {
+        "label": "Quảng cáo trên app iPhone",
+        "iosLabel": "Quảng cáo",
+        "free": "Có",
+        "pro": "Không"
+      },
+      {
+        "label": "Theme widget",
+        "free": "7 theme",
+        "pro": "Tất cả + ảnh, màu riêng",
+        "ios": true
+      }
+    ]
+  },
+  "goalGate": [
+    {
+      "$comment": "Chưa tải được hồ sơ (lỗi mạng) → không chặn",
+      "profile": null,
+      "needed": false
+    },
+    {
+      "$comment": "Người mới: hồ sơ chưa có mục tiêu",
+      "profile": {
+        "journey_goal": null
+      },
+      "needed": true
+    },
+    {
+      "$comment": "Người dùng cũ: hiện một lần (giá trị đoán sẵn từ learning_goal)",
+      "profile": {
+        "journey_goal": null,
+        "learning_goal": "ielts"
+      },
+      "needed": true
+    },
+    {
+      "$comment": "Đã chọn rồi → không hiện nữa",
+      "profile": {
+        "journey_goal": "work"
+      },
+      "needed": false
+    },
+    {
+      "$comment": "Giá trị lạ coi như chưa chọn",
+      "profile": {
+        "journey_goal": "space"
+      },
+      "needed": true
+    }
+  ],
+  "onboarding": {
+    "$comment": "Thứ tự màn (spec §4.1): [bắt cập nhật] → 4 màn giới thiệu → đăng nhập → Điều khoản (nếu lên bản mới) → Chọn mục tiêu → SetupFlow 3 bước → Dịch. terms: checking | prompt | ok.",
+    "cases": [
+      {
+        "$comment": "Bắt cập nhật chặn trước mọi thứ",
+        "state": {
+          "forceUpdate": true,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "forceUpdate"
+      },
+      {
+        "$comment": "Đang khôi phục phiên đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": true,
+          "signedIn": false,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "splash"
+      },
+      {
+        "$comment": "Cài mới, chưa đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": false,
+          "introSeen": false,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "intro"
+      },
+      {
+        "$comment": "Đã xem giới thiệu, chưa đăng nhập",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": false,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "auth"
+      },
+      {
+        "$comment": "Đang kiểm Điều khoản lần đầu trên máy",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "checking",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "splash"
+      },
+      {
+        "$comment": "Điều khoản trước mục tiêu",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "prompt",
+          "goalNeeded": true,
+          "setupNeeded": true
+        },
+        "screen": "terms"
+      },
+      {
+        "$comment": "Mục tiêu trước SetupFlow",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": true
+        },
+        "screen": "goal"
+      },
+      {
+        "$comment": "Đã có mục tiêu, tài khoản mới chưa có từ → SetupFlow",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": true
+        },
+        "screen": "setup"
+      },
+      {
+        "$comment": "Xong hết → Dịch",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": true,
+          "terms": "ok",
+          "goalNeeded": false,
+          "setupNeeded": false
+        },
+        "screen": "main"
+      },
+      {
+        "$comment": "Cập nhật từ bản cũ, đăng nhập sẵn: không bắt xem giới thiệu, chỉ chọn mục tiêu",
+        "state": {
+          "forceUpdate": false,
+          "loading": false,
+          "signedIn": true,
+          "introSeen": false,
+          "terms": "ok",
+          "goalNeeded": true,
+          "setupNeeded": false
+        },
+        "screen": "goal"
+      }
+    ]
+  },
+  "webGate": {
+    "$comment": "Web: sau đăng nhập, GET /api/profile → cổng nào hiện. Khách / lỗi mạng / trang đăng nhập + pháp lý → không chặn.",
+    "cases": [
+      {
+        "$comment": "Khách hoặc lỗi mạng",
+        "response": null,
+        "path": "/",
+        "step": "none"
+      },
+      {
+        "$comment": "Trang đăng nhập không chặn",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 1
+        },
+        "path": "/login",
+        "step": "none"
+      },
+      {
+        "$comment": "Trang pháp lý phải đọc được",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 2
+        },
+        "path": "/terms",
+        "step": "none"
+      },
+      {
+        "$comment": "Điều khoản lên bản mới: hỏi trước mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null
+          },
+          "terms_current_version": 2
+        },
+        "path": "/",
+        "step": "terms"
+      },
+      {
+        "$comment": "Chưa ghi đồng ý lần nào: tự ghi, sang mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": null,
+            "journey_goal": null
+          },
+          "terms_current_version": 1
+        },
+        "path": "/",
+        "step": "goal"
+      },
+      {
+        "$comment": "Người dùng cũ chưa chọn mục tiêu",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": null,
+            "learning_goal": "business"
+          },
+          "terms_current_version": 1
+        },
+        "path": "/vocabulary",
+        "step": "goal"
+      },
+      {
+        "$comment": "Xong hết",
+        "response": {
+          "profile": {
+            "terms_version": 1,
+            "journey_goal": "daily"
+          },
+          "terms_current_version": 1
+        },
+        "path": "/",
+        "step": "none"
+      },
+      {
+        "$comment": "Server không báo phiên bản Điều khoản: không khoá, vẫn hỏi mục tiêu",
+        "response": {
+          "profile": {
+            "journey_goal": null
+          }
+        },
+        "path": "/",
+        "step": "goal"
+      }
+    ]
+  }
+}

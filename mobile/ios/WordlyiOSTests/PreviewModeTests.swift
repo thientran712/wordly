@@ -38,4 +38,11 @@ final class PreviewModeTests: XCTestCase {
         XCTAssertTrue(PreviewMode.isEnabled(in: ["app", "-WordlyUIPreview", "translate"]))
         XCTAssertFalse(PreviewMode.isEnabled(in: ["app"]))
     }
+
+    /// `-WordlyUIPreview design` mở màn xem thử token/icon/component UI Cozy (plan Phase 1 Task 9).
+    func testDesignCatalogCase() {
+        XCTAssertTrue(PreviewMode.showsDesignCatalog(in: ["app", "-WordlyUIPreview", "design"]))
+        XCTAssertFalse(PreviewMode.showsDesignCatalog(in: ["app", "-WordlyUIPreview", "profile"]))
+        XCTAssertFalse(PreviewMode.showsDesignCatalog(in: ["app"]))
+    }
 }

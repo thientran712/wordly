@@ -1,13 +1,13 @@
 "use client";
 
 // /pro — chọn gói Wordly Pro trên web (spec 2026-12-03 §3, mockup màn 1).
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import PlanCard from "@/components/pro/PlanCard";
+import { useBuyWebPro } from "@/components/pro/useBuyWebPro";
 import { formatVnd, yearlySavingsPercent, monthlyEquivalent, formatDateVn } from "@/lib/billing/pro-ui";
 
 export const PRO_BENEFITS = [
@@ -19,37 +19,14 @@ export const PRO_BENEFITS = [
 ];
 
 export default function ProPlans({ prices, ready }) {
-  const router = useRouter();
   const [plan, setPlan] = useState("year");
-  const [status, setStatus] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    fetch("/api/billing/status").then((r) => (r.ok ? r.json() : null)).then(setStatus).catch(() => {});
-  }, []);
+  const { status, busy, error, buy: buyPlan } = useBuyWebPro();
 
   const savings = yearlySavingsPercent(prices.month, prices.year);
   const price = formatVnd(prices[plan]);
   const appleRenewing = status?.has_active_subscription;
 
-  const buy = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/billing/web-orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
-      });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.error || "Không tạo được mã thanh toán, thử lại sau.");
-      router.push(`/pro/checkout/${d.order.id}`);
-    } catch (e) {
-      setError(e.message);
-      setBusy(false);
-    }
-  };
+  const buy = () => buyPlan(plan);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">

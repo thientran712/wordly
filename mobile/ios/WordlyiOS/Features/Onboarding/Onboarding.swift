@@ -67,6 +67,37 @@ enum Onboarding {
         return true
     }
 
+    // MARK: Thứ tự màn (UI Cozy lát F, spec §4.1) — bảng ca chung với web: design/phase2-cases.json › onboarding
+    // [bắt cập nhật] → 4 màn giới thiệu → đăng nhập → Điều khoản (bản mới) → Chọn mục tiêu → SetupFlow → Dịch.
+
+    enum TermsState: String { case checking, prompt, ok }
+
+    struct LaunchState: Equatable {
+        var forceUpdate = false
+        var loading = false
+        var signedIn = false
+        var introSeen = false
+        var terms: TermsState = .ok
+        var goalNeeded = false
+        var setupNeeded = false
+    }
+
+    enum Screen: String { case forceUpdate, splash, intro, auth, terms, goal, setup, main }
+
+    static func screen(_ s: LaunchState) -> Screen {
+        if s.forceUpdate { return .forceUpdate }
+        if s.loading { return .splash }
+        if !s.signedIn { return s.introSeen ? .auth : .intro }
+        switch s.terms {
+        case .checking: return .splash
+        case .prompt: return .terms
+        case .ok: break
+        }
+        if s.goalNeeded { return .goal }
+        if s.setupNeeded { return .setup }
+        return .main
+    }
+
     // MARK: Cờ
     enum Key {
         /// Theo MÁY (lần cài): đã xem onboarding 4 màn

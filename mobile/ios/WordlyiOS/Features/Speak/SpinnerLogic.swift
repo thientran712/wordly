@@ -14,6 +14,8 @@ enum SpinnerMode: String, CaseIterable, Identifiable {
         case .deepTalk: return "Deep Talk"
         }
     }
+    /// Nhãn ngắn cho chip chọn chế độ (web khổ điện thoại cũng hiện "IELTS")
+    var chipLabel: String { self == .ielts ? "IELTS" : title }
     var subtitle: String {
         switch self {
         case .ielts: return "Quay để nhận một câu hỏi IELTS Speaking (Part 1–3), rồi luyện nói trong thời gian giới hạn."
@@ -39,28 +41,28 @@ enum SpinnerMode: String, CaseIterable, Identifiable {
     }
     var allLabel: String? {
         switch self {
-        case .ielts: return "🎲 Ngẫu nhiên (Part 1–3)"
+        case .ielts: return "Ngẫu nhiên"
         case .interview: return nil   // web luôn chọn một nhóm
-        case .deepTalk: return "🎲 Mọi chủ đề"
+        case .deepTalk: return "Mọi chủ đề"
         }
     }
     var categories: [Category] {
         switch self {
         case .ielts: return [
-            .init(code: "part1", label: "① Part 1 — Câu hỏi ngắn"),
-            .init(code: "part2", label: "② Part 2 — Cue card"),
-            .init(code: "part3", label: "③ Part 3 — Thảo luận"),
+            .init(code: "part1", label: "Part 1 · Câu hỏi ngắn"),
+            .init(code: "part2", label: "Part 2 · Cue card"),
+            .init(code: "part3", label: "Part 3 · Thảo luận"),
         ]
         case .interview: return [
-            .init(code: "behavioral", label: "💬 Top 50 Behavioral"),
-            .init(code: "consulting", label: "💼 Top 50 Consulting"),
+            .init(code: "behavioral", label: "Top 50 Behavioral"),
+            .init(code: "consulting", label: "Top 50 Consulting"),
         ]
         case .deepTalk: return [
-            .init(code: "self", label: "🪞 Bản thân"),
-            .init(code: "relationships", label: "🤝 Mối quan hệ"),
-            .init(code: "purpose", label: "🎯 Mục tiêu sống"),
-            .init(code: "fears", label: "🌑 Nỗi sợ"),
-            .init(code: "philosophy", label: "💭 Triết lý sống"),
+            .init(code: "self", label: "Bản thân"),
+            .init(code: "relationships", label: "Mối quan hệ"),
+            .init(code: "purpose", label: "Mục tiêu sống"),
+            .init(code: "fears", label: "Nỗi sợ"),
+            .init(code: "philosophy", label: "Triết lý sống"),
         ]
         }
     }

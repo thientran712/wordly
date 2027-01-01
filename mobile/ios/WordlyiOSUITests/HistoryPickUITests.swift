@@ -8,7 +8,11 @@ final class HistoryPickUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "translate"]
         app.launch()
 
-        let scroll = app.scrollViews.firstMatch
+        // UI Cozy: lịch sử nằm trong sheet "Xem hết" (chỉ đổi đường đi)
+        let seeAll = app.buttons["historySeeAll"]
+        XCTAssertTrue(seeAll.waitForExistence(timeout: 10))
+        seeAll.tap()
+        let scroll = app.scrollViews["historySheet"]
         XCTAssertTrue(scroll.waitForExistence(timeout: 10))
         let row = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'meticulous'")).firstMatch
         for _ in 0..<4 where !row.isHittable { scroll.swipeUp() }
@@ -33,6 +37,9 @@ final class HistoryPickUITests: XCTestCase {
         app.launchArguments = ["-WordlyUIPreview", "translate"]
         app.launch()
 
+        let seeAll = app.buttons["historySeeAll"]
+        XCTAssertTrue(seeAll.waitForExistence(timeout: 10))
+        seeAll.tap()
         let row = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'cơ hội'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.press(forDuration: 1.0)

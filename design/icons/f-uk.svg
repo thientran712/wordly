@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><clipPath id="cc"><circle cx="24" cy="24" r="19"/></clipPath></defs><g clip-path="url(#cc)">
+  <rect width="48" height="48" fill="#2C4FA8"/>
+  <path d="M0 0l48 48M48 0L0 48" stroke="#fff" stroke-width="8"/>
+  <path d="M0 0l48 48M48 0L0 48" stroke="#E5484D" stroke-width="2.6"/>
+  <path d="M24 0v48M0 24h48" stroke="#fff" stroke-width="11"/>
+  <path d="M24 0v48M0 24h48" stroke="#E5484D" stroke-width="6"/>
+</g><circle cx="24" cy="24" r="19" fill="none" stroke="#5A4038" stroke-width="2.6"/></svg>

@@ -34,7 +34,7 @@ final class TTSManager: NSObject, ObservableObject {
     }
 
     /// Bấm nút loa: rảnh thì đọc, bấm lại nút đang đọc thì dừng, nút khác thì bỏ qua.
-    func toggle(_ text: String, lang: String = "en-US") {
+    func toggle(_ text: String, lang: String = "en") {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, throttle.allow() else { return }
         let key = SpeakGate.key(text: text, lang: lang)
         switch SpeakGate.decide(requested: key, active: activeKey) {
@@ -45,7 +45,7 @@ final class TTSManager: NSObject, ObservableObject {
     }
 
     /// Đọc và chờ đọc xong (Alex trả lời) — ngắt mọi thứ đang đọc.
-    func speak(_ text: String, lang: String = "en-US") async {
+    func speak(_ text: String, lang: String = "en") async {
         stop()
         start(text, lang: lang, key: SpeakGate.key(text: text, lang: lang))
         await speakTask?.value
@@ -62,7 +62,9 @@ final class TTSManager: NSObject, ObservableObject {
         isSpeaking = false
     }
 
-    private func start(_ text: String, lang: String, key: String) {
+    private func start(_ text: String, lang requested: String, key: String) {
+        // "en" = tiếng Anh theo giọng mặc định người dùng chọn ở Tôi (TTSVoice)
+        let lang = TTSVoice.resolve(requested)
         generation += 1
         let gen = generation
         activeKey = key

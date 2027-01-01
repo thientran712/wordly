@@ -65,4 +65,23 @@ final class SpinnerLogicTests: XCTestCase {
         XCTAssertEqual(t.total, 15)
         XCTAssertEqual(t.remaining, 15)
     }
+
+    /// Lát G: nhãn chip khớp web (`SPEAK_CATEGORIES`), không emoji/ký hiệu — chip Cozy tự có icon
+    func testCategoryLabelsMatchWebWithoutEmoji() {
+        XCTAssertEqual(SpinnerMode.ielts.allLabel, "Ngẫu nhiên")
+        XCTAssertEqual(SpinnerMode.deepTalk.allLabel, "Mọi chủ đề")
+        XCTAssertNil(SpinnerMode.interview.allLabel)
+        XCTAssertEqual(SpinnerMode.ielts.categories.map(\.label),
+                       ["Part 1 · Câu hỏi ngắn", "Part 2 · Cue card", "Part 3 · Thảo luận"])
+        XCTAssertEqual(SpinnerMode.interview.categories.map(\.label), ["Top 50 Behavioral", "Top 50 Consulting"])
+        XCTAssertEqual(SpinnerMode.deepTalk.categories.map(\.label),
+                       ["Bản thân", "Mối quan hệ", "Mục tiêu sống", "Nỗi sợ", "Triết lý sống"])
+        // mã nhóm gửi API giữ nguyên
+        XCTAssertEqual(SpinnerMode.deepTalk.categories.map(\.code), ["self", "relationships", "purpose", "fears", "philosophy"])
+    }
+
+    /// Chip chọn chế độ dùng nhãn ngắn (như web khổ điện thoại) để 3 chip vừa một hàng
+    func testModeChipLabelsAreShort() {
+        XCTAssertEqual(SpinnerMode.allCases.map(\.chipLabel), ["IELTS", "Phỏng vấn", "Deep Talk"])
+    }
 }

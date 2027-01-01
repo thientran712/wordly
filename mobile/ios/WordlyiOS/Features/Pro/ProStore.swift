@@ -244,6 +244,19 @@ final class ProStore: ObservableObject {
                                                  image: C(used: usedIV, limit: pro ? nil : 1),
                                                  voice: C(used: usedIV, limit: pro ? nil : 1)),
                                    hasActiveSubscription: pro)
+            // -WordlyProCard <grace|expired|expiring|gift>: chụp các trạng thái thẻ Pro ở Tôi
+            let args = CommandLine.arguments
+            if let i = args.firstIndex(of: "-WordlyProCard"), i + 1 < args.count {
+                let soon = ISO8601DateFormatter().string(from: Date().addingTimeInterval(2 * 86_400))
+                let lim = status.limits
+                switch args[i + 1] {
+                case "grace": status = BillingStatus(pro: true, expiresAt: soon, source: "app_store", inGrace: true, enforced: on, limits: lim, hasActiveSubscription: true)
+                case "expired": status = BillingStatus(pro: false, expiresAt: nil, source: nil, inGrace: false, enforced: on, limits: lim, lapsedAt: "2026-12-20T03:00:00Z")
+                case "expiring": status = BillingStatus(pro: true, expiresAt: soon, source: "web", inGrace: false, enforced: on, limits: lim)
+                case "gift": status = BillingStatus(pro: true, expiresAt: nil, source: "gift", inGrace: false, enforced: on, limits: lim)
+                default: break
+                }
+            }
             return
         }
         #endif

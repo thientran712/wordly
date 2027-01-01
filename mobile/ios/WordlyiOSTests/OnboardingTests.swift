@@ -115,4 +115,32 @@ final class OnboardingTests: XCTestCase {
         third.decideIntro(userId: "other", savedCount: 0)
         XCTAssertEqual(third.intro, .setup(.saveWord), "tài khoản khác cùng máy vẫn thiết lập")
     }
+
+    // MARK: Lát F — thứ tự màn (spec §4.1), bảng chung với web (onboarding.test.mjs)
+    private struct OrderCases: Decodable {
+        struct State: Decodable {
+            let forceUpdate, loading, signedIn, introSeen, goalNeeded, setupNeeded: Bool
+            let terms: String
+        }
+        struct Case: Decodable {
+            let note: String; let state: State; let screen: String
+            enum CodingKeys: String, CodingKey { case note = "$comment", state, screen }
+        }
+        struct Table: Decodable { let cases: [Case] }
+        let onboarding: Table
+    }
+
+    func testScreenOrderSharedTable() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "phase2-cases", withExtension: "json"))
+        let table = try JSONDecoder().decode(OrderCases.self, from: Data(contentsOf: url)).onboarding.cases
+        XCTAssertGreaterThanOrEqual(table.count, 10)
+        for c in table {
+            let s = c.state
+            let state = Onboarding.LaunchState(
+                forceUpdate: s.forceUpdate, loading: s.loading, signedIn: s.signedIn, introSeen: s.introSeen,
+                terms: try XCTUnwrap(Onboarding.TermsState(rawValue: s.terms)), goalNeeded: s.goalNeeded,
+                setupNeeded: s.setupNeeded)
+            XCTAssertEqual(Onboarding.screen(state).rawValue, c.screen, c.note)
+        }
+    }
 }

@@ -15,43 +15,60 @@ struct EditProfileView: View {
         name.trimmingCharacters(in: .whitespaces) != vm.name || skillLevel != vm.skillLevel || learningGoal != vm.learningGoal
     }
 
+    @FocusState private var nameFocused: Bool
+
     var body: some View {
-        Form {
-            Section("Tên hiển thị") {
-                TextField("Tên của bạn", text: $name)
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
-                    .onSubmit { Task { await save() } }
-            }
-            Section {
-                Picker("Trình độ", selection: $skillLevel) {
-                    ForEach(ProfileViewModel.levels, id: \.self) { Text(VocabCatalog.levelLabels[$0] ?? $0).tag($0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                MeGroup("Tên hiển thị") {
+                    TextField("Tên của bạn", text: $name)
+                        .focused($nameFocused)
+                        .textInputAutocapitalization(.words)
+                        .submitLabel(.done)
+                        .onSubmit { Task { await save() } }
+                        .wordlyInputStyle(focused: nameFocused)
+                        .cozyRow()
                 }
-                Picker("Mục tiêu", selection: $learningGoal) {
-                    ForEach(ProfileViewModel.goals, id: \.0) { Text($0.1).tag($0.0) }
+                MeGroup("Trình độ") {
+                    FlowLayout(spacing: 8) {
+                        ForEach(ProfileViewModel.levels, id: \.self) { lv in
+                            FilterChip(label: VocabCatalog.levelLabels[lv] ?? lv, isSelected: skillLevel == lv) { skillLevel = lv }
+                        }
+                    }
+                    .cozyRow()
                 }
-            } header: {
-                Text("Học tập")
-            } footer: {
-                Text("Wordly dùng trình độ để chọn từ mới phù hợp xen vào widget của bạn.")
+                // "Mục tiêu" giờ là mục tiêu Hành trình (Tôi → Mục tiêu); learning_goal chỉ chọn chủ đề kho từ
+                MeGroup("Chủ đề từ mới",
+                        footer: "Wordly dùng trình độ và chủ đề để chọn từ mới phù hợp xen vào widget của bạn.") {
+                    FlowLayout(spacing: 8) {
+                        ForEach(ProfileViewModel.goals, id: \.0) { g in
+                            FilterChip(label: g.1, isSelected: learningGoal == g.0) { learningGoal = g.0 }
+                        }
+                    }
+                    .cozyRow()
+                }
+                if let errorMsg {
+                    HStack(alignment: .top, spacing: 8) {
+                        CozyIcon(icon: .kWarning, size: 24)
+                        Text(errorMsg).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+                    }
+                }
             }
-            if let errorMsg {
-                Section { Text(errorMsg).foregroundStyle(WordlyColors.error) }
-            }
+            .padding(16)
         }
-        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .screenBackground()
         .navigationTitle("Hồ sơ học tập")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if vm.isSaving {
-                    ProgressView()
+                    CozyPulse { CozyIcon(icon: .kSpinner, size: 22) }
                 } else if justSaved {
-                    Label("Đã lưu", systemImage: "checkmark")
-                        .labelStyle(.titleAndIcon)
-                        .font(WordlyFonts.body(13, weight: .semibold))
-                        .foregroundStyle(WordlyColors.electric)
+                    HStack(spacing: 4) { CozyIcon(icon: .kCheck, size: 20); Text("Đã lưu") }
+                        .font(.cozy("nunito", weight: 800, size: 14, relativeTo: .footnote))
+                        .foregroundStyle(Cozy.Color.leaf700)
                 }
             }
         }

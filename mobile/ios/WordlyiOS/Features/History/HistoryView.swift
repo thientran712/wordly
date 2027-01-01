@@ -1,7 +1,8 @@
 import SwiftUI
 
+/// Sheet Lịch sử dịch (màn Dịch › "Xem hết"): mở lại, phát âm, xoá (nhấn giữ), xoá mục chưa lưu, hoàn tác.
+/// Lát G UI Cozy: giao diện Cozy; HistoryViewModel + API giữ nguyên.
 struct HistoryView: View {
-    var isEmbedded: Bool = false
     /// Tăng lên khi màn ngoài vừa ghi lịch sử (tự ghi / Lưu) → làm mới ngầm.
     /// Trước đây dùng .id(...) dựng lại cả view mỗi lần: view model mới, số
     /// đếm thành vòng xoay, danh sách tải lại từ đầu ~10s một lần khi đang dịch.
@@ -9,71 +10,51 @@ struct HistoryView: View {
     var onPick: ((TranslateHistoryEntry) -> Void)? = nil
 
     @StateObject private var vm = HistoryViewModel()
-    @StateObject private var tts = TTSManager.shared
-    @Environment(\.colorScheme) var scheme
-    @State private var collapsed = false
     @State private var confirmClear = false   // popup xác nhận "Xoá hết"
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if isEmbedded {
-            embeddedView
-        } else {
-            NavigationStack {
-                fullscreenView
-                    .navigationTitle("Lịch sử dịch")
-                    .navigationBarTitleDisplayMode(.large)
-            }
-        }
-    }
-
-    // MARK: - Embedded (inside Translate tab)
-    private var embeddedView: some View {
-        VStack(spacing: 0) {
-            // Header row
-            Button {
-                withAnimation(.spring(response: 0.3)) { collapsed.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(WordlyFonts.body(13))
-                        .foregroundStyle(WordlyColors.electric)
-                    Text("Lịch sử dịch")
-                        .font(WordlyFonts.body(14, weight: .bold))
-                        .foregroundStyle(WordlyColors.ink(scheme: scheme))
-                    Spacer()
-                    if vm.isLoading && vm.groups.isEmpty {
-                        ProgressView().scaleEffect(0.7).tint(WordlyColors.electric)
-                    } else {
-                        Text("\(vm.totalCount)")
-                            .font(WordlyFonts.body(11, weight: .semibold))
-                            .foregroundStyle(WordlyColors.electric)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(WordlyColors.electricSubtle)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(WordlyColors.electricBorder, lineWidth: 1))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                header
+                if vm.isLoading && vm.groups.isEmpty {
+                    LoadingStateView()
+                } else if vm.groups.isEmpty {
+                    EmptyStateView(icon: .kHistory, title: "Chưa có lịch sử", message: "Dịch và lưu từ để hiện ở đây.")
+                } else {
+                    ForEach(vm.groups, id: \.day) { group in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("\(group.dateLabel.uppercased()) · \(group.entries.count)")
+                                .cozyText(.label).foregroundStyle(Cozy.Color.inkSoft)
+                                .accessibilityAddTraits(.isHeader)
+                            CozyCard(padding: 0) {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(group.entries.enumerated()), id: \.element.id) { i, entry in
+                                        if i > 0 { Rectangle().fill(Cozy.Color.line).frame(height: 2).padding(.horizontal, 14) }
+                                        HistoryEntryRow(entry: entry, onPick: onPick, onDelete: { vm.delete(id: entry.id) })
+                                    }
+                                }
+                            }
+                        }
                     }
-                    Image(systemName: "chevron.down")
-                        .font(WordlyFonts.body(12, weight: .semibold))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                        .rotationEffect(.degrees(collapsed ? 0 : 180))
+                    if vm.hasMore { loadMoreButton }
+                    if vm.unsavedCount > 0 { clearButton }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
             }
-            .buttonStyle(.plain)
-
-            if !collapsed {
-                Divider().foregroundStyle(WordlyColors.divider(scheme: scheme))
-                entriesList
-                if vm.unsavedCount > 0 { clearButton }
-            }
-            if vm.undo != nil { undoBar }
+            .padding(.horizontal, 16)
+            .padding(.top, 24)
+            .padding(.bottom, vm.undo == nil ? 24 : 88)
         }
-        .background(WordlyColors.cardBG(scheme: scheme))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(WordlyColors.cardBorder, lineWidth: 1))
-        .animation(.easeInOut(duration: 0.2), value: vm.undo)
+        .accessibilityIdentifier("historySheet")
+        .background(Cozy.Color.bg.ignoresSafeArea())
+        .overlay(alignment: .bottom) {
+            if let undo = vm.undo {
+                CozyToast(icon: .kTrash, message: undo.label, actionLabel: "Hoàn tác") { vm.undoLast() }
+                    .padding(.bottom, 16)
+                    .transition(.cozyToast(reduceMotion: reduceMotion))
+            }
+        }
+        .animation(CozyMotion.animation(.snappy, reduceMotion: reduceMotion), value: vm.undo)
         .task { await vm.fetchHistory() }
         .onChange(of: reloadToken) { _, _ in Task { await vm.fetchHistory() } }
         .confirmationDialog("Xoá lịch sử dịch?", isPresented: $confirmClear, titleVisibility: .visible) {
@@ -84,206 +65,89 @@ struct HistoryView: View {
         }
     }
 
+    private var header: some View {
+        HStack(spacing: 8) {
+            CozyIcon(icon: .kHistory, size: 32)
+            Text("Lịch sử dịch").cozyText(.title2).accessibilityAddTraits(.isHeader)
+            Spacer()
+            if !vm.groups.isEmpty { CozyPill(text: "\(vm.totalCount) mục") }
+        }
+    }
+
+    private var loadMoreButton: some View {
+        Button { Task { await vm.loadMore() } } label: { Text(vm.isLoadingMore ? "Đang tải…" : "Tải thêm") }
+            .buttonStyle(CozyButtonStyle(tone: .white, block: true, loading: vm.isLoadingMore))
+            .disabled(vm.isLoadingMore)
+    }
+
     /// "Xoá hết" nằm cuối danh sách — trước đây sát mũi tên thu gọn, hay bị bấm nhầm.
     private var clearButton: some View {
-        HStack {
-            Spacer()
-            Button { confirmClear = true } label: {
-                Label("Xoá lịch sử chưa lưu", systemImage: "trash")
-                    .font(WordlyFonts.body(12, weight: .semibold))
-                    .foregroundStyle(WordlyColors.error)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(WordlyColors.errorSoft)
-                    .clipShape(Capsule())
-            }
-            .buttonStyle(.plain)
+        Button { confirmClear = true } label: {
+            HStack(spacing: 6) { CozyIcon(icon: .kTrash, size: 22); Text("Xoá lịch sử chưa lưu") }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-    }
-
-    private var undoBar: some View {
-        HStack {
-            Text(vm.undo?.label ?? "")
-                .font(WordlyFonts.body(13, weight: .semibold))
-                .foregroundStyle(WordlyColors.ink(scheme: scheme))
-            Spacer()
-            Button { vm.undoLast() } label: {
-                Label("Hoàn tác", systemImage: "arrow.uturn.backward")
-                    .font(WordlyFonts.body(13, weight: .bold))
-                    .foregroundStyle(WordlyColors.electric)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(WordlyColors.electricSubtle)
-                    .clipShape(Capsule())
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(WordlyColors.hoverBG)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-    }
-
-    // MARK: - Full screen (standalone tab)
-    private var fullscreenView: some View {
-        List {
-            if vm.groups.isEmpty && !vm.isLoading {
-                ContentUnavailableView("Chưa có lịch sử", systemImage: "clock",
-                                       description: Text("Dịch và lưu từ để hiện ở đây"))
-            } else {
-                ForEach(vm.groups, id: \.day) { group in
-                    Section(header: Text(group.dateLabel)
-                        .font(WordlyFonts.body(10, weight: .bold))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                        .textCase(.uppercase)
-                    ) {
-                        ForEach(group.entries) { entry in
-                            HistoryEntryRow(entry: entry, onPick: onPick, onDelete: { vm.delete(id: entry.id) })
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) { vm.delete(id: entry.id) } label: {
-                                        Label("Xoá", systemImage: "trash")
-                                    }
-                                }
-                        }
-                    }
-                }
-                if vm.hasMore {
-                    Button { Task { await vm.loadMore() } } label: {
-                        HStack {
-                            Spacer()
-                            if vm.isLoadingMore {
-                                ProgressView().scaleEffect(0.8)
-                            } else {
-                                Label("Tải thêm", systemImage: "chevron.down")
-                                    .font(WordlyFonts.body(13, weight: .semibold))
-                                    .foregroundStyle(WordlyColors.electric)
-                            }
-                            Spacer()
-                        }
-                    }
-                    .listRowBackground(Color.clear)
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .refreshable { await vm.fetchHistory() }
-        .overlay { if vm.isLoading { ProgressView() } }
-    }
-
-    // MARK: - Embedded entries list
-    private var entriesList: some View {
-        VStack(spacing: 0) {
-            ForEach(vm.groups, id: \.day) { group in
-                // Date header
-                Text(group.dateLabel)
-                    .font(WordlyFonts.body(10, weight: .bold))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.6))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                    .background(WordlyColors.cardBG(scheme: scheme))
-
-                ForEach(group.entries) { entry in
-                    HistoryEntryRow(entry: entry, onPick: onPick, onDelete: { vm.delete(id: entry.id) })
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                    Divider().padding(.leading, 16)
-                }
-            }
-
-            if vm.hasMore {
-                Button { Task { await vm.loadMore() } } label: {
-                    HStack(spacing: 6) {
-                        if vm.isLoadingMore {
-                            ProgressView().scaleEffect(0.75).tint(WordlyColors.electric)
-                            Text("Đang tải...")
-                        } else {
-                            Image(systemName: "chevron.down")
-                            Text("Tải thêm")
-                        }
-                    }
-                    .font(WordlyFonts.body(12, weight: .semibold))
-                    .foregroundStyle(WordlyColors.electric)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        .buttonStyle(CozyButtonStyle(tone: .ghost, block: true))
     }
 }
 
 // MARK: - Entry Row
+/// Một mục: bấm để mở lại ở màn Dịch, nút loa riêng, nhấn giữ để xoá.
 struct HistoryEntryRow: View {
     let entry: TranslateHistoryEntry
     var onPick: ((TranslateHistoryEntry) -> Void)?
     var onDelete: (() -> Void)? = nil
     @StateObject private var tts = TTSManager.shared
-    @Environment(\.colorScheme) var scheme
-    @State private var showActions = false
 
     var body: some View {
-        Button {
-            onPick?(entry)
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 8) {
+            Button {
+                onPick?(entry)
+            } label: {
                 VStack(alignment: .leading, spacing: 3) {
+                    Text(entry.sourceText).cozyText(.title3).foregroundStyle(Cozy.Color.ink).lineLimit(2)
+                    Text(entry.translatedText).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft).lineLimit(2)
                     HStack(spacing: 6) {
-                        Text(entry.sourceText)
-                            .font(WordlyFonts.body(14, weight: .semibold))
-                            .foregroundStyle(WordlyColors.ink(scheme: scheme))
-                            .lineLimit(2)
-                        Text(entry.direction)
-                            .font(WordlyFonts.body(9, weight: .bold))
-                            .foregroundStyle(WordlyColors.electric)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(WordlyColors.electricSubtle)
-                            .clipShape(Capsule())
+                        tag(entry.direction, fill: Cozy.Color.line)
                         if entry.isSaved == true {
                             // Từ đã lưu sẽ được nhắc ôn tập (quiz, widget, thông báo)
-                            Label("Đã lưu", systemImage: "bookmark.fill")
-                                .font(WordlyFonts.body(9, weight: .bold))
-                                .foregroundStyle(WordlyColors.duoOrange)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 2)
-                                .background(WordlyColors.duoOrange.opacity(0.14))
-                                .clipShape(Capsule())
+                            HStack(spacing: 2) { CozyIcon(icon: .kBookmark, size: 16); Text("Đã lưu") }
+                                .modifier(TagStyle(fill: Cozy.Color.butter100))
                         }
                     }
-                    Text(entry.translatedText)
-                        .font(WordlyFonts.body(12))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                        .lineLimit(2)
+                    .padding(.top, 2)
                 }
-                Spacer()
-                HStack(spacing: 4) {
-                    Button {
-                        tts.toggle(entry.sourceText, lang: entry.speakLang)
-                    } label: {
-                        Image(systemName: "speaker.wave.2")
-                            .font(WordlyFonts.body(12))
-                            .foregroundStyle(WordlyColors.electric)
-                            .frame(width: 28, height: 28)
-                            .background(WordlyColors.electricSubtle)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .speakLocked(tts, text: entry.sourceText, lang: entry.speakLang)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // .plain chỉ nhận chạm ở phần có nội dung — thiếu dòng này thì bấm
+                // vào khoảng trống giữa dòng không có tác dụng.
+                .contentShape(Rectangle())
             }
-            // .plain chỉ nhận chạm ở phần có nội dung — thiếu dòng này thì bấm
-            // vào khoảng trống giữa dòng (Spacer) không có tác dụng.
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            CozyIconButton(.kSpeaker, label: "Phát âm \(entry.sourceText)") { tts.toggle(entry.sourceText, lang: entry.speakLang) }
+                .speakLocked(tts, text: entry.sourceText, lang: entry.speakLang)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .contextMenu {
             if let onDelete {
                 Button(role: .destructive, action: onDelete) {
                     Label("Xoá khỏi lịch sử", systemImage: "trash")
                 }
             }
+        }
+    }
+
+    private func tag(_ text: String, fill: Color) -> some View {
+        Text(text).modifier(TagStyle(fill: fill))
+    }
+
+    private struct TagStyle: ViewModifier {
+        let fill: Color
+        func body(content: Content) -> some View {
+            content
+                .font(.cozy("nunito", weight: 800, size: 11.5, relativeTo: .caption2))
+                .foregroundStyle(Cozy.Color.ink)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 1)
+                .background(Capsule().fill(fill))
         }
     }
 }

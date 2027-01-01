@@ -228,17 +228,19 @@ final class APIClient: ObservableObject {
         try await request(path: "/api/profile", responseType: ProfileResponse.self)
     }
 
-    func updateProfile(name: String?, skillLevel: String?, learningGoal: String?) async throws -> UserProfile {
+    func updateProfile(name: String?, skillLevel: String?, learningGoal: String?, journeyGoal: String? = nil) async throws -> UserProfile {
         struct Body: Encodable {
             let name: String?
             let skill_level: String?
             let learning_goal: String?
+            /// nil → không gửi (Encodable bỏ khoá nil), không đụng cột
+            let journey_goal: String?
         }
         struct Resp: Decodable { let profile: UserProfile? }
         let resp = try await request(
             path: "/api/profile",
             method: "PUT",
-            body: Body(name: name, skill_level: skillLevel, learning_goal: learningGoal),
+            body: Body(name: name, skill_level: skillLevel, learning_goal: learningGoal, journey_goal: journeyGoal),
             responseType: Resp.self
         )
         guard let profile = resp.profile else { throw APIError.noData }
@@ -385,6 +387,31 @@ final class APIClient: ObservableObject {
         struct Resp: Decodable { let success: Bool? }
         _ = try await request(path: "/api/translate-history/restore", method: "POST",
                               body: Body(ids: ids), responseType: Resp.self)
+    }
+
+    /// Nhớ rồi / Còn khó / Nhắc thưa hơn (PATCH /api/learning/schedule) — server tính lịch mới.
+    struct ScheduleUpdate: Decodable, Equatable {
+        let state: String
+        let reviewCount: Int
+        let dueAt: String
+        let scheduledDays: Int
+        enum CodingKeys: String, CodingKey {
+            case state
+            case reviewCount = "review_count"
+            case dueAt = "due_at"
+            case scheduledDays = "scheduled_days"
+        }
+    }
+
+    func rateWord(entryId: String, rating: String) async throws -> ScheduleUpdate {
+        struct Body: Encodable {
+            let entryType = "translate_history"
+            let entryId: String
+            let rating: String
+            enum CodingKeys: String, CodingKey { case entryType = "entry_type", entryId = "entry_id", rating }
+        }
+        return try await request(path: "/api/learning/schedule", method: "PATCH",
+                                 body: Body(entryId: entryId, rating: rating), responseType: ScheduleUpdate.self)
     }
 
     // MARK: - Journal

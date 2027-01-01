@@ -27,7 +27,7 @@ final class AppStoreScreenshotTests: XCTestCase {
         input.tap()
         input.typeText("resilient")
         XCTAssertTrue(app.staticTexts["kiên cường, mau phục hồi"].waitForExistence(timeout: 10))
-        app.navigationBars.firstMatch.tap()   // ẩn bàn phím
+        app.staticTexts["English"].tap()   // ẩn bàn phím (UI Cozy bỏ thanh điều hướng — chỉ đổi đường đi)
         let lookUp = app.buttons["Tra nghĩa"]
         if lookUp.waitForExistence(timeout: 5) { lookUp.tap() }
         sleep(2)
@@ -43,7 +43,7 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     func test03NewWords() {
         let app = launch(["vocab"])
-        let tab = app.buttons["Từ mới"]
+        let tab = app.buttons["Kho từ"]  // Phase 2 UI Cozy: Sổ từ › Kho từ (chỉ đổi đường đi)
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
         tab.tap()
         sleep(3)
@@ -52,6 +52,10 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     func test04Quiz() {
         let app = launch(["review"])
+        // Phase 2 UI Cozy: quiz mở từ menu "Ôn nhanh 10 câu" (chỉ đổi đường đi)
+        let quick = app.buttons["reviewQuickQuiz"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 10))
+        quick.tap()
         let start = app.buttons["Bắt đầu"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         start.tap()

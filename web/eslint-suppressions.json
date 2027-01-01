@@ -4,17 +4,7 @@
       "count": 2
     }
   },
-  "src/components/home/InlineTranslate.js": {
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "src/components/home/SuggestionHistoryTab.js": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/components/home/TranslateHistory.js": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -24,7 +14,17 @@
       "count": 1
     }
   },
-  "src/components/spinner/TimerModal.js": {
+  "src/components/home/useTranslate.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/components/home/useTranslateHistory.js": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/spinner/useSpeakTimer.js": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

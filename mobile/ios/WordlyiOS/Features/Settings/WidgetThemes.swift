@@ -58,6 +58,8 @@ struct WidgetTheme: Identifiable, Equatable {
 
     // Tên chỉ tả cảnh/màu — KHÔNG gợi tên phim/nhân vật/thương hiệu (App Store 5.2, có test).
     static let all: [WidgetTheme] = [
+        // Cozy: token UI Cozy (bg → card, chữ ink / ink-soft), mặc định cho người chưa từng chọn (spec §9-D9)
+        WidgetTheme("cozy", "Cozy", .color, Cozy.ColorHex.bg, Cozy.ColorHex.card, Cozy.ColorHex.ink, Cozy.ColorHex.inkSoft),
         WidgetTheme("wordly", "Wordly", .color, "#0B6FA4", "#2E7D0B", "#FFFFFF", "#E8F7FF"),
         WidgetTheme("midnight", "Nửa đêm", .color, "#0F172A", nil, "#F8FAFC", "#94A3B8"),
         WidgetTheme("ink", "Mực đen", .color, "#000000", nil, "#FFFFFF", "#D4D4D4"),

@@ -22,14 +22,14 @@ struct OTPCodeField: View {
                     let chars = Array(code)
                     let active = focused && i == min(chars.count, length - 1)
                     Text(i < chars.count ? String(chars[i]) : "")
-                        .font(WordlyFonts.display(24))
-                        .foregroundStyle(WordlyColors.ink)
+                        .font(Font.cozyDisplay(24))
+                        .foregroundStyle(Cozy.Color.ink)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)
-                        .background(WordlyColors.cardBG)
+                        .background(Cozy.Color.card)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12)
-                            .stroke(active ? WordlyColors.electric : WordlyColors.cardBorder, lineWidth: active ? 2 : 1))
+                            .stroke(active ? Cozy.Color.leaf600 : Cozy.Color.line2, lineWidth: active ? 2 : 1))
                 }
             }
             .allowsHitTesting(false)

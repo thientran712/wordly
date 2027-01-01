@@ -27,4 +27,11 @@ final class BankWordsTests: XCTestCase {
         // Ngày khác nhau → lô khác nhau
         XCTAssertGreaterThan(Set((0..<10).map { BankWords.offset(total: 5000, batch: 30, day: $0) }).count, 5)
     }
+
+    /// Chế độ xem trước (UI test) không được gọi Supabase thật: trước đây fetch vẫn ra mạng,
+    /// làm OnboardingUITests chờ quá 5 giây ở bước 2 khi máy nặng (chẩn đoán 31/12).
+    func testPreviewModeSkipsNetwork() {
+        XCTAssertFalse(BankWords.usesNetwork(arguments: ["Wordly", "-WordlyUIPreview", "translate"]))
+        XCTAssertTrue(BankWords.usesNetwork(arguments: ["Wordly"]))
+    }
 }

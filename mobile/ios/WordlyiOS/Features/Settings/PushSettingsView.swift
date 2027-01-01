@@ -18,52 +18,53 @@ struct PushSettingsView: View {
     }
 
     var body: some View {
-        Form {
-            if !available {
-                Section { Text("Bản cài này chưa hỗ trợ thông báo.").foregroundStyle(WordlyColors.inkSoft) }
-            } else {
-                if status == .denied {
-                    Section {
-                        Text("Thông báo đang bị tắt trong Cài đặt iOS").font(WordlyFonts.body(14, weight: .semibold))
-                        Button("Mở Cài đặt") {
-                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                        }
-                        .foregroundStyle(WordlyColors.electric)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if !available {
+                    MeGroup(nil) {
+                        Text("Bản cài này chưa hỗ trợ thông báo.").cozyText(.body).foregroundStyle(Cozy.Color.inkSoft).cozyRow()
                     }
-                }
-                switch vm.state {
-                case .idle, .loading:
-                    Section { LoadingStateView() }
-                case .failed(let m):
-                    Section { ErrorStateView(message: m) { Task { await vm.load() } } }
-                case .loaded:
-                    ReminderSettingsForm(vm: vm, toggleTitle: "Nhắc ôn từ",
-                                         toggleSubtitle: "Mỗi thông báo nhắc một từ, bấm vào để xem ngay",
-                                         onToggle: { on in if on { Task { await askPermission() } } })
-                    Section {
-                        DisclosureGroup("Cách hoạt động") {
-                            Label("Mỗi lần nhắc một từ, chạm thông báo để mở đúng từ đó.", systemImage: "hand.tap")
-                            Label("Ưu tiên từ lâu chưa gặp và từ ghim; không trùng từ đang trên widget.", systemImage: "arrow.triangle.2.circlepath")
-                            Label("Chưa lưu từ nào thì nhắc từ mới trong kho.", systemImage: "sparkles")
-                        }
-                        .font(WordlyFonts.body(14))
-                        NavigationLink { WordSourceView() } label: {
-                            HStack {
-                                Label("Nguồn từ", systemImage: "books.vertical")
-                                Spacer()
-                                Text(source.summary).foregroundStyle(WordlyColors.inkSoft).lineLimit(1)
+                } else {
+                    if status == .denied {
+                        MeGroup(nil) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack(spacing: 8) {
+                                    CozyIcon(icon: .kWarning, size: 28)
+                                    Text("Thông báo đang bị tắt trong Cài đặt iOS").cozyText(.body)
+                                }
+                                Button("Mở Cài đặt") {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                }
+                                .buttonStyle(CozyButtonStyle(tone: .white))
                             }
+                            .cozyRow()
                         }
-                    } footer: {
-                        Text("Thay đổi được lưu ngay.")
+                    }
+                    switch vm.state {
+                    case .idle, .loading:
+                        LoadingStateView()
+                    case .failed(let m):
+                        ErrorStateView(message: m) { Task { await vm.load() } }
+                    case .loaded:
+                        ReminderSettingsForm(vm: vm, toggleTitle: "Nhắc ôn từ",
+                                             toggleSubtitle: "Mỗi thông báo nhắc một từ, bấm vào để xem ngay",
+                                             onToggle: { on in if on { Task { await askPermission() } } })
+                        MeGroup("Cách hoạt động", footer: "Thay đổi được lưu ngay.") {
+                            howRow(.kBell, "Mỗi lần nhắc một từ, chạm thông báo để mở đúng từ đó.")
+                            howRow(.kRefresh, "Ưu tiên từ lâu chưa gặp và từ ghim; không trùng từ đang trên widget.")
+                            howRow(.kSparkle, "Chưa lưu từ nào thì nhắc từ mới trong kho.")
+                            NavigationLink { WordSourceView() } label: { MeRowLabel(.kBook, "Nguồn từ", source.summary) }
+                                .buttonStyle(.plain)
+                        }
                     }
                 }
             }
+            .padding(16)
         }
-        .scrollContentBackground(.hidden)
         .screenBackground()
         .navigationTitle("Thông báo nhắc ôn")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
         .toast($vm.toast)
         // Tự lưu (spec 2026-10-15 §5.4) — bỏ nút "Lưu cài đặt"
         .onChange(of: vm.prefs) { _, _ in vm.scheduleAutosave() }
@@ -71,6 +72,14 @@ struct PushSettingsView: View {
             status = await PushManager.shared.authorizationStatus()
             if case .idle = vm.state { await vm.load() }
         }
+    }
+
+    private func howRow(_ icon: WordlyIcon, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            CozyIcon(icon: icon, size: 28)
+            Text(text).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+        }
+        .cozyRow()
     }
 
     /// Người dùng vừa bật công tắc → hộp thoại quyền iOS; từ chối → công tắc về tắt.

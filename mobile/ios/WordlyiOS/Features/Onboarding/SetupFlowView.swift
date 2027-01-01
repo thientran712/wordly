@@ -33,7 +33,7 @@ struct SetupFlowView: View {
             .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)).combined(with: .opacity))
         }
         .animation(.easeInOut(duration: 0.3), value: step)
-        .background(WordlyColors.background.ignoresSafeArea())
+        .background(Cozy.Color.bg.ignoresSafeArea())
         .interactiveDismissDisabled()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("setupFlow")
@@ -51,12 +51,12 @@ struct SetupFlowView: View {
             HStack(spacing: 6) {
                 ForEach(Onboarding.SetupStep.allCases, id: \.rawValue) { s in
                     Capsule()
-                        .fill(s.rawValue <= step.rawValue ? WordlyColors.electric : WordlyColors.inkSoft.opacity(0.25))
+                        .fill(s.rawValue <= step.rawValue ? Cozy.Color.leaf600 : Cozy.Color.inkSoft.opacity(0.25))
                         .frame(height: 5)
                 }
             }
             Text("Bước \(step.rawValue + 1)/\(Onboarding.SetupStep.allCases.count)")
-                .font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.electric)
+                .font(Font.cozyBody(13, weight: .bold)).foregroundStyle(Cozy.Color.leaf700)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("setupProgress")
@@ -74,15 +74,14 @@ private struct SetupPrimaryButton: View {
         Button(action: action) {
             ZStack {
                 Text(title).opacity(loading ? 0 : 1)
-                if loading { ProgressView().tint(WordlyColors.onElectric) }
+                if loading { ProgressView().tint(Cozy.Color.card) }
             }
-            .font(WordlyFonts.body(16, weight: .bold))
+            .font(Font.cozyBody(16, weight: .bold))
             .frame(maxWidth: .infinity).padding(.vertical, 16)
-            .background(enabled ? WordlyColors.electric : WordlyColors.inkSoft.opacity(0.3))
-            .foregroundStyle(WordlyColors.onElectric)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .cozyPrimaryFill()
         }
         .disabled(!enabled || loading)
+        .opacity(enabled ? 1 : 0.5)
     }
 }
 
@@ -93,10 +92,10 @@ private struct SetupTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(WordlyFonts.display(26)).foregroundStyle(WordlyColors.ink)
+                .font(Font.cozyDisplay(26)).foregroundStyle(Cozy.Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
-                Text(subtitle).font(WordlyFonts.body(15)).foregroundStyle(WordlyColors.inkSoft)
+                Text(subtitle).font(Font.cozyBody(15)).foregroundStyle(Cozy.Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -125,30 +124,30 @@ private struct SetupSaveWordStep: View {
 
             HStack {
                 TextField("ví dụ: deadline", text: $text)
-                    .font(WordlyFonts.body(17, weight: .semibold))
+                    .font(Font.cozyBody(17, weight: .semibold))
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .submitLabel(.done).focused($focused)
                     .accessibilityIdentifier("setupWordField")
                 if !text.isEmpty {
                     Button { text = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(WordlyColors.inkSoft)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Cozy.Color.inkSoft)
                     }
                     .accessibilityLabel("Xoá")
                 }
             }
             .padding(14)
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(WordlyColors.electric, lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cozy.Color.leaf600, lineWidth: 2))
 
             // Xuống dòng thay vì cuộn ngang — chip cuối không bị cắt mép (O4)
             FlowLayout(spacing: 8) {
                     ForEach(Self.suggestions, id: \.self) { s in
                         Button { text = s; focused = false } label: {
-                            Text(s).font(WordlyFonts.body(14, weight: .bold))
+                            Text(s).font(Font.cozyBody(14, weight: .bold))
                                 .padding(.horizontal, 14).padding(.vertical, 8)
-                                .background(source == s ? WordlyColors.electric : WordlyColors.surfaceElevated)
-                                .foregroundStyle(source == s ? WordlyColors.onElectric : WordlyColors.ink)
+                                .background(source == s ? Cozy.Color.leaf600 : Cozy.Color.card)
+                                .foregroundStyle(source == s ? Cozy.Color.card : Cozy.Color.ink)
                                 .clipShape(Capsule())
-                                .overlay(Capsule().stroke(WordlyColors.inkSoft.opacity(source == s ? 0 : 0.25), lineWidth: 1))
+                                .overlay(Capsule().stroke(Cozy.Color.inkSoft.opacity(source == s ? 0 : 0.25), lineWidth: 1))
                         }
                         .accessibilityIdentifier("setupSuggest.\(s)")
                     }
@@ -156,22 +155,22 @@ private struct SetupSaveWordStep: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if translating {
-                ProgressView().tint(WordlyColors.electric)
+                ProgressView().tint(Cozy.Color.leaf700)
             } else if !meaning.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(source).font(WordlyFonts.body(14, weight: .semibold)).foregroundStyle(WordlyColors.inkSoft)
-                    Text(meaning).font(WordlyFonts.display(22)).foregroundStyle(WordlyColors.ink)
+                    Text(source).font(Font.cozyBody(14, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
+                    Text(meaning).font(Font.cozyDisplay(22)).foregroundStyle(Cozy.Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .background(WordlyColors.surfaceElevated)
+                .background(Cozy.Color.card)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("setupMeaning")
             }
             if let error {
-                Text(error).font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.error)
+                Text(error).font(Font.cozyBody(14)).foregroundStyle(Cozy.Color.coral600)
             }
 
             Spacer(minLength: 0)
@@ -235,16 +234,16 @@ private struct SetupReminderStep: View {
                 WordlyLogo(size: 38).clipShape(RoundedRectangle(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
-                        Text("Wordly").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                        Text("Wordly").font(Font.cozyBody(13, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                         Spacer()
-                        Text("20:00").font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft)
+                        Text("20:00").font(Font.cozyBody(12)).foregroundStyle(Cozy.Color.inkSoft)
                     }
-                    Text("\(word.text) — \(word.meaning)").font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.ink)
+                    Text("\(word.text) — \(word.meaning)").font(Font.cozyBody(14)).foregroundStyle(Cozy.Color.ink)
                         .lineLimit(2)
                 }
             }
             .padding(14)
-            .background(WordlyColors.surfaceElevated)
+            .background(Cozy.Color.card)
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
             .accessibilityElement(children: .combine)
@@ -301,14 +300,14 @@ private struct SetupWidgetStep: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(WidgetSettingsView.addSteps(kind).enumerated()), id: \.offset) { i, text in
                         HStack(alignment: .top, spacing: 10) {
-                            Text("\(i + 1)").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.onElectric)
-                                .frame(width: 24, height: 24).background(WordlyColors.electric).clipShape(Circle())
-                            Text(text).font(WordlyFonts.body(15)).foregroundStyle(WordlyColors.ink)
+                            Text("\(i + 1)").font(Font.cozyBody(13, weight: .bold)).foregroundStyle(Cozy.Color.card)
+                                .frame(width: 24, height: 24).background(Cozy.Color.leaf600).clipShape(Circle())
+                            Text(text).font(Font.cozyBody(15)).foregroundStyle(Cozy.Color.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Button("Xem ảnh hướng dẫn") { showGuide = true }
-                        .font(WordlyFonts.body(15, weight: .semibold))
+                        .font(Font.cozyBody(15, weight: .semibold))
                         .accessibilityIdentifier("setupWidgetGuide")
                 }
 
@@ -320,7 +319,7 @@ private struct SetupWidgetStep: View {
             SetupPrimaryButton(title: "Vào Wordly", enabled: installed) { onDone() }
                 .accessibilityIdentifier("setupFinish")
                 .padding(.horizontal, 24).padding(.vertical, 12)
-                .background(WordlyColors.background)
+                .background(Cozy.Color.bg)
         }
         .sheet(isPresented: $showGuide) { WidgetAddGuideView(kind: kind) }
         // Quay lại app sau khi thêm widget → kiểm ngay; trong lúc ở màn này cũng kiểm định kỳ
@@ -335,18 +334,26 @@ private struct SetupWidgetStep: View {
 
     @ViewBuilder private var preview: some View {
         if kind == .home {
+            let theme = WidgetDefaults.homeTheme
             ZStack(alignment: .bottomLeading) {
-                // Ảnh theme nằm trong bundle dạng file .jpg (không phải asset catalog)
-                if let img = WidgetThemePhoto.thumbnail(WidgetDefaults.homeTheme) {
+                // Ảnh theme nằm trong bundle dạng file .jpg (không phải asset catalog);
+                // theme màu (Cozy mặc định) vẽ bằng màu của theme
+                if let img = WidgetThemePhoto.thumbnail(theme) {
                     Image(decorative: img, scale: 1).resizable().scaledToFill()
                         .frame(maxWidth: .infinity).frame(height: 150).clipped()
+                    LinearGradient(colors: [.clear, .black.opacity(theme.dim)], startPoint: .top, endPoint: .bottom)
+                } else {
+                    LinearGradient(colors: [Color(hex: theme.bg1), Color(hex: theme.bg2 ?? theme.bg1)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Cozy.Color.line2, lineWidth: 2))
                 }
-                LinearGradient(colors: [.clear, .black.opacity(WidgetDefaults.homeTheme.dim)], startPoint: .top, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(word.text).font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(theme.photo == nil ? Color(hex: theme.word) : .white)
                     Text(word.meaning).font(.system(size: 14)).lineLimit(2)
+                        .foregroundStyle(theme.photo == nil ? Color(hex: theme.meaning) : .white)
                 }
-                .foregroundStyle(.white).padding(16)
+                .padding(16)
             }
             .frame(height: 150)
             .clipShape(RoundedRectangle(cornerRadius: 22))
@@ -374,12 +381,12 @@ private struct SetupWidgetStep: View {
     @ViewBuilder private var status: some View {
         HStack(spacing: 8) {
             if installed {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(WordlyColors.electric)
-                Text("Đã thêm widget Wordly").font(WordlyFonts.body(14, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Cozy.Color.leaf700)
+                Text("Đã thêm widget Wordly").font(Font.cozyBody(14, weight: .bold)).foregroundStyle(Cozy.Color.ink)
             } else {
                 ProgressView().controlSize(.small)
                 Text("Thêm xong quay lại Wordly, app tự nhận widget")
-                    .font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.inkSoft)
+                    .font(Font.cozyBody(14)).foregroundStyle(Cozy.Color.inkSoft)
             }
         }
         .accessibilityElement(children: .combine)

@@ -69,7 +69,8 @@ final class OnboardingUITests: XCTestCase {
         app.buttons["setupSaveWord"].tap()
 
         let enable = app.buttons["setupEnableReminder"]
-        XCTAssertTrue(enable.waitForExistence(timeout: 5), "bước 2")
+        // App chờ đồng bộ widget xong mới sang bước 2 (SetupFlowView.save) — máy nặng mất 6–7 giây
+        XCTAssertTrue(enable.waitForExistence(timeout: 15), "bước 2")
         XCTAssertFalse(app.buttons["Để sau"].exists)
         shot(app, "setup-2")
         enable.tap()

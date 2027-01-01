@@ -19,7 +19,7 @@ final class WidgetPhotoThemeTests: XCTestCase {
     private var photoThemes: [WidgetTheme] { WidgetTheme.all.filter { $0.photo != nil } }
 
     func testCatalog() {
-        XCTAssertEqual(WidgetTheme.themes(in: .color).count, 10, "10 theme màu cơ bản")
+        XCTAssertEqual(WidgetTheme.themes(in: .color).count, 11, "10 theme màu cơ bản + Cozy (spec §9-D9)")
         for g in WidgetTheme.Group.allCases where g.isPhoto {
             XCTAssertEqual(WidgetTheme.themes(in: g).count, 5, "\(g) có 5 ảnh")
             XCTAssertTrue(WidgetTheme.themes(in: g).allSatisfy { $0.photo != nil })

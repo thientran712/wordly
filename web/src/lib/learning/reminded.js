@@ -92,3 +92,21 @@ export function shouldLoadMoreReminded({ lastPage, hasMore, pagesLoaded, now = n
   const key = vnDayKey(lastPage[lastPage.length - 1].shown_at);
   return Boolean(key) && key >= cutoffKey(now);
 }
+
+/**
+ * Từ đã nhắc (thông báo, widget) trong 7 ngày giờ VN — mỗi từ một lần, lần nhắc gần nhất trước.
+ * Dùng cho chip "Đã nhắc 7 ngày" của Sổ từ (bảng ca phase2-cases.json > notebook.reminded).
+ */
+export function remindedWithin7Days(items, now = new Date()) {
+  const seen = new Set();
+  const out = [];
+  for (const section of groupReminded(items, now)) {
+    for (const row of section.rows) {
+      const key = normalizeVocabWord(row.word);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(row.word);
+    }
+  }
+  return out;
+}

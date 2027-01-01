@@ -75,16 +75,19 @@ struct BillingStatus: Decodable, Equatable {
     let limits: Limits
     /// Còn gói Apple đang chạy (để cảnh báo trước khi xoá tài khoản)
     var hasActiveSubscription = false
+    /// Mốc hết hạn gần nhất khi không còn Pro (có cả gói web) — thẻ "Pro đã hết hạn" (thêm 01/01/2027)
+    var lapsedAt: String?
 
     enum CodingKeys: String, CodingKey {
         case pro, expiresAt = "expires_at", source, inGrace = "in_grace", enforced, limits
-        case hasActiveSubscription = "has_active_subscription"
+        case hasActiveSubscription = "has_active_subscription", lapsedAt = "lapsed_at"
     }
 
     init(pro: Bool, expiresAt: String?, source: String?, inGrace: Bool, enforced: Bool, limits: Limits,
-         hasActiveSubscription: Bool = false) {
+         hasActiveSubscription: Bool = false, lapsedAt: String? = nil) {
         (self.pro, self.expiresAt, self.source, self.inGrace, self.enforced, self.limits, self.hasActiveSubscription) =
             (pro, expiresAt, source, inGrace, enforced, limits, hasActiveSubscription)
+        self.lapsedAt = lapsedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -96,6 +99,7 @@ struct BillingStatus: Decodable, Equatable {
         enforced = try c.decodeIfPresent(Bool.self, forKey: .enforced) ?? false
         limits = try c.decode(Limits.self, forKey: .limits)
         hasActiveSubscription = try c.decodeIfPresent(Bool.self, forKey: .hasActiveSubscription) ?? false
+        lapsedAt = try c.decodeIfPresent(String.self, forKey: .lapsedAt)
     }
 
     var isPro: Bool { pro }
@@ -120,7 +124,8 @@ enum ForceUpdate {
 /// Theme nào miễn phí (spec §1): 5 theme màu cơ bản + 1 theme ảnh dùng thử. Đang dùng sẵn theme Pro thì giữ.
 enum ThemeAccess {
     // "study-bright" = Bàn sáng mai (Góc học tập) — gói free dùng thử theme ảnh (chủ dự án 25/10)
-    static let freeThemeIds: Set<String> = ["wordly", "midnight", "ink", "paper", "ocean", "study-bright"]
+    // "cozy" = theme mặc định UI Cozy (spec §9-D9) — mặc định phải dùng được ở gói free
+    static let freeThemeIds: Set<String> = ["cozy", "wordly", "midnight", "ink", "paper", "ocean", "study-bright"]
 
     static func isFree(_ theme: WidgetTheme) -> Bool { freeThemeIds.contains(theme.id) }
 
@@ -200,19 +205,24 @@ enum PaywallReason: Equatable, Identifiable {
         }
     }
 
+    /// Bong bóng linh vật — câu chủ dự án duyệt 01/01/2027, chung với web paywallCopy
+    /// (design/phase2-cases.json › paywallCopy).
     var headline: String {
         switch self {
-        case .limit(.savedWords, let n): return "Bạn đã lưu đủ \(n ?? 30) từ"
-        case .limit(.advancedTranslate, let n): return "Hết \(n ?? 5) lượt dịch nâng cao hôm nay"
-        case .limit(.dictionary, let n): return "Hết \(n ?? 5) lượt tra từ mới hôm nay"
-        case .limit(.pushSlots, _): return "Thêm khung giờ nhắc ôn với Pro"
-        case .limit(.image, _): return "Hết lượt dịch ảnh miễn phí hôm nay"
-        case .limit(.voice, _): return "Hết lượt dịch giọng nói miễn phí hôm nay"
-        case .theme: return "Mở khoá toàn bộ theme"
-        case .customStyle: return "Ảnh của bạn và tuỳ chỉnh màu"
-        case .general: return "Học không giới hạn với Wordly Pro"
+        case .limit(.savedWords, let n): return "Sổ từ đầy \(n ?? 30) từ rồi! Lên Pro để lưu không giới hạn nha"
+        case .limit(.advancedTranslate, let n): return "Hôm nay bạn dịch đủ \(n ?? 5) câu rồi! Lên Pro để dịch thoải mái nha"
+        case .limit(.dictionary, let n): return "Bạn tra đủ \(n ?? 5) từ mới hôm nay rồi, siêng quá! Lên Pro để tra thoải mái nha"
+        case .limit(.pushSlots, _): return "Muốn được nhắc ôn nhiều lần hơn? Pro có tới 10 khung giờ nha"
+        case .limit(.image, _): return "Lượt dịch ảnh miễn phí hôm nay hết rồi. Lên Pro để chụp dịch thoải mái nha"
+        case .limit(.voice, _): return "Lượt dịch giọng nói miễn phí hôm nay hết rồi. Lên Pro để nói dịch thoải mái nha"
+        case .theme: return "Widget xinh hơn với toàn bộ theme của Pro"
+        case .customStyle: return "Dùng ảnh và màu riêng cho widget với Pro"
+        case .general: return "Học thoải mái, không giới hạn với Wordly Pro"
         }
     }
+
+    /// Pro chạm trần chống lạm dụng: chỉ báo, không có gói.
+    static let abuseCopy = "Hôm nay bạn đã dùng rất nhiều, mai quay lại nha"
 
     /// Đủ 30 từ → nhắc có thể bỏ lưu bớt từ cũ (không bao giờ xoá dữ liệu).
     var offersUnsaveHint: Bool {
@@ -249,20 +259,28 @@ enum ProRenewal {
         url.scheme == "wordly" && url.host == "pro"
     }
 
-    static func subtitle(_ status: BillingStatus, now: Date = Date()) -> String? {
+    /// Gói web hết hạn trong 3 ngày tới (bản Swift của renewalNotice web). daysLeft theo lịch VN, 0 = hôm nay.
+    static func notice(_ status: BillingStatus, now: Date = Date()) -> (expires: Date, daysLeft: Int)? {
         guard status.pro, status.source == "web", let expires = parse(status.expiresAt) else { return nil }
         guard expires > now, expires.timeIntervalSince(now) <= Double(windowDays) * 86_400 else { return nil }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = vietnam
         let days = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: expires)).day ?? 0)
-        let when = days == 0 ? "hôm nay" : days == 1 ? "ngày mai" : "sau \(days) ngày"
+        return (expires, days)
+    }
+
+    /// "hôm nay" / "ngày mai" / "sau n ngày"
+    static func when(_ days: Int) -> String { days == 0 ? "hôm nay" : days == 1 ? "ngày mai" : "sau \(days) ngày" }
+
+    static func subtitle(_ status: BillingStatus, now: Date = Date()) -> String? {
+        guard let n = notice(status, now: now) else { return nil }
         let f = DateFormatter()
         f.dateFormat = "dd/MM"
         f.timeZone = vietnam
-        return "Pro hết hạn \(when) (\(f.string(from: expires)))"
+        return "Pro hết hạn \(when(n.daysLeft)) (\(f.string(from: n.expires)))"
     }
 
-    private static func parse(_ iso: String?) -> Date? {
+    static func parse(_ iso: String?) -> Date? {
         guard let iso else { return nil }
         let p = ISO8601DateFormatter()
         p.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

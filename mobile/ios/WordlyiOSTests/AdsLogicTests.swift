@@ -81,7 +81,7 @@ final class AdsLogicTests: XCTestCase {
     }
 
     func testPaywallListsNoAds() {
-        XCTAssertTrue(PaywallView.benefits.contains { $0.1 == "Không quảng cáo" })
+        XCTAssertTrue(PaywallBenefits.all.contains { $0.text == "Không quảng cáo" })
     }
 
     func testOnlyColdLaunch() {

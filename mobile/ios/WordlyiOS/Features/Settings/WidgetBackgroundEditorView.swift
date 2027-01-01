@@ -9,7 +9,6 @@ struct WidgetBackgroundEditorView: View {
     @ObservedObject var vm: WidgetSettingsViewModel
     let onDone: () -> Void
 
-    @Environment(\.colorScheme) private var scheme
     @State private var kind: WidgetBackgroundKind = .small
     @State private var frames: [WidgetBackgroundKind: CropFrame] = [.small: CropFrame(), .medium: CropFrame()]
     @State private var gestureStart: CropFrame?
@@ -23,25 +22,25 @@ struct WidgetBackgroundEditorView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Picker("Cỡ widget", selection: $kind) {
-                    Text("Nhỏ").tag(WidgetBackgroundKind.small)
-                    Text("Vừa").tag(WidgetBackgroundKind.medium)
-                }
-                .pickerStyle(.segmented)
+                CozySegmented(options: [(value: WidgetBackgroundKind.small, label: "Nhỏ"), (value: .medium, label: "Vừa")],
+                              selection: $kind)
 
                 preview
                     .gesture(dragGesture.simultaneously(with: zoomGesture))
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Làm tối").font(WordlyFonts.body(13, weight: .semibold))
-                    Slider(value: $dim, in: 0...WidgetSettings.HomeStyle.maxDim).tint(WordlyColors.electric)
+                CozyCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Làm tối").cozyText(.body)
+                        Slider(value: $dim, in: 0...WidgetSettings.HomeStyle.maxDim).tint(Cozy.Color.leaf600)
+                    }
                 }
-                Text("Kéo để di chuyển, chụm hai ngón để phóng to. Mỗi cỡ widget chỉnh riêng.")
-                    .font(WordlyFonts.body(12))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                SpeechBubble { Text("Kéo để di chuyển, chụm hai ngón để phóng to. Mỗi cỡ widget chỉnh riêng.") }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let saveError {
-                    Text(saveError).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(WordlyColors.error)
+                    HStack(alignment: .top, spacing: 8) {
+                        CozyIcon(icon: .kWarning, size: 22)
+                        Text(saveError).cozyText(.bodySoft).foregroundStyle(Cozy.Color.ink)
+                    }
                 }
                 Spacer()
             }
@@ -49,10 +48,18 @@ struct WidgetBackgroundEditorView: View {
             .screenBackground()
             .navigationTitle("Ảnh nền widget")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Cozy.Color.bg, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Huỷ", action: onDone) }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Huỷ", action: onDone)
+                        .font(.cozy("nunito", weight: 800, size: 16, relativeTo: .callout))
+                        .foregroundStyle(Cozy.Color.inkSoft)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Lưu") { save() }.bold().disabled(isSaving)
+                    Button("Lưu") { save() }
+                        .font(.cozy("baloo", weight: 800, size: 17, relativeTo: .headline))
+                        .foregroundStyle(Cozy.Color.leaf700)
+                        .disabled(isSaving)
                 }
             }
             .onAppear {
@@ -84,11 +91,11 @@ struct WidgetBackgroundEditorView: View {
                 Color.black.opacity(dim)
                 VStack(alignment: align.horizontal, spacing: 4) {
                     Text("resilient")
-                        .font(.system(size: 26, weight: style.wordWeight.swiftUIWeight))
+                        .font(.custom(style.wordWeight.nunitoName, fixedSize: 26))
                         .italic(style.wordItalic)
                         .foregroundStyle(Color(hex: style.wordColorHex))
                     Text("kiên cường, mau phục hồi")
-                        .font(.system(size: 15, weight: style.meaningWeight.swiftUIWeight))
+                        .font(.custom(style.meaningWeight.nunitoName, fixedSize: 15))
                         .italic(style.meaningItalic)
                         .foregroundStyle(Color(hex: style.meaningColorHex))
                 }

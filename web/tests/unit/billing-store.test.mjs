@@ -122,3 +122,11 @@ test("getEntitlement: lỗi khác ở web_pro vẫn ném (không nuốt lỗi th
   const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
   await assert.rejects(deps.getEntitlement(), /web_pro/);
 });
+
+test("getWebPro: trả dòng web_pro gốc (kể cả đã hết hạn), dùng chung truy vấn của getEntitlement", async () => {
+  const sb = fakeSb({ rows: { web_pro: { expires_at: "2026-09-01T00:00:00Z" } } });
+  const deps = createBillingDeps({ supabase: sb, sharedSupabase: sb, userId: "u1" });
+  assert.equal(await deps.getEntitlement(), null, "web hết hạn → không gộp vào entitlement");
+  assert.deepEqual(await deps.getWebPro(), { expires_at: "2026-09-01T00:00:00Z" });
+  assert.equal(sb.log.filter((l) => l[0] === "maybeSingle" && l[1] === "web_pro").length, 1);
+});

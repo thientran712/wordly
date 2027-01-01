@@ -1,0 +1,138 @@
+/* Hành vi dùng chung của component Cozy (spec 2026-12-28 §3.4): nhấn lún,
+   linh vật nhấp nhô, toast trượt lên, nhịp mic. Viết tay (không sinh từ
+   tokens.json). Mọi chuyển động tắt khi bật Giảm chuyển động — kiểm bởi
+   tests/unit/cozy-variants.test.mjs. Chưa màn nào dùng ở Phase 1. */
+
+.cz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--cz-radius-md);
+  font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.cz-btn:disabled {
+  cursor: not-allowed;
+}
+.cz-press:active {
+  transform: translateY(4px);
+  box-shadow: none !important;
+}
+
+@keyframes cz-bob {
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+@keyframes cz-toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cz-pulse {
+  50% { transform: scale(1.08); }
+}
+
+.cz-anim-bob { animation: cz-bob 2.6s ease-in-out infinite; }
+.cz-anim-toast-in { animation: cz-toast-in 0.22s ease-out both; }
+.cz-anim-pulse { animation: cz-pulse 1.2s ease-in-out infinite; }
+
+/* Hoa giấy màn ăn mừng Pro (components/v2/pro/Confetti.js): rơi một lần rồi thôi. */
+@keyframes cz-confetti-fall {
+  from { transform: translateY(-20px); opacity: 1; }
+  to { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+.cz-confetti span {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  animation: cz-confetti-fall 2.4s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-anim-bob,
+  .cz-anim-toast-in,
+  .cz-anim-pulse {
+    animation: none;
+  }
+  .cz-confetti {
+    display: none;
+  }
+  .cz-btn,
+  .cz-press:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Chữ trên nút/chip (Nunito 14 đậm, KHÔNG viết hoa như .cz-text-label). */
+.cz-text-action {
+  font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+/* Màn Dịch (spec §4.2): < 768px 1 cột · 768–1100px 2 cột, cột phụ xuống dưới · ≥ 1100px 3 cột. */
+.cz-translate-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .cz-translate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cz-translate-grid > .cz-translate-side { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .cz-translate-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px; }
+  .cz-translate-grid > .cz-translate-side { grid-column: auto; }
+}
+
+/* Ô nhập: viền focus bo theo thẻ thay vì khung vuông của :focus-visible chung. */
+.cz-input-card:focus-within {
+  box-shadow: 0 0 0 3px var(--cz-leaf-600), var(--cz-shadow-card) !important;
+}
+.cz-input-card textarea:focus-visible {
+  outline: none;
+}
+
+/* Dòng cài đặt (SettingRow Cozy): vạch ngăn giữa các dòng, nền nhạt khi rê/nhấn. */
+.cz-setting-group > * + * {
+  border-top: 2px solid var(--cz-line);
+}
+.cz-setting-row {
+  min-height: 56px;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+div.cz-setting-row { cursor: default; }
+a.cz-setting-row:hover,
+button.cz-setting-row:hover { background: var(--cz-bg); }
+
+/* Ô nhập màn auth Cozy: viền lá khi focus (thay khung vuông :focus-visible chung). */
+.cz-auth-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cz-leaf-600), 0 0 0 3px var(--cz-leaf-100) !important;
+}
+
+/* Vòng quay Luyện nói bản Cozy (lát G): .reel-item do useReelSpinner tạo ngoài React → đổi chữ/màu bằng CSS. */
+.cz-reel .reel-item {
+  font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--cz-ink);
+}
+.cz-reel .reel-item.landed {
+  font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--cz-ink);
+}
+.cz-reel .reel-item.neighbor { opacity: 0.35; }
+.cz-reel .reel-item.far { opacity: 0.15; }

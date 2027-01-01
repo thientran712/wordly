@@ -9,6 +9,27 @@ struct ContentView: View {
 
     var body: some View {
         Group {
+            #if DEBUG
+            if PreviewMode.showsDesignCatalog {
+                // Màn xem thử UI Cozy: không cần đăng nhập/Điều khoản
+                CozyDesignCatalogView()
+            } else {
+                appBody
+            }
+            #else
+            appBody
+            #endif
+        }
+        .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
+        .animation(.easeInOut(duration: 0.3), value: authManager.isLoading)
+        // Mất mạng → banner trên cùng mọi màn (NetworkMonitor)
+        .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
+        .animation(.easeInOut(duration: 0.25), value: network.isOnline)
+        .task { await updateGate.check() }
+    }
+
+    @ViewBuilder private var appBody: some View {
+        Group {
             if updateGate.required {
                 ForceUpdateView()
             } else if authManager.isLoading {
@@ -35,28 +56,21 @@ struct ContentView: View {
                 LoginView(startWithSignup: loginStartsWithSignup)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
-        .animation(.easeInOut(duration: 0.3), value: authManager.isLoading)
-        // Mất mạng → banner trên cùng mọi màn (NetworkMonitor)
-        .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
-        .animation(.easeInOut(duration: 0.25), value: network.isOnline)
-        .task { await updateGate.check() }
     }
 }
 
 struct SplashView: View {
     var body: some View {
         ZStack {
-            Color(WordlyColors.background).ignoresSafeArea()
+            Color(Cozy.Color.bg).ignoresSafeArea()
             VStack(spacing: 16) {
                 // Logo đặt thẳng, không khung gradient → nền xanh liền một màu
-                WordlyLogo(size: 88)
-                    .shadow(color: WordlyColors.logoGreen.opacity(0.35), radius: 16, y: 6)
+                CozyIcon(icon: .cMochi, size: 110)
                 Text("Wordly")
-                    .font(WordlyFonts.display(40))
-                    .foregroundStyle(WordlyColors.electric)
+                    .font(Font.cozyDisplay(40))
+                    .foregroundStyle(Cozy.Color.leaf700)
                 ProgressView()
-                    .tint(WordlyColors.electric)
+                    .tint(Cozy.Color.leaf700)
                     .padding(.top, 8)
             }
         }
@@ -71,28 +85,31 @@ struct MainTabView: View {
     @ObservedObject private var pro = ProStore.shared
 
     var body: some View {
+        // 5 tab UI Cozy (spec §4.0): giữ TabView để mỗi tab giữ trạng thái, ẩn thanh tab hệ thống,
+        // vẽ CozyTabBar ở đáy TỪNG tab (cozyTabChrome) — gắn ngoài TabView thì vùng an toàn không
+        // truyền vào nội dung tab, thanh che mất dòng cuối danh sách. Quiz ẩn bằng router.tabBarHidden.
         TabView(selection: $router.selectedTab) {
             TranslateView()
-                .tabItem { Label("Dịch", systemImage: "character.bubble.fill") }
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.translate)
 
-            VocabularyHubView()
-                .tabItem { Label("Từ vựng", systemImage: "books.vertical.fill") }
-                .tag(AppRouter.Tab.vocab)
+            JourneyTabView()
+                .cozyTabChrome()
+                .tag(AppRouter.Tab.journey)
 
-            ReviewHubView()
-                .tabItem { Label("Ôn tập", systemImage: "bolt.fill") }
+            ReviewTabView()
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.review)
 
-            SpeakHubView()
-                .tabItem { Label("Luyện nói", systemImage: "mic.fill") }
-                .tag(AppRouter.Tab.speak)
+            ArenaTabView()
+                .cozyTabChrome()
+                .tag(AppRouter.Tab.arena)
 
             ProfileView()
-                .tabItem { Label("Cá nhân", systemImage: "person.crop.circle.fill") }
+                .cozyTabChrome()
                 .tag(AppRouter.Tab.profile)
         }
-        .tint(WordlyColors.electric)
+        .tint(Cozy.Color.leaf600)
         // Đăng nhập (kể cả người khác trên cùng máy) → token chuyển sang người này
         .task { await PushManager.shared.syncIfNeeded(force: true) }
         // Nghe giao dịch Apple (gia hạn, Ask to Buy duyệt) + đồng bộ quyền Pro

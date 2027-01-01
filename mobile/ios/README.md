@@ -40,11 +40,32 @@ open WordlyiOS.xcodeproj
   Logic thuần (đọc ngày giờ, xử lý 401…) đặt ở `WordlyiOS/Core/` để test được.
 - `WordlyiOS.xcodeproj/…/swiftpm/Package.resolved` là lockfile SPM — **được commit** (phần còn lại
   của `.xcodeproj` thì không). Muốn nâng supabase-swift: Xcode → File → Packages → Update, rồi commit file này.
-- **Giao diện khớp web:** màu ở `Shared/Theme/DesignSystem.swift` lấy từ `web/src/app/globals.css`
-  (tự đổi sáng/tối), font Plus Jakarta Sans ở `Resources/Fonts` (OFL), logo ở `Resources/Brand.xcassets`.
-  Web đổi màu → sửa `DesignSystem.swift` + `DesignSystemTests`. Dùng `WordlyColors.*` / `WordlyFonts.*`,
-  không viết `Color(hex:)` hay `.system(size:)` trong màn hình.
-- **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile>`
+- **Giao diện khớp web:** màu/chữ theo token Cozy (dưới đây), logo ở `Resources/Brand.xcassets`.
+  Không viết `Color(hex:)` hay `.system(size:)` trong màn hình. Widget dùng Nunito cỡ cố định
+  (`Font.nunitoFixed`, `NunitoFace` trong `DesignSystem.swift`).
+- **Font Cozy (UI Cozy Journey, spec 2026-12-28 §3.3):** Baloo 2 (600/700/800) + Nunito (700/800/900) trong
+  `Resources/Fonts` (OFL: `OFL-Baloo2.txt`, `OFL-Nunito.txt`). google/fonts chỉ có bản biến thiên nên cắt thành file tĩnh:
+  ```bash
+  curl -LO "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf"
+  curl -LO "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+  for w in 600:SemiBold 700:Bold 800:ExtraBold; do
+    fonttools varLib.instancer "Baloo2[wght].ttf" wght=${w%%:*} --update-name-table -o Baloo2-${w##*:}.ttf; done
+  for w in 700:Bold 800:ExtraBold 900:Black; do
+    fonttools varLib.instancer "Nunito[wght].ttf" wght=${w%%:*} --update-name-table -o Nunito-${w##*:}.ttf; done
+  ```
+  Dùng `Text(…).cozyText(.title1)` hoặc `.font(.cozy(.body))` (`Shared/Theme/CozyFont.swift`), màu `Cozy.Color.*`
+  (`Tokens.generated.swift`, sinh từ `design/tokens.json`: `cd web && node scripts/gen-tokens.mjs`, đừng sửa tay).
+  Plus Jakarta Sans đã bỏ hẳn ở lát G Phase 2 (`DesignSystemTests` kiểm không còn đóng gói).
+- **Icon Cozy:** `Resources/Icons.xcassets` (PDF vector) + `Shared/Theme/WordlyIcon.generated.swift` sinh từ
+  `design/icons/*.svg` bởi `cd web && node scripts/gen-icons.mjs` (cần `brew install librsvg`). Đừng sửa tay;
+  thêm icon thì thêm SVG rồi chạy lại. Icon nét (`k-close`, `k-back`…) là template, nhuộm theo `foregroundStyle`.
+  Hiển thị bằng `CozyIcon(icon: .kSearch, size: 24)`, **không** `Image("k-…")`: SwiftUI vẽ thẳng PDF vector bị lem
+  nét trắng (k-undo, k-wave), nên `CozyIconBitmap` nhờ UIKit vẽ ra bitmap đúng cỡ × scale màn hình.
+- **Component Cozy** (`Shared/Components/Cozy/`): `CozyButtonStyle`, `CozyIconButton` (bắt buộc nhãn), `CozyCard`,
+  `CozyChip`/`CozyPill`/`CozyFilterChips`, `CefrTag`, `MemoryBar`, `CozyProgressBar`, `CozyProBadge`, `SpeechBubble`,
+  `CozyToast`. Logic chọn biến thể ở `Shared/Theme/CozyVariants.swift`, cùng bảng ca `design/variant-cases.json`
+  với web. Hoạt ảnh tắt khi bật Giảm chuyển động. Xem đủ ở `-WordlyUIPreview design` (chỉ Debug).
+- **Xem trước giao diện (chỉ bản Debug):** chạy với launch argument `-WordlyUIPreview <translate|journal|practice|profile|design>`
   → bỏ qua đăng nhập, API trả dữ liệu mẫu (`Core/Debug/PreviewMode.swift`). Thêm `-wordly-theme light` để xem chế độ sáng.
   Không có trong bản Release/TestFlight.
 - `PrivacyInfo.xcprivacy` (app + widget): khai báo dữ liệu thu thập + lý do dùng UserDefaults.

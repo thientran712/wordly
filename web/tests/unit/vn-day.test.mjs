@@ -26,8 +26,8 @@ test("vnDayLabel: 1:30 sáng VN (18:30 UTC hôm trước) — bản lưu lúc đ
   assert.equal(vnDayLabel("2026-12-20", now, fmt), "F:2026-12-20");
 });
 
-test("TranslateHistory không còn tính ngày bằng toISOString().slice(0, 10)", () => {
-  const s = readFileSync(new URL("../../src/components/home/TranslateHistory.js", import.meta.url), "utf8");
+test("Lịch sử dịch không còn tính ngày bằng toISOString().slice(0, 10)", () => {
+  const s = readFileSync(new URL("../../src/components/home/useTranslateHistory.js", import.meta.url), "utf8");
   assert.doesNotMatch(s, /toISOString\(\)\.slice\(0, 10\)/);
   assert.match(s, /vnDayKey\(/);
 });

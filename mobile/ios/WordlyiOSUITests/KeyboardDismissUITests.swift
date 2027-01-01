@@ -21,9 +21,11 @@ final class KeyboardDismissUITests: XCTestCase {
         app.staticTexts["English"].tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "chạm ngoài ô nhập phải đóng bàn phím")
         // Nút vẫn bấm được bình thường: tab khác vẫn chuyển được
-        app.tabBars.buttons["Từ vựng"].tap()
-        // Chỉ khớp phần đầu: số từ đã lưu đổi theo dữ liệu mẫu PreviewMode.history
-        let savedHeader = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Từ đã lưu (")).firstMatch
+        // Phase 2 UI Cozy: "Từ vựng" thành phần Sổ từ trong tab Ôn tập
+        app.buttons["tab.review"].tap()
+        app.buttons["Sổ từ"].tap()
+        // Chỉ khớp phần đầu: số từ đã lưu đổi theo dữ liệu mẫu PreviewMode.history; Sổ từ Cozy viết hoa nhãn nhóm → khớp không phân biệt hoa thường
+        let savedHeader = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Từ đã lưu (")).firstMatch
         XCTAssertTrue(savedHeader.waitForExistence(timeout: 10))
     }
 
@@ -39,7 +41,9 @@ final class KeyboardDismissUITests: XCTestCase {
 
     func testTapOutsideClosesKeyboardOnJournal() {
         let app = launch(tab: "review")
-        app.buttons["Sổ tay câu hay"].tap()
+        // Phase 2 UI Cozy: Sổ tay câu hay thành Sổ từ › Câu hay (chỉ đổi đường đi)
+        app.buttons["Sổ từ"].tap()
+        app.buttons["Câu hay"].tap()
         let field = app.textFields.firstMatch.exists ? app.textFields.firstMatch : app.textViews.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()

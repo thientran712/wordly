@@ -1,34 +1,15 @@
 "use client";
 
 // Đổi mật khẩu (chỉ tài khoản email) — copy như ChangePasswordView iOS.
-import { useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
-import { MIN_PASSWORD, newPasswordError } from "@/lib/auth/password-reset";
+import { MIN_PASSWORD } from "@/lib/auth/password-reset";
+import { useChangePassword } from "./useChangePassword";
 
 export default function ChangePasswordModal({ onClose }) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState("");
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    const pwErr = newPasswordError(password, confirm);
-    if (pwErr) { setError(pwErr); return; }
-    setBusy(true);
-    const { error: err } = await createClient().auth.updateUser({ password });
-    setBusy(false);
-    if (err) { setError(err.message); return; }
-    setDone(true);
-    setTimeout(onClose, 1800);
-  };
+  const { password, setPassword, confirm, setConfirm, show, setShow, busy, done, error, submit } = useChangePassword(onClose);
 
   return (
     <Modal onClose={onClose} maxWidth="24rem">
