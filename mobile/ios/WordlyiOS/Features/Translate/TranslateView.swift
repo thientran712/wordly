@@ -53,9 +53,9 @@ struct TranslateView: View {
             .toolbar(.hidden, for: .navigationBar)
             .task(id: vm.historyVersion) { await loadRecent() }
             .toast($vm.toast)
-            .toast($vm.imageError, systemImage: "exclamationmark.triangle.fill", color: WordlyColors.error, duration: 5)
+            .toast($vm.imageError, systemImage: "exclamationmark.triangle.fill", color: Cozy.Color.coral600, duration: 5)
             .toast(Binding(get: { vm.dictation.error }, set: { vm.dictation.error = $0 }),
-                   systemImage: "exclamationmark.triangle.fill", color: WordlyColors.error, duration: 5)
+                   systemImage: "exclamationmark.triangle.fill", color: Cozy.Color.coral600, duration: 5)
             .onChange(of: vm.inputText) { _, text in vm.onInputChanged(text) }
             .sheet(isPresented: $vm.offerPushReminder) { PushReminderOfferSheet(isPresented: $vm.offerPushReminder) }
             .sheet(item: $onboarding.nudgeWord) { WidgetNudgeSheet(word: $0) }
@@ -392,7 +392,7 @@ struct DictionaryCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(detail.word)
                     .font(WordlyFonts.display(26))
-                    .foregroundStyle(WordlyColors.ink)
+                    .foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 if AppRouter.alexPracticeEnabled {
                 Button(action: onAskAlex) {
@@ -400,8 +400,8 @@ struct DictionaryCard: View {
                         .font(WordlyFonts.body(12, weight: .bold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(WordlyColors.duoBlue.opacity(0.14))
-                        .foregroundStyle(WordlyColors.duoBlue)
+                        .background(Cozy.Color.sky600.opacity(0.14))
+                        .foregroundStyle(Cozy.Color.sky600)
                         .clipShape(Capsule())
                 }
                 }
@@ -417,21 +417,21 @@ struct DictionaryCard: View {
                         HStack(alignment: .top, spacing: 10) {
                             Text("\(index + 1)")
                                 .font(WordlyFonts.body(12, weight: .bold))
-                                .foregroundStyle(WordlyColors.onElectric)
+                                .foregroundStyle(Cozy.Color.card)
                                 .frame(width: 20, height: 20)
-                                .background(WordlyColors.electric)
+                                .background(Cozy.Color.leaf600)
                                 .clipShape(Circle())
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(sense.defVi)
                                     .font(WordlyFonts.body(15, weight: .bold))
-                                    .foregroundStyle(WordlyColors.ink)
+                                    .foregroundStyle(Cozy.Color.ink)
                                 Text(sense.def)
                                     .font(WordlyFonts.body(13))
-                                    .foregroundStyle(WordlyColors.inkSoft)
+                                    .foregroundStyle(Cozy.Color.inkSoft)
                                 if !sense.example.isEmpty {
                                     Text("“\(sense.example)”")
                                         .font(WordlyFonts.body(13).italic())
-                                        .foregroundStyle(WordlyColors.duoBlue)
+                                        .foregroundStyle(Cozy.Color.sky600)
                                 }
                             }
                         }
@@ -456,8 +456,8 @@ struct DictionaryCard: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(WordlyColors.hoverBG)
-                .foregroundStyle(WordlyColors.ink)
+                .background(Cozy.Color.bg)
+                .foregroundStyle(Cozy.Color.ink)
                 .clipShape(Capsule())
             }
             .speakLocked(tts, text: detail.word, lang: lang)
@@ -471,7 +471,7 @@ struct PosBadge: View {
     private var style: (bg: Color, border: Color, text: Color) {
         switch pos {
         case "noun":      return (Color(hex: "#60A5FA").opacity(0.12), Color(hex: "#60A5FA").opacity(0.3), Color(hex: "#60A5FA"))
-        case "verb":      return (WordlyColors.electricSubtle, WordlyColors.electricBorder, WordlyColors.electric)
+        case "verb":      return (Cozy.Color.leaf100, Cozy.Color.leaf600.opacity(0.3), Cozy.Color.leaf600)
         case "adjective": return (Color(hex: "#FBBF24").opacity(0.12), Color(hex: "#FBBF24").opacity(0.3), Color(hex: "#FBBF24"))
         case "adverb":    return (Color(hex: "#E879F9").opacity(0.12), Color(hex: "#E879F9").opacity(0.3), Color(hex: "#E879F9"))
         default:          return (Color.gray.opacity(0.1), Color.gray.opacity(0.2), Color.gray)
@@ -508,19 +508,19 @@ private struct PushReminderOfferSheet: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "bell.badge.fill").font(.system(size: 40)).foregroundStyle(WordlyColors.electric)
+            Image(systemName: "bell.badge.fill").font(.system(size: 40)).foregroundStyle(Cozy.Color.leaf700)
             Text("Nhắc bạn ôn từ này?").font(WordlyFonts.body(18, weight: .bold))
             Text("Wordly gửi một thông báo lúc 20:00 mỗi ngày với một từ cần ôn. Đổi giờ hoặc tắt trong Cá nhân → Thông báo nhắc ôn.")
-                .font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.inkSoft).multilineTextAlignment(.center)
+                .font(WordlyFonts.body(14)).foregroundStyle(Cozy.Color.inkSoft).multilineTextAlignment(.center)
             Button {
                 Task { _ = await PushManager.shared.enableDailyDefault(); isPresented = false }
             } label: {
                 Text("Bật").font(WordlyFonts.body(15, weight: .bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
             }
-            .background(WordlyColors.electric)
-            .foregroundStyle(WordlyColors.onElectric)
+            .background(Cozy.Color.leaf600)
+            .foregroundStyle(Cozy.Color.card)
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            Button("Để sau") { isPresented = false }.foregroundStyle(WordlyColors.inkSoft)
+            Button("Để sau") { isPresented = false }.foregroundStyle(Cozy.Color.inkSoft)
         }
         .padding(24)
         .presentationDetents([.medium])

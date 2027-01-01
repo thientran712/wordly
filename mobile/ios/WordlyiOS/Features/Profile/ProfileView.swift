@@ -294,16 +294,16 @@ struct ChangePasswordView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+                Cozy.Color.bg.ignoresSafeArea()
                 VStack(spacing: 24) {
                     if success {
                         VStack(spacing: 16) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(WordlyFonts.body(56))
-                                .foregroundStyle(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.leaf700)
                             Text("Mật khẩu đã được cập nhật!")
                                 .font(WordlyFonts.body(18, weight: .bold))
-                                .foregroundStyle(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.leaf700)
                         }
                         .padding(.top, 60)
                     } else {
@@ -313,20 +313,20 @@ struct ChangePasswordView: View {
                             WordlySecureField(label: "Xác nhận mật khẩu", placeholder: "Nhập lại mật khẩu",
                                              text: $confirmPassword, show: $showPw)
                             if let err = error {
-                                Text(err).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.error)
+                                Text(err).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600)
                                     .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(WordlyColors.errorSoft).clipShape(RoundedRectangle(cornerRadius: 10))
+                                    .background(Cozy.Color.coral100).clipShape(RoundedRectangle(cornerRadius: 10))
                             }
                             HStack(spacing: 12) {
                                 Button("Huỷ") { dismiss() }
                                     .frame(maxWidth: .infinity).padding(.vertical, 14)
-                                    .background(WordlyColors.hoverBG)
-                                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                                    .background(Cozy.Color.bg)
+                                    .foregroundStyle(Cozy.Color.inkSoft)
                                     .clipShape(RoundedRectangle(cornerRadius: 14))
                                 Button { Task { await changePassword() } } label: {
-                                    HStack { if isLoading { ProgressView().scaleEffect(0.8).tint(WordlyColors.onElectric) }; Text(isLoading ? "Đang lưu..." : "Lưu") }
+                                    HStack { if isLoading { ProgressView().scaleEffect(0.8).tint(Cozy.Color.card) }; Text(isLoading ? "Đang lưu..." : "Lưu") }
                                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                                        .background(WordlyColors.electric).foregroundStyle(WordlyColors.onElectric)
+                                        .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
                                         .font(WordlyFonts.body(15, weight: .bold))
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                 }
@@ -343,7 +343,7 @@ struct ChangePasswordView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Đóng") { dismiss() }.foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    Button("Đóng") { dismiss() }.foregroundStyle(Cozy.Color.inkSoft)
                 }
             }
         }

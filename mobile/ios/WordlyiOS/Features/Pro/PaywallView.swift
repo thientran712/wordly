@@ -267,7 +267,7 @@ struct ProBadge: View {
             Text("PRO").font(.system(size: large ? 15 : 10, weight: .heavy))
         }
         .padding(.horizontal, large ? 12 : 6).padding(.vertical, large ? 5 : 2)
-        .background(LinearGradient(colors: [WordlyColors.duoOrange, WordlyColors.duoYellow], startPoint: .leading, endPoint: .trailing))
+        .background(LinearGradient(colors: [Cozy.Color.honey, Cozy.Color.butter], startPoint: .leading, endPoint: .trailing))
         .foregroundStyle(.white)
         .clipShape(Capsule())
         .accessibilityLabel(locked ? "Cần Wordly Pro" : "Wordly Pro")
@@ -297,7 +297,7 @@ struct ProCounterLine: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(text).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft)
+                Text(text).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
                 ProBadge()
                 Spacer(minLength: 0)
             }

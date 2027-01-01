@@ -37,7 +37,7 @@ struct EditProfileView: View {
                 Text("Wordly dùng trình độ và chủ đề để chọn từ mới phù hợp xen vào widget của bạn.")
             }
             if let errorMsg {
-                Section { Text(errorMsg).foregroundStyle(WordlyColors.error) }
+                Section { Text(errorMsg).foregroundStyle(Cozy.Color.coral600) }
             }
         }
         .scrollContentBackground(.hidden)
@@ -52,7 +52,7 @@ struct EditProfileView: View {
                     Label("Đã lưu", systemImage: "checkmark")
                         .labelStyle(.titleAndIcon)
                         .font(WordlyFonts.body(13, weight: .semibold))
-                        .foregroundStyle(WordlyColors.electric)
+                        .foregroundStyle(Cozy.Color.leaf700)
                 }
             }
         }

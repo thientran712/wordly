@@ -122,7 +122,7 @@ struct HomeStyleSections: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Làm tối")
                     Slider(value: $vm.settings.homeStyle.backgroundDim,
-                           in: 0...WidgetSettings.HomeStyle.maxDim).tint(WordlyColors.electric)
+                           in: 0...WidgetSettings.HomeStyle.maxDim).tint(Cozy.Color.leaf700)
                 }
             }
             if vm.settings.homeStyle.hasBackgroundImage {
@@ -133,11 +133,11 @@ struct HomeStyleSections: View {
                 if vm.settings.homeStyle.themePhotoId != nil {
                     Text("Ảnh của bạn đang đè lên ảnh theme. Xoá ảnh của bạn thì widget dùng lại ảnh theme.")
                         .font(WordlyFonts.body(12))
-                        .foregroundStyle(WordlyColors.inkSoft)
+                        .foregroundStyle(Cozy.Color.inkSoft)
                 }
             }
             if let loadError {
-                Text(loadError).foregroundStyle(WordlyColors.error)
+                Text(loadError).foregroundStyle(Cozy.Color.coral600)
             }
         } header: {
             HubHeader("Ảnh của bạn", systemImage: "photo.on.rectangle")
@@ -157,20 +157,20 @@ struct HomeStyleSections: View {
                     }
                 }
                 Group {
-                Text("Màu nền").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
-                Toggle("Chuyển màu (gradient)", isOn: boolBinding(\.useGradient)).tint(WordlyColors.electric)
+                Text("Màu nền").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
+                Toggle("Chuyển màu (gradient)", isOn: boolBinding(\.useGradient)).tint(Cozy.Color.leaf700)
                 swatchRow(vm.settings.homeStyle.useGradient ? "Màu 1" : "Màu nền", \.bgHex1)
                 if vm.settings.homeStyle.useGradient {
                     swatchRow("Màu 2", \.bgHex2)
                 }
-                Text("Chữ — Từ vựng").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                Text("Chữ — Từ vựng").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                 swatchRow("Màu chữ", \.wordColorHex)
                 weightPicker(\.wordWeight)
-                Toggle("Chữ nghiêng", isOn: boolBinding(\.wordItalic)).tint(WordlyColors.electric)
-                Text("Chữ — Ý nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                Toggle("Chữ nghiêng", isOn: boolBinding(\.wordItalic)).tint(Cozy.Color.leaf700)
+                Text("Chữ — Ý nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                 swatchRow("Màu chữ", \.meaningColorHex)
                 weightPicker(\.meaningWeight)
-                Toggle("Chữ nghiêng", isOn: boolBinding(\.meaningItalic)).tint(WordlyColors.electric)
+                Toggle("Chữ nghiêng", isOn: boolBinding(\.meaningItalic)).tint(Cozy.Color.leaf700)
                 }
                 .disabled(customLocked)
                 .opacity(customLocked ? 0.5 : 1)
@@ -220,7 +220,7 @@ struct HomeStyleSections: View {
                     .background { ThemeTileBackground(theme: theme) }
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12)
-                        .stroke(selected ? WordlyColors.electric : Color.primary.opacity(0.12), lineWidth: selected ? 3 : 1))
+                        .stroke(selected ? Cozy.Color.leaf600 : Color.primary.opacity(0.12), lineWidth: selected ? 3 : 1))
                     .overlay(alignment: .topTrailing) {
                         // Ổ khoá nhỏ thay nhãn PRO to — không che tên theme, lưới không trông như bị chặn (W4)
                         if locked {
@@ -258,7 +258,7 @@ struct HomeStyleSections: View {
                             .fill(Color(hex: hex))
                             .frame(height: 32)
                             .overlay(RoundedRectangle(cornerRadius: 7)
-                                .stroke(selected ? WordlyColors.electric : Color.primary.opacity(0.15),
+                                .stroke(selected ? Cozy.Color.leaf600 : Color.primary.opacity(0.15),
                                         lineWidth: selected ? 3 : 1))
                     }
                     .buttonStyle(.plain)
@@ -296,7 +296,7 @@ struct ThemeTryOnSheet: View {
     var body: some View {
         VStack(spacing: 18) {
             HStack {
-                Text("Xem thử “\(theme.name)”").font(WordlyFonts.display(20)).foregroundStyle(WordlyColors.ink)
+                Text("Xem thử “\(theme.name)”").font(WordlyFonts.display(20)).foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 ProBadge(locked: true)
             }
@@ -314,19 +314,19 @@ struct ThemeTryOnSheet: View {
                 Text("Mở khoá với Pro")
                     .font(WordlyFonts.body(16, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(WordlyColors.electric).foregroundStyle(WordlyColors.onElectric)
+                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             .accessibilityIdentifier("theme.tryOn.use")
             Button("Để sau") { dismiss() }
-                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(WordlyColors.inkSoft)
+                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
         }
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .top)
         .presentationDetents([.medium])
         // Một lớp nền cho cả sheet — .screenBackground() chỉ phủ khối nội dung nên
         // trên/dưới lộ nền sheet mặc định thành 2 dải xám
-        .presentationBackground(WordlyColors.background)
+        .presentationBackground(Cozy.Color.bg)
     }
 }
 
@@ -426,9 +426,9 @@ struct HomeStylePreviewSection: View {
 struct HubHeader: View {
     let title: String
     let systemImage: String
-    var tint: Color = WordlyColors.inkSoft
+    var tint: Color = Cozy.Color.inkSoft
 
-    init(_ title: String, systemImage: String, tint: Color = WordlyColors.inkSoft) {
+    init(_ title: String, systemImage: String, tint: Color = Cozy.Color.inkSoft) {
         (self.title, self.systemImage, self.tint) = (title, systemImage, tint)
     }
 

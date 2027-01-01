@@ -10,18 +10,18 @@ struct JournalView: View {
     // — không tự bọc NavigationStack, nếu không sẽ lồng hai stack.
     var body: some View {
         ZStack {
-            WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+            Cozy.Color.bg.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Quick-add bar
                 quickAddBar
 
-                Divider().foregroundStyle(WordlyColors.divider(scheme: scheme))
+                Divider().foregroundStyle(Cozy.Color.line)
 
                 // Entries
                 if vm.isLoading {
                     Spacer()
-                    ProgressView().tint(WordlyColors.electric)
+                    ProgressView().tint(Cozy.Color.leaf700)
                     Spacer()
                 } else if vm.entries.isEmpty {
                     emptyState
@@ -43,22 +43,22 @@ struct JournalView: View {
                 TextEditor(text: $vm.newContent)
                     .focused($inputFocused)
                     .font(WordlyFonts.body(14))
-                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.ink)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 60, maxHeight: 120)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(WordlyColors.inputBG(scheme: scheme))
+                    .background(Cozy.Color.card)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(inputFocused ? WordlyColors.electric.opacity(0.5) : WordlyColors.divider(scheme: scheme), lineWidth: 1.5)
+                            .stroke(inputFocused ? Cozy.Color.leaf600.opacity(0.5) : Cozy.Color.line, lineWidth: 1.5)
                     )
                     .overlay(alignment: .topLeading) {
                         if vm.newContent.isEmpty {
                             Text("Câu, bài học, hoặc câu hỏi bạn gặp hôm nay...")
                                 .font(WordlyFonts.body(14))
-                                .foregroundStyle(WordlyColors.inkGhost)
+                                .foregroundStyle(Cozy.Color.inkGhost)
                                 .padding(.horizontal, 16)
                                 .padding(.top, 12)
                                 .allowsHitTesting(false)
@@ -71,7 +71,7 @@ struct JournalView: View {
             } label: {
                 HStack(spacing: 6) {
                     if vm.isAdding {
-                        ProgressView().scaleEffect(0.75).tint(WordlyColors.onElectric)
+                        ProgressView().scaleEffect(0.75).tint(Cozy.Color.card)
                     } else {
                         Image(systemName: "plus")
                     }
@@ -80,10 +80,10 @@ struct JournalView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background(vm.newContent.isEmpty ? WordlyColors.electric.opacity(0.4) : WordlyColors.electric)
-                .foregroundStyle(WordlyColors.onElectric)
+                .background(vm.newContent.isEmpty ? Cozy.Color.leaf600.opacity(0.4) : Cozy.Color.leaf600)
+                .foregroundStyle(Cozy.Color.card)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
-                .shadow(color: WordlyColors.electric.opacity(0.25), radius: 6, y: 3)
+                .shadow(color: Cozy.Color.leaf600.opacity(0.25), radius: 6, y: 3)
             }
             .disabled(vm.newContent.isEmpty || vm.isAdding)
         }
@@ -105,13 +105,13 @@ struct JournalView: View {
                     } header: {
                         Text(group.dateLabel)
                             .font(WordlyFonts.body(10, weight: .bold))
-                            .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.5))
+                            .foregroundStyle(Cozy.Color.inkSoft.opacity(0.5))
                             .textCase(.uppercase)
                             .tracking(1.5)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(WordlyColors.bg(scheme: scheme))
+                            .background(Cozy.Color.bg)
                     }
                 }
             }
@@ -126,13 +126,13 @@ struct JournalView: View {
             Spacer()
             Image(systemName: "note.text")
                 .font(WordlyFonts.body(48))
-                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.2))
+                .foregroundStyle(Cozy.Color.inkSoft.opacity(0.2))
             Text("Chưa có ghi chú nào")
                 .font(WordlyFonts.body(16, weight: .semibold))
-                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                .foregroundStyle(Cozy.Color.inkSoft)
             Text("Ghi lại điều đầu tiên bạn học được hôm nay")
                 .font(WordlyFonts.body(13))
-                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.6))
+                .foregroundStyle(Cozy.Color.inkSoft.opacity(0.6))
                 .multilineTextAlignment(.center)
             Spacer()
         }
@@ -152,7 +152,7 @@ struct JournalEntryRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.content)
                     .font(WordlyFonts.body(14))
-                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.ink)
                     .lineSpacing(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -160,7 +160,7 @@ struct JournalEntryRow: View {
             VStack(alignment: .trailing, spacing: 8) {
                 Text(timeAgo(entry.createdDate))
                     .font(WordlyFonts.body(10))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.5))
+                    .foregroundStyle(Cozy.Color.inkSoft.opacity(0.5))
                     .monospacedDigit()
 
                 Button {
@@ -175,18 +175,18 @@ struct JournalEntryRow: View {
                 } label: {
                     Image(systemName: isDeleting ? "arrow.circlepath" : showConfirmDelete ? "trash.fill" : "trash")
                         .font(WordlyFonts.body(12))
-                        .foregroundStyle(showConfirmDelete ? WordlyColors.error : WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(showConfirmDelete ? Cozy.Color.coral600 : Cozy.Color.inkSoft)
                         .frame(width: 28, height: 28)
-                        .background(showConfirmDelete ? WordlyColors.errorSoft : WordlyColors.hoverBG)
+                        .background(showConfirmDelete ? Cozy.Color.coral100 : Cozy.Color.bg)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(WordlyColors.cardBG(scheme: scheme))
+        .background(Cozy.Color.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(WordlyColors.divider(scheme: scheme), lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cozy.Color.line, lineWidth: 1.5))
     }
 
     private func timeAgo(_ date: Date) -> String {

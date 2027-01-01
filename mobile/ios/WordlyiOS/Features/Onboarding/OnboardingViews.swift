@@ -160,7 +160,7 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Có gì mới ở \(Onboarding.whatsNewVersion)")
-                .font(WordlyFonts.display(26)).foregroundStyle(WordlyColors.ink)
+                .font(WordlyFonts.display(26)).foregroundStyle(Cozy.Color.ink)
                 .padding(.top, 24)
             row("photo.on.rectangle.angled", "Theme ảnh cho widget", "Góc học tập, thiên nhiên, vũ trụ… cùng 10 theme màu.")
             row("pin.fill", "Từ ghim", "Ghim từ khó để gặp nhiều gấp đôi trên widget và thông báo.")
@@ -171,7 +171,7 @@ struct WhatsNewView: View {
                 Text("Tuyệt!")
                     .font(WordlyFonts.body(16, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(WordlyColors.electric).foregroundStyle(WordlyColors.onElectric)
+                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             .accessibilityIdentifier("whatsNewDone")
@@ -186,11 +186,11 @@ struct WhatsNewView: View {
 
     private func row(_ icon: String, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.system(size: 20)).foregroundStyle(WordlyColors.electric)
-                .frame(width: 40, height: 40).background(WordlyColors.electricSubtle).clipShape(RoundedRectangle(cornerRadius: 10))
+            Image(systemName: icon).font(.system(size: 20)).foregroundStyle(Cozy.Color.leaf700)
+                .frame(width: 40, height: 40).background(Cozy.Color.leaf100).clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(WordlyColors.ink)
-                Text(text).font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.inkSoft)
+                Text(title).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                Text(text).font(WordlyFonts.body(14)).foregroundStyle(Cozy.Color.inkSoft)
             }
         }
     }
@@ -216,9 +216,9 @@ struct WidgetAddGuideView: View {
                                     .accessibilityHidden(true)
                             }
                             HStack(alignment: .top, spacing: 8) {
-                                Text("\(i + 1)").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.onElectric)
-                                    .frame(width: 24, height: 24).background(WordlyColors.electric).clipShape(Circle())
-                                Text(text).font(WordlyFonts.body(15)).foregroundStyle(WordlyColors.ink)
+                                Text("\(i + 1)").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.card)
+                                    .frame(width: 24, height: 24).background(Cozy.Color.leaf600).clipShape(Circle())
+                                Text(text).font(WordlyFonts.body(15)).foregroundStyle(Cozy.Color.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -240,7 +240,7 @@ struct WidgetAddGuideView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill").font(.system(size: 26))
-                            .symbolRenderingMode(.hierarchical).foregroundStyle(WordlyColors.inkSoft)
+                            .symbolRenderingMode(.hierarchical).foregroundStyle(Cozy.Color.inkSoft)
                     }
                     .accessibilityLabel("Đóng")
                     .accessibilityIdentifier("widgetAddGuideClose")
@@ -264,20 +264,20 @@ struct WidgetNudgeSheet: View {
             WidgetMock(word: word.word, meaning: word.meaning, compact: false)
                 .padding(.top, 24)
             Text("Đưa “\(word.word)” lên màn hình khoá?")
-                .font(WordlyFonts.display(22)).foregroundStyle(WordlyColors.ink)
+                .font(WordlyFonts.display(22)).foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             Text("Liếc điện thoại là ôn — widget tự đổi từ theo giờ bạn chọn.")
-                .font(WordlyFonts.body(15)).foregroundStyle(WordlyColors.inkSoft)
+                .font(WordlyFonts.body(15)).foregroundStyle(Cozy.Color.inkSoft)
                 .multilineTextAlignment(.center)
             Button { showGuide = true } label: {
                 Text("Xem cách thêm")
                     .font(WordlyFonts.body(16, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(WordlyColors.electric).foregroundStyle(WordlyColors.onElectric)
+                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             Button("Để sau") { dismiss() }
-                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(WordlyColors.inkSoft)
+                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
         }
         .padding(.horizontal, 24).padding(.bottom, 12)
         .presentationDetents([.medium, .large])

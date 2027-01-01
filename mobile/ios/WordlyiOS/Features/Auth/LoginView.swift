@@ -29,9 +29,9 @@ struct LoginView: View {
                 // Background gradient
                 LinearGradient(
                     colors: [
-                        WordlyColors.electric.opacity(0.08),
-                        WordlyColors.bg(scheme: scheme),
-                        WordlyColors.bg(scheme: scheme)
+                        Cozy.Color.leaf600.opacity(0.08),
+                        Cozy.Color.bg,
+                        Cozy.Color.bg
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -44,19 +44,19 @@ struct LoginView: View {
                         VStack(spacing: 12) {
                             // Logo đặt thẳng, không khung gradient → nền xanh liền một màu
                             WordlyLogo(size: 64)
-                                .shadow(color: WordlyColors.logoGreen.opacity(0.35), radius: 16, y: 6)
+                                .shadow(color: Cozy.Color.leaf.opacity(0.35), radius: 16, y: 6)
                             Text("Wordly")
                                 .font(WordlyFonts.display(36))
                                 .foregroundStyle(
                                     LinearGradient(
-                                        colors: [WordlyColors.electric, WordlyColors.electric],
+                                        colors: [Cozy.Color.leaf600, Cozy.Color.leaf600],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
                                 )
                             Text("Học tiếng Anh mỗi ngày")
                                 .font(WordlyFonts.body(15, weight: .medium))
-                                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                                .foregroundStyle(Cozy.Color.inkSoft)
                         }
                         .padding(.top, 24)
 
@@ -113,12 +113,12 @@ struct LoginView: View {
 
                             // Divider
                             HStack {
-                                Rectangle().fill(WordlyColors.divider(scheme: scheme)).frame(height: 1)
+                                Rectangle().fill(Cozy.Color.line).frame(height: 1)
                                 Text("hoặc dùng email")
                                     .font(WordlyFonts.body(12, weight: .medium))
-                                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                                    .foregroundStyle(Cozy.Color.inkSoft)
                                     .padding(.horizontal, 8)
-                                Rectangle().fill(WordlyColors.divider(scheme: scheme)).frame(height: 1)
+                                Rectangle().fill(Cozy.Color.line).frame(height: 1)
                             }
 
                         }
@@ -130,7 +130,7 @@ struct LoginView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Email")
                                     .font(WordlyFonts.body(13, weight: .bold))
-                                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                                    .foregroundStyle(Cozy.Color.ink)
                                 ZStack(alignment: .leading) {
                                     // TextField không có placeholder riêng — iOS tự tô placeholder
                                     // màu xanh link cho field keyboardType .emailAddress, không
@@ -148,7 +148,7 @@ struct LoginView: View {
                                         .keyboardType(.emailAddress)
                                         .autocorrectionDisabled()
                                         .textInputAutocapitalization(.never)
-                                        .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                                        .foregroundStyle(Cozy.Color.ink)
                                         .focused($focusedField, equals: .email)
                                         .submitLabel(.next)
                                         .onSubmit { focusedField = .password }
@@ -160,7 +160,7 @@ struct LoginView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Mật khẩu")
                                     .font(WordlyFonts.body(13, weight: .bold))
-                                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                                    .foregroundStyle(Cozy.Color.ink)
                                 HStack {
                                     Group {
                                         if showPassword {
@@ -176,7 +176,7 @@ struct LoginView: View {
                                         showPassword.toggle()
                                     } label: {
                                         Image(systemName: showPassword ? "eye.slash" : "eye")
-                                            .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                                            .foregroundStyle(Cozy.Color.inkSoft)
                                             .font(WordlyFonts.body(15))
                                     }
                                 }
@@ -191,7 +191,7 @@ struct LoginView: View {
                                     showForgotPassword = true
                                 }
                                 .font(WordlyFonts.body(13, weight: .semibold))
-                                .foregroundStyle(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.leaf700)
                             }
                         }
                         .padding(.horizontal, 24)
@@ -211,9 +211,9 @@ struct LoginView: View {
                                     Spacer()
                                     Text("Nhập mã").font(WordlyFonts.body(13, weight: .bold))
                                 }
-                                .foregroundStyle(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.leaf700)
                                 .padding(12)
-                                .background(WordlyColors.electric.opacity(0.12))
+                                .background(Cozy.Color.leaf600.opacity(0.12))
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
                             .buttonStyle(.plain)
@@ -228,10 +228,10 @@ struct LoginView: View {
                                 Text(error)
                                     .font(WordlyFonts.body(13, weight: .medium))
                             }
-                            .foregroundStyle(WordlyColors.error)
+                            .foregroundStyle(Cozy.Color.coral600)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(WordlyColors.errorSoft)
+                            .background(Cozy.Color.coral100)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .padding(.horizontal, 24)
                             .transition(.opacity)
@@ -245,7 +245,7 @@ struct LoginView: View {
                                 HStack(spacing: 8) {
                                     if isLoading {
                                         ProgressView()
-                                            .tint(WordlyColors.onElectric)
+                                            .tint(Cozy.Color.card)
                                             .scaleEffect(0.85)
                                     }
                                     Text(isLoading ? "Đang đăng nhập..." : "Đăng nhập")
@@ -253,10 +253,10 @@ struct LoginView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
-                                .background(email.isEmpty || password.isEmpty ? WordlyColors.electric.opacity(0.5) : WordlyColors.electric)
-                                .foregroundStyle(WordlyColors.onElectric)
+                                .background(email.isEmpty || password.isEmpty ? Cozy.Color.leaf600.opacity(0.5) : Cozy.Color.leaf600)
+                                .foregroundStyle(Cozy.Color.card)
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
-                                .shadow(color: WordlyColors.electric.opacity(0.3), radius: 8, y: 4)
+                                .shadow(color: Cozy.Color.leaf600.opacity(0.3), radius: 8, y: 4)
                             }
                             .disabled(email.isEmpty || password.isEmpty || isLoading)
 
@@ -265,16 +265,16 @@ struct LoginView: View {
                                 errorBanner.clear()
                                 showSignup = true
                             } label: {
-                                (Text("Chưa có tài khoản? ").foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                                 + Text("Tạo tài khoản mới").foregroundStyle(WordlyColors.electric).bold())
+                                (Text("Chưa có tài khoản? ").foregroundStyle(Cozy.Color.inkSoft)
+                                 + Text("Tạo tài khoản mới").foregroundStyle(Cozy.Color.leaf700).bold())
                                     .font(WordlyFonts.body(15))
                             }
                             .accessibilityLabel("Tạo tài khoản mới")
 
                             Text(LegalLinks.sentence("Bằng việc tiếp tục, bạn đồng ý với", suffix: " của Wordly."))
                                 .font(WordlyFonts.body(12))
-                                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                                .tint(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.inkSoft)
+                                .tint(Cozy.Color.leaf700)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, 4)
@@ -298,12 +298,12 @@ struct LoginView: View {
         .sheet(isPresented: Binding(get: { verifyEmail != nil }, set: { if !$0 { verifyEmail = nil } })) {
             NavigationStack {
                 ZStack {
-                    WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+                    Cozy.Color.bg.ignoresSafeArea()
                     SignupCodeView(email: verifyEmail ?? "", lastSent: verifySentAt) { verifyEmail = nil }
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Đóng") { verifyEmail = nil }.foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        Button("Đóng") { verifyEmail = nil }.foregroundStyle(Cozy.Color.inkSoft)
                     }
                 }
             }
@@ -347,7 +347,7 @@ struct SignupView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+                Cozy.Color.bg.ignoresSafeArea()
                 if let codeEmail {
                     SignupCodeView(email: codeEmail, lastSent: codeSentAt) { self.codeEmail = nil }
                 } else {
@@ -356,10 +356,10 @@ struct SignupView: View {
                         VStack(spacing: 8) {
                             Text("Tạo tài khoản")
                                 .font(WordlyFonts.display(32))
-                                .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                                .foregroundStyle(Cozy.Color.ink)
                             Text("Bắt đầu hành trình học tiếng Anh")
                                 .font(WordlyFonts.body(14, weight: .medium))
-                                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                                .foregroundStyle(Cozy.Color.inkSoft)
                         }
                         .padding(.top, 8)
 
@@ -376,9 +376,9 @@ struct SignupView: View {
                         if let err = errorBanner.message {
                             Text(err)
                                 .font(WordlyFonts.body(13, weight: .medium))
-                                .foregroundStyle(WordlyColors.error)
+                                .foregroundStyle(Cozy.Color.coral600)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(WordlyColors.errorSoft)
+                                .background(Cozy.Color.coral100)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                                 .padding(.horizontal, 24)
                                 .transition(.opacity)
@@ -390,7 +390,7 @@ struct SignupView: View {
                             } label: {
                                 Image(systemName: agreedToTerms ? "checkmark.square.fill" : "square")
                                     .font(.system(size: 24))
-                                    .foregroundStyle(agreedToTerms ? WordlyColors.electric : WordlyColors.inkSoft(scheme: scheme))
+                                    .foregroundStyle(agreedToTerms ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
                                     .frame(width: 32, height: 32)
                             }
                             .accessibilityIdentifier("signupTermsCheckbox")
@@ -398,8 +398,8 @@ struct SignupView: View {
                             .accessibilityAddTraits(agreedToTerms ? .isSelected : [])
                             Text(LegalLinks.sentence("Tôi đồng ý với"))
                                 .font(WordlyFonts.body(13))
-                                .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                                .tint(WordlyColors.electric)
+                                .foregroundStyle(Cozy.Color.inkSoft)
+                                .tint(Cozy.Color.leaf700)
                                 .padding(.top, 6)
                             Spacer(minLength: 0)
                         }
@@ -409,16 +409,16 @@ struct SignupView: View {
                             Task { await signup() }
                         } label: {
                             HStack(spacing: 8) {
-                                if isLoading { ProgressView().tint(WordlyColors.onElectric).scaleEffect(0.85) }
+                                if isLoading { ProgressView().tint(Cozy.Color.card).scaleEffect(0.85) }
                                 Text(isLoading ? "Đang tạo..." : "Tạo tài khoản")
                                     .font(WordlyFonts.body(16, weight: .bold))
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(WordlyColors.electric)
-                            .foregroundStyle(WordlyColors.onElectric)
+                            .background(Cozy.Color.leaf600)
+                            .foregroundStyle(Cozy.Color.card)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .shadow(color: WordlyColors.electric.opacity(0.3), radius: 8, y: 4)
+                            .shadow(color: Cozy.Color.leaf600.opacity(0.3), radius: 8, y: 4)
                         }
                         .disabled(isLoading || !agreedToTerms)
                         .opacity(agreedToTerms ? 1 : 0.5)
@@ -438,7 +438,7 @@ struct SignupView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Huỷ") { dismiss() }
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                 }
             }
         }
@@ -483,16 +483,16 @@ struct ForgotPasswordView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+                Cozy.Color.bg.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 20) {
                         Text("🔑").font(WordlyFonts.body(56)).padding(.top, 32)
                         Text(codeSent ? "Đặt mật khẩu mới" : "Quên mật khẩu")
                             .font(WordlyFonts.display(28))
-                            .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                            .foregroundStyle(Cozy.Color.ink)
                         Text(codeSent ? "Nhập mã 6 số vừa gửi tới \(email)\n\(AuthFlow.codeValidityNote)" : "Nhập email, chúng tôi gửi mã xác nhận 6 số")
                             .font(WordlyFonts.body(14, weight: .medium))
-                            .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                            .foregroundStyle(Cozy.Color.inkSoft)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
 
@@ -512,25 +512,25 @@ struct ForgotPasswordView: View {
 
                             if let err = errorBanner.message {
                                 Text(err).font(WordlyFonts.body(13, weight: .medium))
-                                    .foregroundStyle(WordlyColors.error)
+                                    .foregroundStyle(Cozy.Color.coral600)
                                     .transition(.opacity)
                             }
                             if let info {
                                 Text(info).font(WordlyFonts.body(13, weight: .medium))
-                                    .foregroundStyle(WordlyColors.electric)
+                                    .foregroundStyle(Cozy.Color.leaf700)
                             }
 
                             Button {
                                 Task { codeSent ? await updatePassword() : await sendCode() }
                             } label: {
                                 HStack(spacing: 8) {
-                                    if isLoading { ProgressView().tint(WordlyColors.onElectric).scaleEffect(0.85) }
+                                    if isLoading { ProgressView().tint(Cozy.Color.card).scaleEffect(0.85) }
                                     Text(codeSent ? "Đổi mật khẩu" : (isLoading ? "Đang gửi..." : "Gửi mã xác nhận"))
                                         .font(WordlyFonts.body(16, weight: .bold))
                                 }
                                 .frame(maxWidth: .infinity).padding(.vertical, 16)
-                                .background(WordlyColors.electric)
-                                .foregroundStyle(WordlyColors.onElectric)
+                                .background(Cozy.Color.leaf600)
+                                .foregroundStyle(Cozy.Color.card)
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                             }
                             .disabled(isLoading || (codeSent ? code.isEmpty || password.isEmpty : email.isEmpty))
@@ -539,7 +539,7 @@ struct ForgotPasswordView: View {
                                 ResendCodeButton(lastSent: lastSent, isBusy: isLoading) { Task { await sendCode(resend: true) } }
                                 Text("Không thấy email? Xem cả mục Spam/Quảng cáo.")
                                     .font(WordlyFonts.body(12))
-                                    .foregroundStyle(WordlyColors.inkGhost)
+                                    .foregroundStyle(Cozy.Color.inkGhost)
                             }
                         }
                         .padding(.horizontal, 24)
@@ -555,7 +555,7 @@ struct ForgotPasswordView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Đóng") { dismiss() }.foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    Button("Đóng") { dismiss() }.foregroundStyle(Cozy.Color.inkSoft)
                 }
             }
         }
@@ -613,7 +613,7 @@ struct WordlyTextField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.ink(scheme: scheme))
+            Text(label).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.ink)
             // Placeholder tự vẽ — iOS tô placeholder màu xanh link cho
             // keyboardType .emailAddress, .foregroundStyle không override được.
             ZStack(alignment: .leading) {
@@ -624,7 +624,7 @@ struct WordlyTextField: View {
                     .keyboardType(keyboardType)
                     .textInputAutocapitalization(autocap)
                     .autocorrectionDisabled()
-                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.ink)
                     .focused($focused)
             }
             .wordlyInputStyle(focused: focused)
@@ -642,7 +642,7 @@ struct WordlySecureField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.ink(scheme: scheme))
+            Text(label).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.ink)
             HStack {
                 Group {
                     if show { TextField(placeholder, text: $text) }
@@ -651,7 +651,7 @@ struct WordlySecureField: View {
                 .focused($focused)
                 Button { show.toggle() } label: {
                     Image(systemName: show ? "eye.slash" : "eye")
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                 }
             }
             .wordlyInputStyle(focused: focused)

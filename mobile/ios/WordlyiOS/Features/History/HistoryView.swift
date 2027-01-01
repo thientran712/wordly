@@ -36,26 +36,26 @@ struct HistoryView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(WordlyFonts.body(13))
-                        .foregroundStyle(WordlyColors.electric)
+                        .foregroundStyle(Cozy.Color.leaf700)
                     Text("Lịch sử dịch")
                         .font(WordlyFonts.body(14, weight: .bold))
-                        .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.ink)
                     Spacer()
                     if vm.isLoading && vm.groups.isEmpty {
-                        ProgressView().scaleEffect(0.7).tint(WordlyColors.electric)
+                        ProgressView().scaleEffect(0.7).tint(Cozy.Color.leaf700)
                     } else {
                         Text("\(vm.totalCount)")
                             .font(WordlyFonts.body(11, weight: .semibold))
-                            .foregroundStyle(WordlyColors.electric)
+                            .foregroundStyle(Cozy.Color.leaf700)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(WordlyColors.electricSubtle)
+                            .background(Cozy.Color.leaf100)
                             .clipShape(Capsule())
-                            .overlay(Capsule().stroke(WordlyColors.electricBorder, lineWidth: 1))
+                            .overlay(Capsule().stroke(Cozy.Color.leaf600.opacity(0.3), lineWidth: 1))
                     }
                     Image(systemName: "chevron.down")
                         .font(WordlyFonts.body(12, weight: .semibold))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                         .rotationEffect(.degrees(collapsed ? 0 : 180))
                 }
                 .padding(.horizontal, 16)
@@ -64,15 +64,15 @@ struct HistoryView: View {
             .buttonStyle(.plain)
 
             if !collapsed {
-                Divider().foregroundStyle(WordlyColors.divider(scheme: scheme))
+                Divider().foregroundStyle(Cozy.Color.line)
                 entriesList
                 if vm.unsavedCount > 0 { clearButton }
             }
             if vm.undo != nil { undoBar }
         }
-        .background(WordlyColors.cardBG(scheme: scheme))
+        .background(Cozy.Color.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(WordlyColors.cardBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cozy.Color.line2, lineWidth: 1))
         .animation(.easeInOut(duration: 0.2), value: vm.undo)
         .task { await vm.fetchHistory() }
         .onChange(of: reloadToken) { _, _ in Task { await vm.fetchHistory() } }
@@ -91,10 +91,10 @@ struct HistoryView: View {
             Button { confirmClear = true } label: {
                 Label("Xoá lịch sử chưa lưu", systemImage: "trash")
                     .font(WordlyFonts.body(12, weight: .semibold))
-                    .foregroundStyle(WordlyColors.error)
+                    .foregroundStyle(Cozy.Color.coral600)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
-                    .background(WordlyColors.errorSoft)
+                    .background(Cozy.Color.coral100)
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -107,22 +107,22 @@ struct HistoryView: View {
         HStack {
             Text(vm.undo?.label ?? "")
                 .font(WordlyFonts.body(13, weight: .semibold))
-                .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                .foregroundStyle(Cozy.Color.ink)
             Spacer()
             Button { vm.undoLast() } label: {
                 Label("Hoàn tác", systemImage: "arrow.uturn.backward")
                     .font(WordlyFonts.body(13, weight: .bold))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(WordlyColors.electricSubtle)
+                    .background(Cozy.Color.leaf100)
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(WordlyColors.hoverBG)
+        .background(Cozy.Color.bg)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -136,7 +136,7 @@ struct HistoryView: View {
                 ForEach(vm.groups, id: \.day) { group in
                     Section(header: Text(group.dateLabel)
                         .font(WordlyFonts.body(10, weight: .bold))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                         .textCase(.uppercase)
                     ) {
                         ForEach(group.entries) { entry in
@@ -158,7 +158,7 @@ struct HistoryView: View {
                             } else {
                                 Label("Tải thêm", systemImage: "chevron.down")
                                     .font(WordlyFonts.body(13, weight: .semibold))
-                                    .foregroundStyle(WordlyColors.electric)
+                                    .foregroundStyle(Cozy.Color.leaf700)
                             }
                             Spacer()
                         }
@@ -179,11 +179,11 @@ struct HistoryView: View {
                 // Date header
                 Text(group.dateLabel)
                     .font(WordlyFonts.body(10, weight: .bold))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme).opacity(0.6))
+                    .foregroundStyle(Cozy.Color.inkSoft.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
-                    .background(WordlyColors.cardBG(scheme: scheme))
+                    .background(Cozy.Color.card)
 
                 ForEach(group.entries) { entry in
                     HistoryEntryRow(entry: entry, onPick: onPick, onDelete: { vm.delete(id: entry.id) })
@@ -197,7 +197,7 @@ struct HistoryView: View {
                 Button { Task { await vm.loadMore() } } label: {
                     HStack(spacing: 6) {
                         if vm.isLoadingMore {
-                            ProgressView().scaleEffect(0.75).tint(WordlyColors.electric)
+                            ProgressView().scaleEffect(0.75).tint(Cozy.Color.leaf700)
                             Text("Đang tải...")
                         } else {
                             Image(systemName: "chevron.down")
@@ -205,7 +205,7 @@ struct HistoryView: View {
                         }
                     }
                     .font(WordlyFonts.body(12, weight: .semibold))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                 }
@@ -233,29 +233,29 @@ struct HistoryEntryRow: View {
                     HStack(spacing: 6) {
                         Text(entry.sourceText)
                             .font(WordlyFonts.body(14, weight: .semibold))
-                            .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                            .foregroundStyle(Cozy.Color.ink)
                             .lineLimit(2)
                         Text(entry.direction)
                             .font(WordlyFonts.body(9, weight: .bold))
-                            .foregroundStyle(WordlyColors.electric)
+                            .foregroundStyle(Cozy.Color.leaf700)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
-                            .background(WordlyColors.electricSubtle)
+                            .background(Cozy.Color.leaf100)
                             .clipShape(Capsule())
                         if entry.isSaved == true {
                             // Từ đã lưu sẽ được nhắc ôn tập (quiz, widget, thông báo)
                             Label("Đã lưu", systemImage: "bookmark.fill")
                                 .font(WordlyFonts.body(9, weight: .bold))
-                                .foregroundStyle(WordlyColors.duoOrange)
+                                .foregroundStyle(Cozy.Color.honey)
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 2)
-                                .background(WordlyColors.duoOrange.opacity(0.14))
+                                .background(Cozy.Color.honey.opacity(0.14))
                                 .clipShape(Capsule())
                         }
                     }
                     Text(entry.translatedText)
                         .font(WordlyFonts.body(12))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                         .lineLimit(2)
                 }
                 Spacer()
@@ -265,9 +265,9 @@ struct HistoryEntryRow: View {
                     } label: {
                         Image(systemName: "speaker.wave.2")
                             .font(WordlyFonts.body(12))
-                            .foregroundStyle(WordlyColors.electric)
+                            .foregroundStyle(Cozy.Color.leaf700)
                             .frame(width: 28, height: 28)
-                            .background(WordlyColors.electricSubtle)
+                            .background(Cozy.Color.leaf100)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
                     .speakLocked(tts, text: entry.sourceText, lang: entry.speakLang)

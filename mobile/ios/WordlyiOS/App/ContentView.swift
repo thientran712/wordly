@@ -62,16 +62,16 @@ struct ContentView: View {
 struct SplashView: View {
     var body: some View {
         ZStack {
-            Color(WordlyColors.background).ignoresSafeArea()
+            Color(Cozy.Color.bg).ignoresSafeArea()
             VStack(spacing: 16) {
                 // Logo đặt thẳng, không khung gradient → nền xanh liền một màu
                 WordlyLogo(size: 88)
-                    .shadow(color: WordlyColors.logoGreen.opacity(0.35), radius: 16, y: 6)
+                    .shadow(color: Cozy.Color.leaf.opacity(0.35), radius: 16, y: 6)
                 Text("Wordly")
                     .font(WordlyFonts.display(40))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                 ProgressView()
-                    .tint(WordlyColors.electric)
+                    .tint(Cozy.Color.leaf700)
                     .padding(.top, 8)
             }
         }

@@ -42,8 +42,8 @@ struct LoadingStateView: View {
     var label: String = "Đang tải…"
     var body: some View {
         VStack(spacing: 12) {
-            ProgressView().tint(WordlyColors.electric)
-            Text(label).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(WordlyColors.inkSoft)
+            ProgressView().tint(Cozy.Color.leaf700)
+            Text(label).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(Cozy.Color.inkSoft)
         }
         .frame(maxWidth: .infinity, minHeight: 160)
     }
@@ -55,10 +55,10 @@ struct ErrorStateView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            IconTile(systemImage: "wifi.exclamationmark", color: WordlyColors.error, size: 48)
+            IconTile(systemImage: "wifi.exclamationmark", color: Cozy.Color.coral600, size: 48)
             Text(message)
                 .font(WordlyFonts.body(14, weight: .medium))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             if let retry {
                 Button("Thử lại", action: retry)
@@ -79,15 +79,15 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            IconTile(systemImage: systemImage, color: WordlyColors.electric, size: 56)
+            IconTile(systemImage: systemImage, color: Cozy.Color.leaf600, size: 56)
             Text(title)
                 .font(WordlyFonts.body(16, weight: .bold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             if let message {
                 Text(message)
                     .font(WordlyFonts.body(13))
-                    .foregroundStyle(WordlyColors.inkSoft)
+                    .foregroundStyle(Cozy.Color.inkSoft)
                     .multilineTextAlignment(.center)
             }
             if let actionTitle, let action {
@@ -104,7 +104,7 @@ struct EmptyStateView: View {
 // MARK: - Khối dựng giao diện
 struct IconTile: View {
     let systemImage: String
-    var color: Color = WordlyColors.electric
+    var color: Color = Cozy.Color.leaf600
     var size: CGFloat = 40
 
     var body: some View {
@@ -126,12 +126,12 @@ struct SectionHeader: View {
         HStack {
             Text(title)
                 .font(WordlyFonts.body(17, weight: .bold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
             Spacer()
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .font(WordlyFonts.body(13, weight: .semibold))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
             }
         }
     }
@@ -142,18 +142,18 @@ struct ActionCard: View {
     let title: String
     let subtitle: String
     let systemImage: String
-    var color: Color = WordlyColors.electric
+    var color: Color = Cozy.Color.leaf600
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             IconTile(systemImage: systemImage, color: color, size: 40)
             Text(title)
                 .font(WordlyFonts.body(15, weight: .bold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
                 .lineLimit(1)
             Text(subtitle)
                 .font(WordlyFonts.body(12))
-                .foregroundStyle(WordlyColors.inkSoft)
+                .foregroundStyle(Cozy.Color.inkSoft)
                 .lineLimit(2, reservesSpace: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,10 +174,10 @@ struct FilterChip: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(isSelected ? WordlyColors.electric : WordlyColors.surfaceElevated)
-                .foregroundStyle(isSelected ? WordlyColors.onElectric : WordlyColors.inkSoft)
+                .background(isSelected ? Cozy.Color.leaf600 : Cozy.Color.card)
+                .foregroundStyle(isSelected ? Cozy.Color.card : Cozy.Color.inkSoft)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.clear : WordlyColors.cardBorder, lineWidth: 1))
+                .overlay(Capsule().stroke(isSelected ? Color.clear : Cozy.Color.line2, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -205,7 +205,7 @@ struct ChipBar<Option: Hashable>: View {
 
 struct Badge: View {
     let text: String
-    var color: Color = WordlyColors.electric
+    var color: Color = Cozy.Color.leaf600
 
     var body: some View {
         Text(text)
@@ -221,11 +221,11 @@ struct Badge: View {
 struct ProgressRing: View {
     let progress: Double          // 0…1
     var lineWidth: CGFloat = 10
-    var color: Color = WordlyColors.electric
+    var color: Color = Cozy.Color.leaf600
 
     var body: some View {
         ZStack {
-            Circle().stroke(WordlyColors.divider, lineWidth: lineWidth)
+            Circle().stroke(Cozy.Color.line, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -239,20 +239,20 @@ struct ProgressRing: View {
 struct ToastView: View {
     let message: String
     var systemImage: String = "checkmark.circle.fill"
-    var color: Color = WordlyColors.electric
+    var color: Color = Cozy.Color.leaf600
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: systemImage).foregroundStyle(color)
             Text(message)
                 .font(WordlyFonts.body(14, weight: .semibold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .background(WordlyColors.cardBG)
+        .background(Cozy.Color.card)
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(WordlyColors.cardBorder, lineWidth: 1))
+        .overlay(Capsule().stroke(Cozy.Color.line2, lineWidth: 1))
         .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 }
@@ -263,7 +263,7 @@ extension View {
     /// khác để làm toast lỗi (vd. ảnh quá lớn, lỗi mic) thay cho hiện chữ đỏ
     /// cố định dưới màn hình.
     func toast(_ message: Binding<String?>, systemImage: String = "checkmark.circle.fill",
-               color: Color = WordlyColors.electric, duration: Double = 2.5) -> some View {
+               color: Color = Cozy.Color.leaf600, duration: Double = 2.5) -> some View {
         overlay(alignment: .bottom) {
             if let text = message.wrappedValue {
                 ToastView(message: text, systemImage: systemImage, color: color)

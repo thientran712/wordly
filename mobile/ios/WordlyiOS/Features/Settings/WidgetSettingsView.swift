@@ -173,7 +173,7 @@ struct WidgetSettingsView: View {
             // ── Áp dụng cho cả 2 widget ──
             Section {
                 Toggle("Hiện nghĩa tiếng Việt", isOn: $vm.settings.showMeaning)
-                    .tint(WordlyColors.electric)
+                    .tint(Cozy.Color.leaf700)
                 Picker("Căn chữ", selection: $vm.settings.textAlign) {
                     Text("Trái").tag(WidgetSettings.TextAlign.leading)
                     Text("Giữa").tag(WidgetSettings.TextAlign.center)
@@ -183,7 +183,7 @@ struct WidgetSettingsView: View {
             } header: {
                 VStack(alignment: .leading, spacing: 10) {
                     // Một kiểu đầu mục cho cả app (HubHeader) — trước là chữ xanh in hoa riêng (G3)
-                    HubHeader("Áp dụng cho cả 2 widget", systemImage: "square.on.square", tint: WordlyColors.ink)
+                    HubHeader("Áp dụng cho cả 2 widget", systemImage: "square.on.square", tint: Cozy.Color.ink)
                         .accessibilityIdentifier("sharedSettingsHeader")
                     HubHeader("Chữ", systemImage: "textformat")
                 }
@@ -199,7 +199,7 @@ struct WidgetSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Hiện cả ngày", isOn: Binding(get: { vm.allDay }, set: { vm.setAllDay($0) }))
-                    .tint(WordlyColors.electric)
+                    .tint(Cozy.Color.leaf700)
                 if !vm.allDay {
                     DatePicker("Bắt đầu", selection: Binding(
                         get: { WidgetSettingsViewModel.date(minutes: vm.settings.activeStartMinutes) },
@@ -221,7 +221,7 @@ struct WidgetSettingsView: View {
                     HStack {
                         Label("Nguồn từ", systemImage: "books.vertical")
                         Spacer()
-                        Text(source.summary).foregroundStyle(WordlyColors.inkSoft).lineLimit(1)
+                        Text(source.summary).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
                     }
                 }
             } footer: {
@@ -321,8 +321,8 @@ struct WidgetSettingsView: View {
                     .accessibilityHidden(true)
             }
             HStack(alignment: .top, spacing: 8) {
-                Text("\(n)").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(WordlyColors.onElectric)
-                    .frame(width: 22, height: 22).background(WordlyColors.electric).clipShape(Circle())
+                Text("\(n)").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(Cozy.Color.card)
+                    .frame(width: 22, height: 22).background(Cozy.Color.leaf600).clipShape(Circle())
                 Text(text).font(WordlyFonts.body(13)).fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -30,7 +30,7 @@ struct WordSourceView: View {
                         Label("Chọn từ ghim", systemImage: "pin.fill")
                         Spacer()
                         Text("\(store.settings.validPinCount(savedIds: store.savedIds))/\(WordSourceSettings.maxPins)")
-                            .foregroundStyle(WordlyColors.inkSoft)
+                            .foregroundStyle(Cozy.Color.inkSoft)
                     }
                 }
                 .accessibilityIdentifier("pinnedEntry")
@@ -38,11 +38,11 @@ struct WordSourceView: View {
                                      set: { on in store.update { $0.pinnedOnly = on } })) {
                     Text("Chỉ dùng từ ghim")
                 }
-                .tint(WordlyColors.electric)
+                .tint(Cozy.Color.leaf700)
                 .accessibilityIdentifier("pinnedOnly")
                 if store.settings.pinnedOnly && store.settings.validPinCount(savedIds: store.savedIds) == 0 {
                     Text("Chưa có từ ghim nào — đang dùng nguồn từ ở trên.")
-                        .font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.duoOrange)
+                        .font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.honey)
                 }
             } header: {
                 Text("Từ ghim")
@@ -62,12 +62,12 @@ struct WordSourceView: View {
                               isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(WordlyColors.ink)
+                Text(title).foregroundStyle(Cozy.Color.ink)
                 Text(locked ? "Đang là nguồn duy nhất nên luôn bật" : detail)
-                    .font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft)
+                    .font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
             }
         }
-        .tint(WordlyColors.electric)
+        .tint(Cozy.Color.leaf700)
         .disabled(locked)
         .accessibilityIdentifier(id)
     }
@@ -90,7 +90,7 @@ struct PinnedWordsView: View {
     var body: some View {
         List {
             if store.savedWords.isEmpty {
-                Text("Lưu từ khi dịch để ghim").foregroundStyle(WordlyColors.inkSoft)
+                Text("Lưu từ khi dịch để ghim").foregroundStyle(Cozy.Color.inkSoft)
             } else {
                 Section {
                     ForEach(words) { w in
@@ -103,12 +103,12 @@ struct PinnedWordsView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(w.word).font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(WordlyColors.ink)
-                                    Text(w.meaning).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft).lineLimit(1)
+                                    Text(w.word).font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.ink)
+                                    Text(w.meaning).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
                                 }
                                 Spacer()
                                 Image(systemName: on ? "pin.fill" : "pin")
-                                    .foregroundStyle(on ? WordlyColors.electric : WordlyColors.inkSoft)
+                                    .foregroundStyle(on ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
                             }
                             .contentShape(Rectangle())
                         }
@@ -127,7 +127,7 @@ struct PinnedWordsView: View {
         .screenBackground()
         .navigationTitle("Từ ghim")
         .navigationBarTitleDisplayMode(.inline)
-        .toast($toast, systemImage: "exclamationmark.circle.fill", color: WordlyColors.duoOrange)
+        .toast($toast, systemImage: "exclamationmark.circle.fill", color: Cozy.Color.honey)
     }
 }
 
@@ -148,9 +148,9 @@ struct QuickPinButton: View {
         } label: {
             Label(on ? "Đã ghim" : "Ghim", systemImage: on ? "pin.fill" : "pin")
                 .font(WordlyFonts.body(13, weight: .bold))
-                .foregroundStyle(on ? WordlyColors.onElectric : WordlyColors.electric)
+                .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.leaf600)
                 .padding(.horizontal, 12).frame(height: 34)
-                .background(on ? WordlyColors.electric : WordlyColors.electricSubtle)
+                .background(on ? Cozy.Color.leaf600 : Cozy.Color.leaf100)
                 .clipShape(Capsule())
         }
         .accessibilityIdentifier("quickPin")

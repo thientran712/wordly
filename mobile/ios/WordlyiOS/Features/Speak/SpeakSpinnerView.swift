@@ -125,13 +125,13 @@ struct SpeakSpinnerView: View {
 
                 Text(vm.mode.subtitle)
                     .font(WordlyFonts.body(13))
-                    .foregroundStyle(WordlyColors.inkSoft)
+                    .foregroundStyle(Cozy.Color.inkSoft)
                     .padding(.horizontal, 16)
 
                 categoryChips
                 reel
                 if let error = vm.loadError {
-                    Text(error).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.error).padding(.horizontal, 16)
+                    Text(error).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600).padding(.horizontal, 16)
                 }
                 historySection
             }
@@ -165,17 +165,17 @@ struct SpeakSpinnerView: View {
         VStack(spacing: 18) {
             ZStack {
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(LinearGradient(colors: [WordlyColors.electric.opacity(0.18), WordlyColors.duoBlue.opacity(0.12)],
+                    .fill(LinearGradient(colors: [Cozy.Color.leaf600.opacity(0.18), Cozy.Color.sky600.opacity(0.12)],
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
                 RoundedRectangle(cornerRadius: 20)
-                    .stroke(vm.landed != nil ? WordlyColors.electric : WordlyColors.cardBorder, lineWidth: vm.landed != nil ? 2 : 1)
+                    .stroke(vm.landed != nil ? Cozy.Color.leaf600 : Cozy.Color.line2, lineWidth: vm.landed != nil ? 2 : 1)
                 VStack(spacing: 10) {
                     if let landed = vm.landed, let cat = vm.mode.categories.first(where: { $0.code == landed.category }) {
                         Badge(text: cat.label)
                     }
                     Text(vm.reelText)
                         .font(WordlyFonts.body(vm.landed != nil ? 19 : 17, weight: .bold))
-                        .foregroundStyle(vm.isSpinning ? WordlyColors.inkSoft : WordlyColors.ink)
+                        .foregroundStyle(vm.isSpinning ? Cozy.Color.inkSoft : Cozy.Color.ink)
                         .multilineTextAlignment(.center)
                         .contentTransition(.numericText())
                         .animation(.easeOut(duration: 0.12), value: vm.reelText)
@@ -210,19 +210,19 @@ struct SpeakSpinnerView: View {
             if vm.history.isEmpty {
                 Text("Câu đã quay sẽ hiện ở đây và không xuất hiện lại cho tới khi bạn xoá.")
                     .font(WordlyFonts.body(13))
-                    .foregroundStyle(WordlyColors.inkSoft)
+                    .foregroundStyle(Cozy.Color.inkSoft)
             } else {
                 VStack(spacing: 0) {
                     ForEach(vm.history) { item in
                         HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(WordlyColors.electric)
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Cozy.Color.leaf700)
                             Text(item.label ?? "Câu #\(item.id)")
                                 .font(WordlyFonts.body(14))
-                                .foregroundStyle(WordlyColors.ink)
+                                .foregroundStyle(Cozy.Color.ink)
                             Spacer()
                             Button { withAnimation { vm.removeFromHistory(item) } } label: {
                                 Image(systemName: "arrow.uturn.backward.circle")
-                                    .foregroundStyle(WordlyColors.inkSoft)
+                                    .foregroundStyle(Cozy.Color.inkSoft)
                             }
                             .accessibilityLabel("Đưa lại vào vòng quay")
                         }
@@ -267,7 +267,7 @@ struct SpeakTimerSheet: View {
                 if let item {
                     Text(item.text)
                         .font(WordlyFonts.body(17, weight: .bold))
-                        .foregroundStyle(WordlyColors.ink)
+                        .foregroundStyle(Cozy.Color.ink)
                         .multilineTextAlignment(.center)
                 }
                 clock
@@ -292,15 +292,15 @@ struct SpeakTimerSheet: View {
     private var clock: some View {
         ZStack {
             ProgressRing(progress: timer.progress, lineWidth: 14,
-                         color: timer.remaining <= 10 && timer.running ? WordlyColors.error : WordlyColors.electric)
+                         color: timer.remaining <= 10 && timer.running ? Cozy.Color.coral600 : Cozy.Color.leaf600)
             VStack(spacing: 4) {
                 Text(String(format: "%d:%02d", timer.remaining / 60, timer.remaining % 60))
                     .font(WordlyFonts.display(44))
-                    .foregroundStyle(WordlyColors.ink)
+                    .foregroundStyle(Cozy.Color.ink)
                     .monospacedDigit()
                 Text(timer.finished ? "Hết giờ! 🎉" : timer.running ? "Đang nói…" : "Sẵn sàng")
                     .font(WordlyFonts.body(13, weight: .bold))
-                    .foregroundStyle(timer.running ? WordlyColors.electric : WordlyColors.inkSoft)
+                    .foregroundStyle(timer.running ? Cozy.Color.leaf600 : Cozy.Color.inkSoft)
             }
         }
         .frame(width: 220, height: 220)
@@ -315,11 +315,11 @@ struct SpeakTimerSheet: View {
             } label: {
                 Image(systemName: timer.running ? "pause.fill" : "play.fill")
                     .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(WordlyColors.onElectric)
+                    .foregroundStyle(Cozy.Color.card)
                     .frame(width: 72, height: 72)
-                    .background(WordlyColors.electric)
+                    .background(Cozy.Color.leaf600)
                     .clipShape(Circle())
-                    .shadow(color: WordlyColors.electric.opacity(0.35), radius: 10, y: 4)
+                    .shadow(color: Cozy.Color.leaf600.opacity(0.35), radius: 10, y: 4)
             }
             .accessibilityLabel(timer.running ? "Tạm dừng" : "Bắt đầu")
             roundButton("plus", label: "Thêm 15 giây") { timer.adjust(by: 15) }
@@ -332,9 +332,9 @@ struct SpeakTimerSheet: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
                 .frame(width: 48, height: 48)
-                .background(WordlyColors.hoverBG)
+                .background(Cozy.Color.bg)
                 .clipShape(Circle())
         }
         .accessibilityLabel(label)
@@ -349,17 +349,17 @@ struct SpeakTimerSheet: View {
             ForEach(vocab) { w in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(w.word).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(WordlyColors.ink)
-                        if let ipa = w.ipa { Text(ipa).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft) }
+                        Text(w.word).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                        if let ipa = w.ipa { Text(ipa).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft) }
                         Spacer()
                         Button { tts.toggle(w.word) } label: {
-                            Image(systemName: "speaker.wave.2.fill").foregroundStyle(WordlyColors.electric)
+                            Image(systemName: "speaker.wave.2.fill").foregroundStyle(Cozy.Color.leaf700)
                         }
                         .speakLocked(tts, text: w.word, lang: "en")
                         .accessibilityLabel("Phát âm")
                     }
-                    if let vi = w.meaningVi { Text(vi).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(WordlyColors.grass) }
-                    Text("“\(w.example)”").font(WordlyFonts.body(13).italic()).foregroundStyle(WordlyColors.inkSoft)
+                    if let vi = w.meaningVi { Text(vi).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(Cozy.Color.leaf700) }
+                    Text("“\(w.example)”").font(WordlyFonts.body(13).italic()).foregroundStyle(Cozy.Color.inkSoft)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .wordlyCard(padding: 14)
@@ -377,11 +377,11 @@ struct SpeakTimerSheet: View {
                         withAnimation(.snappy) { openFramework = openFramework == fw.id ? nil : fw.id }
                     } label: {
                         HStack {
-                            Text(fw.label).font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                            Text(fw.label).font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                             if fw.id == recommended { Badge(text: "Gợi ý") }
                             Spacer()
                             Image(systemName: openFramework == fw.id ? "chevron.up" : "chevron.down")
-                                .foregroundStyle(WordlyColors.inkSoft)
+                                .foregroundStyle(Cozy.Color.inkSoft)
                         }
                     }
                     .buttonStyle(.plain)
@@ -389,15 +389,15 @@ struct SpeakTimerSheet: View {
                         ForEach(Array(fw.steps.enumerated()), id: \.offset) { i, step in
                             HStack(alignment: .top, spacing: 8) {
                                 Text("\(i + 1)").font(WordlyFonts.body(11, weight: .bold))
-                                    .foregroundStyle(WordlyColors.onElectric)
-                                    .frame(width: 18, height: 18).background(WordlyColors.electric).clipShape(Circle())
-                                Text(step).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.ink)
+                                    .foregroundStyle(Cozy.Color.card)
+                                    .frame(width: 18, height: 18).background(Cozy.Color.leaf600).clipShape(Circle())
+                                Text(step).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.ink)
                             }
                         }
                     }
                 }
                 .wordlyCard(padding: 14)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(fw.id == recommended ? WordlyColors.electric : .clear, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(fw.id == recommended ? Cozy.Color.leaf600 : .clear, lineWidth: 1.5))
             }
         }
     }

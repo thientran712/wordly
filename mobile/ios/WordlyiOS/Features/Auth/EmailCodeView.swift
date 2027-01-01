@@ -13,7 +13,7 @@ struct ResendCodeButton: View {
             let wait = AuthFlow.secondsUntilResend(lastSent: lastSent, now: context.date)
             Button(wait > 0 ? "Gửi lại mã sau \(wait)s" : "Gửi lại mã", action: action)
                 .font(WordlyFonts.body(14, weight: .semibold))
-                .foregroundStyle(wait > 0 ? WordlyColors.inkGhost : WordlyColors.electric)
+                .foregroundStyle(wait > 0 ? Cozy.Color.inkGhost : Cozy.Color.leaf600)
                 .monospacedDigit()
                 .disabled(wait > 0 || isBusy)
         }
@@ -51,18 +51,18 @@ struct SignupCodeView: View {
             VStack(spacing: 20) {
                 Image(systemName: "envelope.badge.fill")
                     .font(.system(size: 48, weight: .semibold))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                     .padding(.top, 24)
                 Text("Xác nhận email")
                     .font(WordlyFonts.display(28))
-                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.ink)
                 Text("Nhập mã 6 số đã gửi tới\n\(email)")
                     .font(WordlyFonts.body(14, weight: .medium))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.inkSoft)
                     .multilineTextAlignment(.center)
                 Text(AuthFlow.codeValidityNote)
                     .font(WordlyFonts.body(12))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.inkSoft)
                     .multilineTextAlignment(.center)
 
                 VStack(spacing: 14) {
@@ -70,13 +70,13 @@ struct SignupCodeView: View {
 
                     if let message = errorBanner.message {
                         Text(message).font(WordlyFonts.body(13, weight: .medium))
-                            .foregroundStyle(WordlyColors.error)
+                            .foregroundStyle(Cozy.Color.coral600)
                             .multilineTextAlignment(.center)
                             .transition(.opacity)
                     }
                     if let info {
                         Text(info).font(WordlyFonts.body(13, weight: .medium))
-                            .foregroundStyle(WordlyColors.electric)
+                            .foregroundStyle(Cozy.Color.leaf700)
                             .multilineTextAlignment(.center)
                     }
 
@@ -84,12 +84,12 @@ struct SignupCodeView: View {
                         Task { await verify() }
                     } label: {
                         HStack(spacing: 8) {
-                            if isLoading { ProgressView().tint(WordlyColors.onElectric).scaleEffect(0.85) }
+                            if isLoading { ProgressView().tint(Cozy.Color.card).scaleEffect(0.85) }
                             Text("Xác nhận").font(WordlyFonts.body(16, weight: .bold))
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 16)
-                        .background(WordlyColors.electric)
-                        .foregroundStyle(WordlyColors.onElectric)
+                        .background(Cozy.Color.leaf600)
+                        .foregroundStyle(Cozy.Color.card)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                     .disabled(isLoading || code.count < 6)
@@ -99,14 +99,14 @@ struct SignupCodeView: View {
 
                     Text("Không thấy email? Xem cả mục Spam/Quảng cáo.")
                         .font(WordlyFonts.body(12))
-                        .foregroundStyle(WordlyColors.inkGhost)
+                        .foregroundStyle(Cozy.Color.inkGhost)
 
                     Button("Dùng email khác") {
                         authManager.forgetPendingSignup()
                         onUseAnotherEmail()
                     }
                     .font(WordlyFonts.body(13, weight: .semibold))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.inkSoft)
                 }
                 .padding(.horizontal, 24)
             }

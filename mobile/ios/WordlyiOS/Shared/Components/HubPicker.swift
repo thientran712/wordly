@@ -21,12 +21,12 @@ struct HubPicker<Option: Hashable>: View {
                         Text(title(option)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .font(WordlyFonts.body(14, weight: .bold))
-                    .foregroundStyle(on ? WordlyColors.onElectric : WordlyColors.inkSoft)
+                    .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.inkSoft)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background {
                         if on {
-                            Capsule().fill(WordlyColors.electric)
+                            Capsule().fill(Cozy.Color.leaf600)
                                 .matchedGeometryEffect(id: "pill", in: ns)
                         }
                     }
@@ -36,9 +36,9 @@ struct HubPicker<Option: Hashable>: View {
             }
         }
         .padding(4)
-        .background(WordlyColors.hoverBG)
+        .background(Cozy.Color.bg)
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(WordlyColors.cardBorder, lineWidth: 1))
+        .overlay(Capsule().stroke(Cozy.Color.line2, lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 8)

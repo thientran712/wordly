@@ -20,7 +20,7 @@ struct PushSettingsView: View {
     var body: some View {
         Form {
             if !available {
-                Section { Text("Bản cài này chưa hỗ trợ thông báo.").foregroundStyle(WordlyColors.inkSoft) }
+                Section { Text("Bản cài này chưa hỗ trợ thông báo.").foregroundStyle(Cozy.Color.inkSoft) }
             } else {
                 if status == .denied {
                     Section {
@@ -28,7 +28,7 @@ struct PushSettingsView: View {
                         Button("Mở Cài đặt") {
                             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                         }
-                        .foregroundStyle(WordlyColors.electric)
+                        .foregroundStyle(Cozy.Color.leaf700)
                     }
                 }
                 switch vm.state {
@@ -51,7 +51,7 @@ struct PushSettingsView: View {
                             HStack {
                                 Label("Nguồn từ", systemImage: "books.vertical")
                                 Spacer()
-                                Text(source.summary).foregroundStyle(WordlyColors.inkSoft).lineLimit(1)
+                                Text(source.summary).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
                             }
                         }
                     } footer: {

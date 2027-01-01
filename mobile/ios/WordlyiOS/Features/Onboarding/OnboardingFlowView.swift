@@ -22,7 +22,7 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         ZStack {
-            WordlyColors.background.ignoresSafeArea()
+            Cozy.Color.bg.ignoresSafeArea()
             VStack(spacing: 0) {
                 progress.padding(.horizontal, 24).padding(.top, 12)
 
@@ -35,12 +35,12 @@ struct OnboardingFlowView: View {
                                 .frame(height: 300)
                             Text(pages[i].title)
                                 .font(WordlyFonts.display(26))
-                                .foregroundStyle(WordlyColors.ink)
+                                .foregroundStyle(Cozy.Color.ink)
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.8)
                             Text(pages[i].text)
                                 .font(WordlyFonts.body(16))
-                                .foregroundStyle(WordlyColors.inkSoft)
+                                .foregroundStyle(Cozy.Color.inkSoft)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)
@@ -65,7 +65,7 @@ struct OnboardingFlowView: View {
         HStack(spacing: 6) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
-                    .fill(i <= page ? WordlyColors.electric : WordlyColors.inkSoft.opacity(0.25))
+                    .fill(i <= page ? Cozy.Color.leaf600 : Cozy.Color.inkSoft.opacity(0.25))
                     .frame(height: 5)
             }
         }
@@ -86,8 +86,8 @@ struct OnboardingFlowView: View {
                     Text("Tôi đã có tài khoản")
                         .font(WordlyFonts.body(16, weight: .bold))
                         .frame(maxWidth: .infinity).padding(.vertical, 15)
-                        .foregroundStyle(WordlyColors.ink)
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(WordlyColors.inkSoft.opacity(0.4), lineWidth: 1.5))
+                        .foregroundStyle(Cozy.Color.ink)
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cozy.Color.inkSoft.opacity(0.4), lineWidth: 1.5))
                 }
                 .accessibilityIdentifier("onboardingLogin")
             }
@@ -99,7 +99,7 @@ struct OnboardingFlowView: View {
             Text(title)
                 .font(WordlyFonts.body(16, weight: .bold))
                 .frame(maxWidth: .infinity).padding(.vertical, 16)
-                .background(WordlyColors.electric).foregroundStyle(WordlyColors.onElectric)
+                .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
         }
     }
@@ -150,26 +150,26 @@ private struct TranslateDemo: View {
     var body: some View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("English").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                Text("English").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                 Text(step == 0 ? "resil|" : "resilient")
-                    .font(WordlyFonts.body(24, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                    .font(WordlyFonts.body(24, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                 Divider()
-                Text("Tiếng Việt").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                Text("Tiếng Việt").font(WordlyFonts.body(12, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                 Text(step == 0 ? "…" : "kiên cường, mau phục hồi")
-                    .font(WordlyFonts.body(18, weight: .semibold)).foregroundStyle(WordlyColors.electric)
+                    .font(WordlyFonts.body(18, weight: .semibold)).foregroundStyle(Cozy.Color.leaf700)
                 HStack {
                     Spacer()
                     Label(step == 2 ? "Đã lưu" : "Lưu", systemImage: step == 2 ? "bookmark.fill" : "bookmark")
                         .font(WordlyFonts.body(14, weight: .bold))
                         .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(step == 2 ? WordlyColors.electric : WordlyColors.electricSubtle)
-                        .foregroundStyle(step == 2 ? WordlyColors.onElectric : WordlyColors.electric)
+                        .background(step == 2 ? Cozy.Color.leaf600 : Cozy.Color.leaf100)
+                        .foregroundStyle(step == 2 ? Cozy.Color.card : Cozy.Color.leaf600)
                         .clipShape(Capsule())
                         .scaleEffect(step == 2 ? 1.08 : 1)
                 }
             }
             .padding(18)
-            .background(WordlyColors.surfaceElevated)
+            .background(Cozy.Color.card)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
             HStack(spacing: 10) {
@@ -187,7 +187,7 @@ private struct TranslateDemo: View {
     private func chip(_ icon: String, _ text: String) -> some View {
         Label(text, systemImage: icon)
             .font(WordlyFonts.body(13, weight: .semibold))
-            .foregroundStyle(WordlyColors.inkSoft)
+            .foregroundStyle(Cozy.Color.inkSoft)
     }
 }
 
@@ -265,7 +265,7 @@ private struct ReminderDemo: View {
                 Label("Ghim từ khó — gặp nhiều gấp đôi", systemImage: "pin.fill")
                     .font(WordlyFonts.body(14, weight: .bold))
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(WordlyColors.electricSubtle).foregroundStyle(WordlyColors.electric)
+                    .background(Cozy.Color.leaf100).foregroundStyle(Cozy.Color.leaf700)
                     .clipShape(Capsule())
                     .padding(.top, 6)
                     .transition(.scale.combined(with: .opacity))
@@ -284,11 +284,11 @@ private struct ReminderDemo: View {
             WordlyLogo(size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text("Wordly").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                    Text("Wordly").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                     Spacer()
-                    Text(time).font(WordlyFonts.body(11)).foregroundStyle(WordlyColors.inkSoft)
+                    Text(time).font(WordlyFonts.body(11)).foregroundStyle(Cozy.Color.inkSoft)
                 }
-                Text(text).font(WordlyFonts.body(14)).foregroundStyle(WordlyColors.ink)
+                Text(text).font(WordlyFonts.body(14)).foregroundStyle(Cozy.Color.ink)
             }
         }
         .padding(12)
@@ -306,7 +306,7 @@ private struct QuizDemo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("“resilient” nghĩa là gì?")
-                .font(WordlyFonts.body(18, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                .font(WordlyFonts.body(18, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                 .padding(.bottom, 4)
             ForEach(options, id: \.self) { o in
                 let correct = o == "kiên cường" && step == 1
@@ -316,13 +316,13 @@ private struct QuizDemo: View {
                     if correct { Image(systemName: "checkmark.circle.fill") }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 11)
-                .background(correct ? WordlyColors.electric : WordlyColors.surfaceElevated)
-                .foregroundStyle(correct ? WordlyColors.onElectric : WordlyColors.ink)
+                .background(correct ? Cozy.Color.leaf600 : Cozy.Color.card)
+                .foregroundStyle(correct ? Cozy.Color.card : Cozy.Color.ink)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
         .padding(18)
-        .background(WordlyColors.surfaceElevated.opacity(0.6))
+        .background(Cozy.Color.card.opacity(0.6))
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .frame(maxWidth: 340)
         .demoTicker(active: active, steps: 2, interval: 1.4, step: $step)

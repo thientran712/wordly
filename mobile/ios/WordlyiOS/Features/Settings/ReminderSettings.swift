@@ -123,15 +123,15 @@ struct HalfHourPicker: View {
             showing = true
         } label: {
             HStack {
-                Text("Gửi lúc").foregroundStyle(WordlyColors.ink)
+                Text("Gửi lúc").foregroundStyle(Cozy.Color.ink)
                 Spacer()
                 Text(current)
                     .font(WordlyFonts.body(15, weight: .semibold))
                     .monospacedDigit()
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(WordlyColors.electricSubtle, in: Capsule())
+                    .background(Cozy.Color.leaf100, in: Capsule())
             }
             .contentShape(Rectangle())
         }
@@ -141,16 +141,16 @@ struct HalfHourPicker: View {
             VStack(spacing: 0) {
                 HStack {
                     Button("Huỷ") { showing = false }
-                        .foregroundStyle(WordlyColors.inkSoft)
+                        .foregroundStyle(Cozy.Color.inkSoft)
                     Spacer()
-                    Text("Chọn giờ gửi").font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                    Text("Chọn giờ gửi").font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                     Spacer()
                     Button("Xong") {
                         showing = false
                         if draft != current { onPick(draft) }
                     }
                     .font(WordlyFonts.body(16, weight: .bold))
-                    .foregroundStyle(WordlyColors.electric)
+                    .foregroundStyle(Cozy.Color.leaf700)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -171,14 +171,14 @@ struct HalfHourPicker: View {
                     } label: {
                         Label("Xoá khung giờ này", systemImage: "trash")
                             .font(WordlyFonts.body(15, weight: .semibold))
-                            .foregroundStyle(WordlyColors.error)
+                            .foregroundStyle(Cozy.Color.coral600)
                     }
                     .padding(.bottom, 12)
                 }
             }
             .presentationDetents([.height(onDelete == nil ? 290 : 340)])
             .presentationDragIndicator(.visible)
-            .presentationBackground(WordlyColors.surfaceElevated)
+            .presentationBackground(Cozy.Color.card)
         }
     }
 }
@@ -212,20 +212,20 @@ struct ReminderSettingsForm: View {
                     Text(toggleTitle).font(WordlyFonts.body(15, weight: .semibold))
                     if let next = ReminderScheduleLogic.nextSend(vm.prefs, slots: vm.slots.map(\.sendTime), now: Date()) {
                         Text("Lần tới: \(ReminderScheduleLogic.nextSendLabel(next, now: Date()))")
-                            .font(WordlyFonts.body(12, weight: .semibold)).foregroundStyle(WordlyColors.electric)
+                            .font(WordlyFonts.body(12, weight: .semibold)).foregroundStyle(Cozy.Color.leaf700)
                     } else {
-                        Text(toggleSubtitle).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft)
+                        Text(toggleSubtitle).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft)
                     }
                 }
             }
-            .tint(WordlyColors.electric)
+            .tint(Cozy.Color.leaf700)
         }
 
         if vm.prefs.enabled {
             Section {
                 ForEach(vm.slots) { slot in
                     HStack {
-                        Image(systemName: "clock.fill").foregroundStyle(WordlyColors.electric)
+                        Image(systemName: "clock.fill").foregroundStyle(Cozy.Color.leaf700)
                         HalfHourPicker(
                             selection: slot.sendTime,
                             options: ReminderScheduleLogic.options(
@@ -252,7 +252,7 @@ struct ReminderSettingsForm: View {
                         Button { Task { await vm.addSlot() } } label: {
                             Label("Thêm khung giờ", systemImage: "plus.circle.fill")
                         }
-                        .foregroundStyle(WordlyColors.electric)
+                        .foregroundStyle(Cozy.Color.leaf700)
                     } else {
                         // Khoe: vẫn thấy nút, chạm → paywall
                         Button { pro.present(.limit(.pushSlots, slotLimit)) } label: {
@@ -262,7 +262,7 @@ struct ReminderSettingsForm: View {
                                 ProBadge(locked: true)
                             }
                         }
-                        .foregroundStyle(WordlyColors.electric)
+                        .foregroundStyle(Cozy.Color.leaf700)
                         .accessibilityIdentifier("addSlot.locked")
                     }
                 }
@@ -290,8 +290,8 @@ struct ReminderSettingsForm: View {
                                 Text(day.label)
                                     .font(WordlyFonts.body(13, weight: .bold))
                                     .frame(maxWidth: .infinity, minHeight: 36)
-                                    .background(on ? WordlyColors.electric : WordlyColors.hoverBG)
-                                    .foregroundStyle(on ? WordlyColors.onElectric : WordlyColors.inkSoft)
+                                    .background(on ? Cozy.Color.leaf600 : Cozy.Color.bg)
+                                    .foregroundStyle(on ? Cozy.Color.card : Cozy.Color.inkSoft)
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
                             .buttonStyle(.plain)
@@ -302,7 +302,7 @@ struct ReminderSettingsForm: View {
         }
 
         if let e = vm.error {
-            Section { Text(e).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.error) }
+            Section { Text(e).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.coral600) }
         }
     }
 }

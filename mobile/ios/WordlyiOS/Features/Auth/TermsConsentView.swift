@@ -83,7 +83,7 @@ struct TermsConsentView: View {
 
     var body: some View {
         ZStack {
-            WordlyColors.bg(scheme: scheme).ignoresSafeArea()
+            Cozy.Color.bg.ignoresSafeArea()
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
@@ -92,12 +92,12 @@ struct TermsConsentView: View {
                             .padding(.top, 24)
                         Text("Wordly cập nhật Điều khoản")
                             .font(WordlyFonts.display(28))
-                            .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                            .foregroundStyle(Cozy.Color.ink)
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                         Text("Điều khoản sử dụng và Chính sách quyền riêng tư vừa được cập nhật. Đọc và đồng ý để dùng tiếp:")
                             .font(WordlyFonts.body(15))
-                            .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                            .foregroundStyle(Cozy.Color.inkSoft)
 
                         VStack(alignment: .leading, spacing: 12) {
                             item("person.crop.circle.fill", "Email và tên", "để tạo và giữ tài khoản của bạn")
@@ -107,18 +107,18 @@ struct TermsConsentView: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(WordlyColors.surfaceElevated(scheme: scheme))
+                        .background(Cozy.Color.card)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
 
                         Text(LegalLinks.sentence("Đọc đầy đủ", suffix: "."))
                             .font(WordlyFonts.body(14))
-                            .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
-                            .tint(WordlyColors.electric)
+                            .foregroundStyle(Cozy.Color.inkSoft)
+                            .tint(Cozy.Color.leaf700)
 
                         if let error {
                             Text(error)
                                 .font(WordlyFonts.body(13, weight: .medium))
-                                .foregroundStyle(WordlyColors.error)
+                                .foregroundStyle(Cozy.Color.coral600)
                         }
                     }
                     .padding(.horizontal, 24)
@@ -127,13 +127,13 @@ struct TermsConsentView: View {
                 VStack(spacing: 10) {
                     Button { Task { await accept() } } label: {
                         HStack(spacing: 8) {
-                            if isSaving { ProgressView().tint(WordlyColors.onElectric).scaleEffect(0.85) }
+                            if isSaving { ProgressView().tint(Cozy.Color.card).scaleEffect(0.85) }
                             Text("Đồng ý và tiếp tục").font(WordlyFonts.body(16, weight: .bold))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(WordlyColors.electric)
-                        .foregroundStyle(WordlyColors.onElectric)
+                        .background(Cozy.Color.leaf600)
+                        .foregroundStyle(Cozy.Color.card)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                     .disabled(isSaving || isLeaving)
@@ -141,7 +141,7 @@ struct TermsConsentView: View {
 
                     Button("Không đồng ý") { showDecline = true }
                         .font(WordlyFonts.body(15, weight: .semibold))
-                        .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                        .foregroundStyle(Cozy.Color.inkSoft)
                         .padding(.vertical, 8)
                         .disabled(isSaving || isLeaving)
                         .accessibilityIdentifier("termsDecline")
@@ -165,13 +165,13 @@ struct TermsConsentView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 18))
-                .foregroundStyle(WordlyColors.electric)
+                .foregroundStyle(Cozy.Color.leaf700)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(WordlyFonts.body(15, weight: .bold))
-                    .foregroundStyle(WordlyColors.ink(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.ink)
                 Text(detail).font(WordlyFonts.body(13))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.inkSoft)
             }
         }
     }

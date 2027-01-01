@@ -34,14 +34,14 @@ struct WidgetBackgroundEditorView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Làm tối").font(WordlyFonts.body(13, weight: .semibold))
-                    Slider(value: $dim, in: 0...WidgetSettings.HomeStyle.maxDim).tint(WordlyColors.electric)
+                    Slider(value: $dim, in: 0...WidgetSettings.HomeStyle.maxDim).tint(Cozy.Color.leaf700)
                 }
                 Text("Kéo để di chuyển, chụm hai ngón để phóng to. Mỗi cỡ widget chỉnh riêng.")
                     .font(WordlyFonts.body(12))
-                    .foregroundStyle(WordlyColors.inkSoft(scheme: scheme))
+                    .foregroundStyle(Cozy.Color.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let saveError {
-                    Text(saveError).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(WordlyColors.error)
+                    Text(saveError).font(WordlyFonts.body(13, weight: .medium)).foregroundStyle(Cozy.Color.coral600)
                 }
                 Spacer()
             }

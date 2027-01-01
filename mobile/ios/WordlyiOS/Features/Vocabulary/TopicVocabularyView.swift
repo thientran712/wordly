@@ -74,7 +74,7 @@ struct TopicVocabularyView: View {
                                         if word.id == vm.pager.items.last?.id { Task { await vm.loadMore() } }
                                     }
                             }
-                            if vm.isLoadingMore { ProgressView().tint(WordlyColors.electric).padding() }
+                            if vm.isLoadingMore { ProgressView().tint(Cozy.Color.leaf700).padding() }
                         }
                         .padding(.horizontal, 16)
                     }
@@ -115,15 +115,15 @@ struct TopicVocabularyView: View {
         return HStack(spacing: 10) {
             Text(VocabCatalog.filterSummary(exam: vm.exam, topic: vm.topic, level: vm.level))
                 .font(WordlyFonts.body(14, weight: .semibold))
-                .foregroundStyle(WordlyColors.ink)
+                .foregroundStyle(Cozy.Color.ink)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Button { showFilters = true } label: {
                 Label(n > 0 ? "Lọc (\(n))" : "Lọc", systemImage: "line.3.horizontal.decrease")
                     .font(WordlyFonts.body(14, weight: .bold))
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(n > 0 ? WordlyColors.electricSubtle : WordlyColors.hoverBG)
-                    .foregroundStyle(n > 0 ? WordlyColors.electric : WordlyColors.ink)
+                    .background(n > 0 ? Cozy.Color.leaf100 : Cozy.Color.bg)
+                    .foregroundStyle(n > 0 ? Cozy.Color.leaf600 : Cozy.Color.ink)
                     .clipShape(Capsule())
             }
             .accessibilityIdentifier("vocabFilterOpen")
@@ -139,7 +139,7 @@ struct TopicVocabularyView: View {
                     filterGroup("Kỳ thi", VocabCatalog.exams, selection: \.exam) { vm.examCounts[$0.key] }
                     filterGroup("Chủ đề", VocabCatalog.topics, selection: \.topic) { vm.topicCounts[$0.key] }
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Trình độ").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                        Text("Trình độ").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                         FlowLayout(spacing: 8) {
                             ForEach(VocabCatalog.levels, id: \.self) { lv in
                                 FilterChip(label: lv, isSelected: vm.level == lv) { set(\.level, vm.level == lv ? nil : lv) }
@@ -155,7 +155,7 @@ struct TopicVocabularyView: View {
                 }
                 .buttonStyle(ElectricButtonStyle(isLoading: vm.state.isLoading, isFullWidth: true))
                 .padding(16)
-                .background(WordlyColors.background)
+                .background(Cozy.Color.bg)
                 .accessibilityIdentifier("vocabFilterApply")
             }
             .screenBackground()
@@ -179,7 +179,7 @@ struct TopicVocabularyView: View {
                              selection: ReferenceWritableKeyPath<TopicVocabularyViewModel, String?>,
                              count: @escaping (VocabCatalog.Option) -> Int?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
             FlowLayout(spacing: 8) {
                 ForEach(options) { option in
                     let on = vm[keyPath: selection] == option.key
@@ -203,21 +203,21 @@ struct TopicWordRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(word.word).font(WordlyFonts.body(17, weight: .bold)).foregroundStyle(WordlyColors.ink)
+                Text(word.word).font(WordlyFonts.body(17, weight: .bold)).foregroundStyle(Cozy.Color.ink)
                 if let pos = word.pos { PosBadge(pos: pos) }
                 Spacer()
-                if let level = word.level { Badge(text: level, color: WordlyColors.duoBlue) }
+                if let level = word.level { Badge(text: level, color: Cozy.Color.sky600) }
             }
             // Nghĩa Việt (nếu đã có trong bảng của widget) trước, định nghĩa Anh sau (N2)
             let m = BankWordLogic.meanings(vi: BankWordLogic.cachedVi(word.word), en: word.defEn)
             if !m.main.isEmpty {
-                Text(m.main).font(WordlyFonts.body(14, weight: .semibold)).foregroundStyle(WordlyColors.ink).lineLimit(2)
+                Text(m.main).font(WordlyFonts.body(14, weight: .semibold)).foregroundStyle(Cozy.Color.ink).lineLimit(2)
             }
             if let en = m.secondary {
-                Text(en).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft).lineLimit(1)
+                Text(en).font(WordlyFonts.body(12)).foregroundStyle(Cozy.Color.inkSoft).lineLimit(1)
             }
             if let topic = word.topicLabel {
-                Text(topic).font(WordlyFonts.body(11, weight: .semibold)).foregroundStyle(WordlyColors.inkGhost)
+                Text(topic).font(WordlyFonts.body(11, weight: .semibold)).foregroundStyle(Cozy.Color.inkGhost)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -241,10 +241,10 @@ struct TopicWordDetailSheet: View {
         FitContentSheet {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(word.word).font(WordlyFonts.display(30)).foregroundStyle(WordlyColors.ink)
+                    Text(word.word).font(WordlyFonts.display(30)).foregroundStyle(Cozy.Color.ink)
                     if let pos = word.pos { PosBadge(pos: pos) }
                     Spacer()
-                    if let level = word.level { Badge(text: level, color: WordlyColors.duoBlue) }
+                    if let level = word.level { Badge(text: level, color: Cozy.Color.sky600) }
                 }
                 HStack(spacing: 10) {
                     accentButton("🇺🇸 US", lang: "en-US")
@@ -252,19 +252,19 @@ struct TopicWordDetailSheet: View {
                 }
                 if !meanings.main.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
-                        Text(meanings.main).font(WordlyFonts.body(17, weight: .semibold)).foregroundStyle(WordlyColors.ink)
+                        Text("Nghĩa").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
+                        Text(meanings.main).font(WordlyFonts.body(17, weight: .semibold)).foregroundStyle(Cozy.Color.ink)
                         if let en = meanings.secondary {
-                            Text(en).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.inkSoft)
+                            Text(en).font(WordlyFonts.body(13)).foregroundStyle(Cozy.Color.inkSoft)
                         }
                     }
                 }
                 if let ex = word.exEn, !ex.isEmpty {
-                    labeled("Ví dụ", "“\(ex)”", color: WordlyColors.duoBlue)
+                    labeled("Ví dụ", "“\(ex)”", color: Cozy.Color.sky600)
                 }
                 if let col = word.collocations, !col.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Cụm từ hay đi kèm").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+                        Text("Cụm từ hay đi kèm").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
                         FlowChips(items: col)
                     }
                 }
@@ -292,7 +292,7 @@ struct TopicWordDetailSheet: View {
             .padding(20)
         }
         .screenBackground()
-        .toast($toast, systemImage: "exclamationmark.circle.fill", color: WordlyColors.duoOrange)
+        .toast($toast, systemImage: "exclamationmark.circle.fill", color: Cozy.Color.honey)
         .task {
             vi = BankWordLogic.cachedVi(word.word)
             // Từ trong kho tra miễn phí (không trừ lượt tra từ mới)
@@ -326,16 +326,16 @@ struct TopicWordDetailSheet: View {
                 .font(WordlyFonts.body(13, weight: .bold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(WordlyColors.electricSubtle)
-                .foregroundStyle(WordlyColors.electric)
+                .background(Cozy.Color.leaf100)
+                .foregroundStyle(Cozy.Color.leaf700)
                 .clipShape(Capsule())
         }
         .speakLocked(tts, text: word.word, lang: lang)
     }
 
-    private func labeled(_ title: String, _ text: String, color: Color = WordlyColors.ink) -> some View {
+    private func labeled(_ title: String, _ text: String, color: Color = Cozy.Color.ink) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(WordlyColors.inkSoft)
+            Text(title).font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.inkSoft)
             Text(text).font(WordlyFonts.body(15)).foregroundStyle(color)
         }
     }
@@ -352,8 +352,8 @@ struct FlowChips: View {
                     .font(WordlyFonts.body(13, weight: .medium))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(WordlyColors.hoverBG)
-                    .foregroundStyle(WordlyColors.ink)
+                    .background(Cozy.Color.bg)
+                    .foregroundStyle(Cozy.Color.ink)
                     .clipShape(Capsule())
             }
         }
