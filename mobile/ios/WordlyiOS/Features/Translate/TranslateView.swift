@@ -503,26 +503,26 @@ struct PosBadge: View {
 }
 
 /// Hỏi một lần sau khi lưu từ đầu tiên: bật nhắc ôn 20:00 mỗi ngày qua thông báo.
-private struct PushReminderOfferSheet: View {
+struct PushReminderOfferSheet: View {
     @Binding var isPresented: Bool
 
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "bell.badge.fill").font(.system(size: 40)).foregroundStyle(Cozy.Color.leaf700)
-            Text("Nhắc bạn ôn từ này?").font(WordlyFonts.body(18, weight: .bold))
-            Text("Wordly gửi một thông báo lúc 20:00 mỗi ngày với một từ cần ôn. Đổi giờ hoặc tắt trong Cá nhân → Thông báo nhắc ôn.")
-                .font(WordlyFonts.body(14)).foregroundStyle(Cozy.Color.inkSoft).multilineTextAlignment(.center)
-            Button {
-                Task { _ = await PushManager.shared.enableDailyDefault(); isPresented = false }
-            } label: {
-                Text("Bật").font(WordlyFonts.body(15, weight: .bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Nhắc bạn ôn từ này?").font(Font.cozyDisplay(22)).foregroundStyle(Cozy.Color.ink)
+                .frame(maxWidth: .infinity)
+            SpeechBubble {
+                Text("Mình gửi một thông báo lúc 20:00 mỗi ngày với một từ cần ôn. Đổi giờ hoặc tắt ở Tôi → Nhắc ôn.")
             }
-            .background(Cozy.Color.leaf600)
-            .foregroundStyle(Cozy.Color.card)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            Button("Để sau") { isPresented = false }.foregroundStyle(Cozy.Color.inkSoft)
+            Button("Bật") {
+                Task { _ = await PushManager.shared.enableDailyDefault(); isPresented = false }
+            }
+            .buttonStyle(CozyButtonStyle(tone: .primary, block: true))
+            Button("Để sau") { isPresented = false }
+                .font(Font.cozyBody(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
+                .frame(maxWidth: .infinity)
         }
         .padding(24)
+        .screenBackground()
         .presentationDetents([.medium])
     }
 }

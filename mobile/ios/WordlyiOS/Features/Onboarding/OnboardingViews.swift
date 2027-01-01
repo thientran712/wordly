@@ -138,14 +138,15 @@ struct WidgetMock: View {
     let compact: Bool
 
     var body: some View {
+        // Theme mặc định của máy mới (Cozy, spec §9-D9) — đúng cái người dùng sẽ thấy
+        let theme = WidgetDefaults.homeTheme
         VStack(alignment: .leading, spacing: 4) {
-            Text(word).font(.system(size: compact ? 18 : 22, weight: .bold))
-            Text(meaning).font(.system(size: 13)).opacity(0.85).lineLimit(2)
+            Text(word).font(.system(size: compact ? 18 : 22, weight: .bold)).foregroundStyle(Color(hex: theme.word))
+            Text(meaning).font(.system(size: 13)).foregroundStyle(Color(hex: theme.meaning)).lineLimit(2)
         }
-        .foregroundStyle(.white)
         .padding(14)
         .frame(width: compact ? 140 : 170, height: compact ? 140 : 170, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: "#0B6FA4"), Color(hex: "#2E7D0B")],
+        .background(LinearGradient(colors: [Color(hex: theme.bg1), Color(hex: theme.bg2 ?? theme.bg1)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing))
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
@@ -160,7 +161,7 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Có gì mới ở \(Onboarding.whatsNewVersion)")
-                .font(WordlyFonts.display(26)).foregroundStyle(Cozy.Color.ink)
+                .font(Font.cozyDisplay(26)).foregroundStyle(Cozy.Color.ink)
                 .padding(.top, 24)
             row("photo.on.rectangle.angled", "Theme ảnh cho widget", "Góc học tập, thiên nhiên, vũ trụ… cùng 10 theme màu.")
             row("pin.fill", "Từ ghim", "Ghim từ khó để gặp nhiều gấp đôi trên widget và thông báo.")
@@ -169,10 +170,9 @@ struct WhatsNewView: View {
             Spacer(minLength: 0)
             Button(action: onDone) {
                 Text("Tuyệt!")
-                    .font(WordlyFonts.body(16, weight: .bold))
+                    .font(Font.cozyBody(16, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .cozyPrimaryFill()
             }
             .accessibilityIdentifier("whatsNewDone")
         }
@@ -189,8 +189,8 @@ struct WhatsNewView: View {
             Image(systemName: icon).font(.system(size: 20)).foregroundStyle(Cozy.Color.leaf700)
                 .frame(width: 40, height: 40).background(Cozy.Color.leaf100).clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(WordlyFonts.body(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
-                Text(text).font(WordlyFonts.body(14)).foregroundStyle(Cozy.Color.inkSoft)
+                Text(title).font(Font.cozyBody(16, weight: .bold)).foregroundStyle(Cozy.Color.ink)
+                Text(text).font(Font.cozyBody(14)).foregroundStyle(Cozy.Color.inkSoft)
             }
         }
     }
@@ -216,9 +216,9 @@ struct WidgetAddGuideView: View {
                                     .accessibilityHidden(true)
                             }
                             HStack(alignment: .top, spacing: 8) {
-                                Text("\(i + 1)").font(WordlyFonts.body(13, weight: .bold)).foregroundStyle(Cozy.Color.card)
+                                Text("\(i + 1)").font(Font.cozyBody(13, weight: .bold)).foregroundStyle(Cozy.Color.card)
                                     .frame(width: 24, height: 24).background(Cozy.Color.leaf600).clipShape(Circle())
-                                Text(text).font(WordlyFonts.body(15)).foregroundStyle(Cozy.Color.ink)
+                                Text(text).font(Font.cozyBody(15)).foregroundStyle(Cozy.Color.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -227,7 +227,7 @@ struct WidgetAddGuideView: View {
                         WidgetSettingsView().onAppear { hubTab = kind.rawValue }
                     } label: {
                         Label("Mở cài đặt widget", systemImage: "slider.horizontal.3")
-                            .font(WordlyFonts.body(15, weight: .semibold))
+                            .font(Font.cozyBody(15, weight: .semibold))
                     }
                     .padding(.top, 4)
                 }
@@ -264,20 +264,19 @@ struct WidgetNudgeSheet: View {
             WidgetMock(word: word.word, meaning: word.meaning, compact: false)
                 .padding(.top, 24)
             Text("Đưa “\(word.word)” lên màn hình khoá?")
-                .font(WordlyFonts.display(22)).foregroundStyle(Cozy.Color.ink)
+                .font(Font.cozyDisplay(22)).foregroundStyle(Cozy.Color.ink)
                 .multilineTextAlignment(.center)
             Text("Liếc điện thoại là ôn — widget tự đổi từ theo giờ bạn chọn.")
-                .font(WordlyFonts.body(15)).foregroundStyle(Cozy.Color.inkSoft)
+                .font(Font.cozyBody(15)).foregroundStyle(Cozy.Color.inkSoft)
                 .multilineTextAlignment(.center)
             Button { showGuide = true } label: {
                 Text("Xem cách thêm")
-                    .font(WordlyFonts.body(16, weight: .bold))
+                    .font(Font.cozyBody(16, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .cozyPrimaryFill()
             }
             Button("Để sau") { dismiss() }
-                .font(WordlyFonts.body(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
+                .font(Font.cozyBody(15, weight: .semibold)).foregroundStyle(Cozy.Color.inkSoft)
         }
         .padding(.horizontal, 24).padding(.bottom, 12)
         .presentationDetents([.medium, .large])

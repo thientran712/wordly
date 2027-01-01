@@ -16,6 +16,9 @@ final class GoalGateUITests: XCTestCase {
         a.name = name
         a.lifetime = .keepAlways
         add(a)
+        if let dir = ProcessInfo.processInfo.environment["WORDLY_SHOT_DIR"] {
+            try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
     }
 
     func testUserWithGoalGoesStraightIn() {

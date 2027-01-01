@@ -111,3 +111,16 @@ extension View {
     /// Áp đủ kiểu chữ token: font, chiều cao dòng, giãn chữ, chữ hoa.
     func cozyText(_ role: CozyTextRole) -> some View { modifier(CozyTextModifier(role: role)) }
 }
+
+extension Font {
+    /// Thay font cũ (Plus Jakarta) ở màn vẽ lại lát F: tiêu đề Baloo 800, thân Nunito 700/800.
+    /// Cỡ giữ như cũ, co giãn theo Dynamic Type như WordlyFonts.
+    static func cozyDisplay(_ size: CGFloat) -> Font {
+        .cozy("baloo", weight: 800, size: size, relativeTo: WordlyFonts.textStyle(for: size))
+    }
+
+    static func cozyBody(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        let heavy = weight == .bold || weight == .heavy || weight == .black
+        return .cozy("nunito", weight: heavy ? 800 : 700, size: size, relativeTo: WordlyFonts.textStyle(for: size))
+    }
+}

@@ -22,7 +22,7 @@ struct OTPCodeField: View {
                     let chars = Array(code)
                     let active = focused && i == min(chars.count, length - 1)
                     Text(i < chars.count ? String(chars[i]) : "")
-                        .font(WordlyFonts.display(24))
+                        .font(Font.cozyDisplay(24))
                         .foregroundStyle(Cozy.Color.ink)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)

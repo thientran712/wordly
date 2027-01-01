@@ -179,6 +179,8 @@ enum PreviewScreens {
         case "homestyle": NavigationStack { HomeStyleView(vm: WidgetSettingsViewModel()) }.task { await AdsCenter.shared.refresh() }
         case "paywall": PaywallView(reason: .limit(.savedWords, 30))
         case "forceupdate": ForceUpdateView()
+        case "nudge": WidgetNudgeSheet(word: WidgetWordItem(id: "w1", word: "resilient", meaning: "kiên cường", isSaved: true))
+        case "pushoffer": PushReminderOfferSheet(isPresented: .constant(true))
         case "widgetbg": WidgetBackgroundEditorView(source: sampleBackground, vm: WidgetSettingsViewModel(), onDone: {})
         default: Text("Không có màn \(name)")
         }

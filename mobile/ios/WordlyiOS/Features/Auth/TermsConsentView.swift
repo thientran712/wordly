@@ -105,16 +105,16 @@ struct TermsConsentView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        WordlyLogo(size: 56)
+                        CozyIcon(icon: .cMochi, size: 70)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 24)
                         Text("Wordly cập nhật Điều khoản")
-                            .font(WordlyFonts.display(28))
+                            .font(Font.cozyDisplay(28))
                             .foregroundStyle(Cozy.Color.ink)
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                         Text("Điều khoản sử dụng và Chính sách quyền riêng tư vừa được cập nhật. Đọc và đồng ý để dùng tiếp:")
-                            .font(WordlyFonts.body(15))
+                            .font(Font.cozyBody(15))
                             .foregroundStyle(Cozy.Color.inkSoft)
 
                         VStack(alignment: .leading, spacing: 12) {
@@ -129,13 +129,13 @@ struct TermsConsentView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
 
                         Text(LegalLinks.sentence("Đọc đầy đủ", suffix: "."))
-                            .font(WordlyFonts.body(14))
+                            .font(Font.cozyBody(14))
                             .foregroundStyle(Cozy.Color.inkSoft)
                             .tint(Cozy.Color.leaf700)
 
                         if let error {
                             Text(error)
-                                .font(WordlyFonts.body(13, weight: .medium))
+                                .font(Font.cozyBody(13, weight: .medium))
                                 .foregroundStyle(Cozy.Color.coral600)
                         }
                     }
@@ -146,19 +146,17 @@ struct TermsConsentView: View {
                     Button { Task { await accept() } } label: {
                         HStack(spacing: 8) {
                             if isSaving { ProgressView().tint(Cozy.Color.card).scaleEffect(0.85) }
-                            Text("Đồng ý và tiếp tục").font(WordlyFonts.body(16, weight: .bold))
+                            Text("Đồng ý và tiếp tục").font(Font.cozyBody(16, weight: .bold))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(Cozy.Color.leaf600)
-                        .foregroundStyle(Cozy.Color.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .cozyPrimaryFill()
                     }
                     .disabled(isSaving || isLeaving)
                     .accessibilityIdentifier("termsAccept")
 
                     Button("Không đồng ý") { showDecline = true }
-                        .font(WordlyFonts.body(15, weight: .semibold))
+                        .font(Font.cozyBody(15, weight: .semibold))
                         .foregroundStyle(Cozy.Color.inkSoft)
                         .padding(.vertical, 8)
                         .disabled(isSaving || isLeaving)
@@ -186,9 +184,9 @@ struct TermsConsentView: View {
                 .foregroundStyle(Cozy.Color.leaf700)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(WordlyFonts.body(15, weight: .bold))
+                Text(title).font(Font.cozyBody(15, weight: .bold))
                     .foregroundStyle(Cozy.Color.ink)
-                Text(detail).font(WordlyFonts.body(13))
+                Text(detail).font(Font.cozyBody(13))
                     .foregroundStyle(Cozy.Color.inkSoft)
             }
         }

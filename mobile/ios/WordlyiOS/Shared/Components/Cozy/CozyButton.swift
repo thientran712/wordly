@@ -108,3 +108,18 @@ struct CozyPulse<Content: View>: View {
             .onAppear { if !reduceMotion { dim = true } }
     }
 }
+
+extension View {
+    /// Nền nút chính Cozy cho nút tự vẽ nhãn (giữ nguyên logic loading/disabled của màn cũ):
+    /// nền lá, bóng đặc lá đậm lệch xuống như CozyButtonStyle(.primary).
+    func cozyPrimaryFill() -> some View {
+        self
+            .foregroundStyle(Color.white)
+            .background(RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous).fill(Cozy.Color.leaf600))
+            .background(
+                RoundedRectangle(cornerRadius: Cozy.Radius.md, style: .continuous)
+                    .fill(Cozy.Color.leaf700).offset(y: Cozy.Shadow.buttonY)
+            )
+            .padding(.bottom, Cozy.Shadow.buttonY)
+    }
+}

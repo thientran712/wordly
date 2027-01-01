@@ -24,19 +24,17 @@ struct ForceUpdateView: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            WordlyLogo(size: 80)
             Text("Cập nhật Wordly")
-                .font(WordlyFonts.display(28)).foregroundStyle(Cozy.Color.ink)
-            Text("Phiên bản này đã cũ. Cập nhật trên App Store để tiếp tục học — từ đã lưu của bạn vẫn giữ nguyên.")
-                .font(WordlyFonts.body(16)).foregroundStyle(Cozy.Color.inkSoft)
-                .multilineTextAlignment(.center)
+                .font(Font.cozyDisplay(28)).foregroundStyle(Cozy.Color.ink)
+            SpeechBubble {
+                Text("Phiên bản này đã cũ. Cập nhật trên App Store để tiếp tục học — từ đã lưu của bạn vẫn giữ nguyên.")
+            }
             Spacer()
             Link(destination: AppUpdateGate.appStoreURL) {
                 Text("Mở App Store")
-                    .font(WordlyFonts.body(17, weight: .bold))
+                    .font(Font.cozyBody(17, weight: .bold))
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(Cozy.Color.leaf600).foregroundStyle(Cozy.Color.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .cozyPrimaryFill()
             }
             .accessibilityIdentifier("forceUpdate.open")
         }

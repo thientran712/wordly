@@ -65,10 +65,9 @@ struct SplashView: View {
             Color(Cozy.Color.bg).ignoresSafeArea()
             VStack(spacing: 16) {
                 // Logo đặt thẳng, không khung gradient → nền xanh liền một màu
-                WordlyLogo(size: 88)
-                    .shadow(color: Cozy.Color.leaf.opacity(0.35), radius: 16, y: 6)
+                CozyIcon(icon: .cMochi, size: 110)
                 Text("Wordly")
-                    .font(WordlyFonts.display(40))
+                    .font(Font.cozyDisplay(40))
                     .foregroundStyle(Cozy.Color.leaf700)
                 ProgressView()
                     .tint(Cozy.Color.leaf700)
