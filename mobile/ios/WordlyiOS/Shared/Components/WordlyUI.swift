@@ -280,6 +280,7 @@ extension View {
 
     /// Nền chuẩn của một màn hình.
     func screenBackground() -> some View {
-        background(WordlyColors.background.ignoresSafeArea())
+        // Phase 2 UI Cozy: mọi màn cũ còn lại (cài đặt con, widget…) dùng nền kem Cozy
+        background(Cozy.Color.bg.ignoresSafeArea())
     }
 }

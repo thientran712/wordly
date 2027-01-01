@@ -29,139 +29,93 @@ struct ProfileView: View {
         return "Đang dùng Pro"
     }
 
+    @State private var showGoal = false
+    @AppStorage(TTSVoice.storageKey) private var voiceRaw = TTSVoice.us.rawValue
+
+    private var card: MeLogic.Card {
+        MeLogic.idCard(name: vm.name, email: vm.email, skill: vm.isLoading ? nil : vm.skillLevel,
+                       journeyGoal: vm.journeyGoal, learningGoal: vm.learningGoal)
+    }
+
+    // ⑩ Tôi (spec §4.5, plan Phase 2 lát D): danh thiếp → Mục tiêu → Wordly Pro → Học & nhắc →
+    // Tài khoản → Thông tin → Xoá tài khoản. Chức năng, câu chữ cảnh báo và id giữ như bản cũ.
     var body: some View {
         NavigationStack {
-            Form {
-                // Tên chỉ hiện một chỗ; cả khối là lối vào màn sửa hồ sơ (có mũi tên ›)
-                Section {
-                    NavigationLink { EditProfileView(vm: vm) } label: { accountHeader }
-                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Cả thẻ là lối vào "Hồ sơ học tập" (sửa tên) — bút ở góc là gợi ý
+                    NavigationLink { EditProfileView(vm: vm) } label: { MeIdCard(card: card, email: vm.email, isPro: pro.isPro) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(card.name), \(vm.email), sửa hồ sơ")
 
-                // Hiện khi App Store đã có gói để bán (người duyệt Apple phải tìm thấy được — 2.1),
-                // hoặc đang Pro / server đang chặn
-                if pro.isPro || pro.status.enforced || !pro.plans.isEmpty {
-                    Section {
-                        if pro.isPro {
-                            Button { pro.present(.general) } label: {
-                                HStack {
-                                    settingRow("crown.fill", WordlyColors.duoOrange, "Wordly Pro", proSubtitle)
-                                    ProBadge()
-                                }
-                            }
-                            .foregroundStyle(WordlyColors.ink)
-                            .accessibilityIdentifier("profile.pro")
-                        } else {
-                            // Thẻ riêng thay vì một dòng cài đặt (review UI 11/11, P3)
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack(spacing: 12) {
-                                    IconTile(systemImage: "crown.fill", color: WordlyColors.duoOrange, size: 32)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        HStack(spacing: 6) {
-                                            Text("Wordly Pro").font(WordlyFonts.body(15, weight: .bold)).foregroundStyle(WordlyColors.ink)
-                                            ProBadge()
-                                        }
-                                        Text("Dịch ảnh, giọng nói không giới hạn")
-                                            .font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.inkSoft)
-                                    }
-                                }
-                                Button("Xem gói Pro") { pro.present(.general) }
-                                    .buttonStyle(ElectricButtonStyle(isFullWidth: true))
-                                    .accessibilityIdentifier("profile.pro")
-                            }
-                            .padding(.vertical, 4)
-                        }
+                    MeGroup("Mục tiêu") {
+                        MeRow(.kTarget, "Mục tiêu học", MeLogic.goalSummary(skill: vm.skillLevel, journeyGoal: vm.journeyGoal, learningGoal: vm.learningGoal)) { showGoal = true }
+                            .accessibilityIdentifier("entryGoal")
                     }
-                }
 
-                // Spec 2026-10-15 §5.1 — tóm tắt bằng chữ, không số
-                Section("Học & nhắc") {
-                    NavigationLink { WordSourceView() } label: {
-                        settingRow("books.vertical.fill", WordlyColors.duoBlue, "Nguồn từ", wordSource.summary)
+                    // Hiện khi App Store đã có gói để bán (người duyệt Apple phải tìm thấy được — 2.1),
+                    // hoặc đang Pro / server đang chặn
+                    if pro.isPro || pro.status.enforced || !pro.plans.isEmpty {
+                        proCard
                     }
-                    .accessibilityIdentifier("entryWordSource")
-                    NavigationLink { PushSettingsView() } label: {
-                        settingRow("bell.badge.fill", WordlyColors.electric, "Thông báo nhắc ôn", pushSummary)
-                    }
-                    .accessibilityIdentifier("entryPush")
-                    NavigationLink { WidgetSettingsView() } label: {
-                        settingRow("square.grid.2x2.fill", WordlyColors.duoOrange, "Widget", "Màn hình khoá & màn hình chính")
-                    }
-                    .accessibilityIdentifier("entryWidget")
-                }
 
-                Section {
-                    if vm.authProvider == "email" {
-                        Button { showChangePassword = true } label: {
-                            settingRow("key.fill", WordlyColors.duoOrange, "Đổi mật khẩu", nil)
-                        }
+                    MeGroup("Học & nhắc") {
+                        NavigationLink { PushSettingsView() } label: { MeRowLabel(.kBell, "Thông báo nhắc ôn", pushSummary) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("entryPush")
+                        NavigationLink { WordSourceView() } label: { MeRowLabel(.kBook, "Nguồn từ", wordSource.summary) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("entryWordSource")
+                        NavigationLink { WidgetSettingsView() } label: { MeRowLabel(.kWidget, "Widget", "Màn hình khoá & màn hình chính") }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("entryWidget")
+                        voiceRow
                     }
-                    // Quyền nhận bản sao dữ liệu (Luật BVDLCN) — JSON → bảng chia sẻ
-                    Button { Task { await exportData() } } label: {
-                        HStack {
-                            settingRow("square.and.arrow.down.fill", WordlyColors.duoBlue, "Tải dữ liệu của tôi",
-                                       exportError ?? "Tệp JSON gồm mọi dữ liệu Wordly lưu về bạn")
-                            if isExporting { ProgressView() }
-                        }
-                    }
-                    .disabled(isExporting)
-                    .accessibilityIdentifier("entryExportData")
-                    // Đăng xuất hoàn tác được (đăng nhập lại) → chữ thường; chỉ Xoá tài khoản mới đỏ (P1)
-                    Button { confirmSignOut = true } label: {
-                        settingRow("rectangle.portrait.and.arrow.right", WordlyColors.inkSoft, "Đăng xuất", nil)
-                    }
-                } header: {
-                    Text("Tài khoản")
-                } footer: {
-                    Text(providerLabel)
-                }
 
-                Section {
-                    Link(destination: webURL("/terms")) {
-                        settingRow("doc.text.fill", WordlyColors.inkSoft, "Điều khoản sử dụng", nil)
-                    }
-                    Link(destination: webURL("/privacy")) {
-                        settingRow("hand.raised.fill", WordlyColors.duoBlue, "Chính sách quyền riêng tư", nil)
-                    }
-                    // GDPR / luật tiểu bang Mỹ: đổi lựa chọn đồng ý quảng cáo — chỉ người dùng cần mới thấy
-                    if AdsPolicy.showsPrivacyOptions(adsEnabled: adsCenter.config.enabled, required: ads.privacyOptionsRequired) {
-                        Button { Task { await ads.presentPrivacyOptions() } } label: {
-                            settingRow("checkmark.shield.fill", WordlyColors.duoBlue, "Tuỳ chọn quyền riêng tư quảng cáo", nil)
+                    MeGroup("Tài khoản", footer: providerLabel) {
+                        if vm.authProvider == "email" {
+                            MeRow(.kLock, "Đổi mật khẩu", nil) { showChangePassword = true }
                         }
-                        .accessibilityIdentifier("entryAdPrivacy")
+                        // Quyền nhận bản sao dữ liệu (Luật BVDLCN) — JSON → bảng chia sẻ
+                        MeRow(.kShare, "Tải dữ liệu của tôi", exportError ?? "Tệp JSON gồm mọi dữ liệu Wordly lưu về bạn", busy: isExporting) {
+                            Task { await exportData() }
+                        }
+                        .disabled(isExporting)
+                        .accessibilityIdentifier("entryExportData")
+                        MeRow(.kLogout, "Đăng xuất", nil) { confirmSignOut = true }
                     }
-                    Link(destination: webURL("/support")) {
-                        settingRow("questionmark.circle.fill", WordlyColors.electric, "Hỗ trợ & liên hệ", nil)
-                    }
-                } header: {
-                    Text("Thông tin")
-                }
 
-                // Hành động không hoàn tác: nhóm riêng, cuối trang, chữ đỏ
-                Section {
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        HStack {
-                            settingRow("trash.fill", WordlyColors.error, "Xoá tài khoản", nil, titleColor: WordlyColors.error)
-                            if isDeleting { ProgressView() }
+                    MeGroup("Thông tin") {
+                        Link(destination: webURL("/terms")) { MeRowLabel(.kBook, "Điều khoản sử dụng", nil) }
+                            .buttonStyle(.plain)
+                        Link(destination: webURL("/privacy")) { MeRowLabel(.kLock, "Chính sách quyền riêng tư", nil) }
+                            .buttonStyle(.plain)
+                        // GDPR / luật tiểu bang Mỹ: đổi lựa chọn đồng ý quảng cáo — chỉ người dùng cần mới thấy
+                        if AdsPolicy.showsPrivacyOptions(adsEnabled: adsCenter.config.enabled, required: ads.privacyOptionsRequired) {
+                            MeRow(.kSettings, "Tuỳ chọn quyền riêng tư quảng cáo", nil) { Task { await ads.presentPrivacyOptions() } }
+                                .accessibilityIdentifier("entryAdPrivacy")
                         }
+                        Link(destination: webURL("/support")) { MeRowLabel(.kChat, "Hỗ trợ & liên hệ", nil) }
+                            .buttonStyle(.plain)
                     }
-                    .disabled(isDeleting)
-                } footer: {
+
+                    // Hành động không hoàn tác: nhóm riêng, cuối trang, chữ đỏ
                     VStack(spacing: 8) {
-                        if let deleteError {
-                            Text(deleteError).foregroundStyle(WordlyColors.error)
+                        MeGroup(nil) {
+                            MeRow(.kTrash, "Xoá tài khoản", nil, danger: true, busy: isDeleting) { confirmDelete = true }
+                                .disabled(isDeleting)
                         }
-                        // Version làm chú thích của mục cuối
-                        Text("Wordly \(appVersion)")
+                        if let deleteError {
+                            Text(deleteError).cozyText(.bodySoft).foregroundStyle(Cozy.Color.coral600)
+                        }
+                        Text("Wordly \(appVersion)").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
                             .frame(maxWidth: .infinity)
                     }
-                    .padding(.top, 4)
                 }
+                .padding(16)
             }
-            .scrollContentBackground(.hidden)
-            .screenBackground()
-            .navigationTitle("Cá nhân")
-            // Cùng kiểu tiêu đề nhỏ ở giữa như các tab khác (G3)
-            .navigationBarTitleDisplayMode(.inline)
+            .background(Cozy.Color.bg.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .task {
                 await vm.fetchProfile()
                 if let p = try? await APIClient.shared.fetchPushPreferences() {
@@ -169,6 +123,9 @@ struct ProfileView: View {
                 } else {
                     pushSummary = "Đang tắt"
                 }
+            }
+            .sheet(isPresented: $showGoal) {
+                GoalPickerSheet(vm: vm)
             }
             .sheet(isPresented: $showChangePassword) { ChangePasswordView() }
             .sheet(item: $exportFile) { file in ShareSheet(items: [file.url]) }
@@ -209,6 +166,83 @@ struct ProfileView: View {
         }
     }
 
+    /// Thẻ Pro: giữ trạng thái + câu chữ cũ tới lát E (proCardState).
+    @ViewBuilder private var proCard: some View {
+        if pro.isPro {
+            Button { pro.present(.general) } label: {
+                CozyCard {
+                    HStack(spacing: 12) {
+                        CozyIcon(icon: .kCrown, size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) { Text("Wordly Pro").cozyText(.title3); CozyProBadge(small: true) }
+                            Text(proSubtitle).cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                        }
+                        Spacer(minLength: 0)
+                        CozyIcon(icon: .kChevron, size: 20)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("profile.pro")
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    CozyIcon(icon: .kCrown, size: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) { Text("Wordly Pro").cozyText(.title3); CozyProBadge(small: true) }
+                        Text("Dịch ảnh, giọng nói không giới hạn").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                    }
+                }
+                Button("Xem gói Pro") { pro.present(.general) }
+                    .buttonStyle(CozyButtonStyle(tone: .butter, block: true))
+                    .accessibilityIdentifier("profile.pro")
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(Cozy.Color.ink)
+            .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous).fill(Cozy.Color.butter100))
+            .background(RoundedRectangle(cornerRadius: Cozy.Radius.lg, style: .continuous).fill(Cozy.Shadow.cardColor).offset(y: Cozy.Shadow.cardY))
+            .padding(.bottom, Cozy.Shadow.cardY)
+        }
+    }
+
+    /// Giọng đọc mặc định US/UK (★ spec §4.5) — lưu ở máy, dùng cho mọi nút phát tiếng Anh.
+    private var voiceRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                CozyIcon(icon: .kSpeaker, size: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Giọng đọc mặc định").cozyText(.body).fontWeight(.heavy)
+                    Text("Cho mọi nút phát tiếng Anh").cozyText(.bodySoft).foregroundStyle(Cozy.Color.inkSoft)
+                }
+            }
+            HStack(spacing: 4) {
+                ForEach(TTSVoice.allCases) { v in
+                    let on = TTSVoice(stored: voiceRaw) == v
+                    Button { voiceRaw = v.rawValue } label: {
+                        HStack(spacing: 6) {
+                            CozyIcon(icon: v == .us ? .fUs : .fUk, size: 22)
+                            Text(v.label).lineLimit(1)
+                        }
+                        .font(.cozy("nunito", weight: 800, size: 14, relativeTo: .subheadline))
+                        .foregroundStyle(on ? Cozy.Color.ink : Cozy.Color.inkSoft)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Capsule().fill(on ? Cozy.Color.card : .clear))
+                        .background(Capsule().fill(on ? Cozy.Shadow.chipColor : .clear).offset(y: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(v.label)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityIdentifier("voice.\(v.rawValue)")
+                }
+            }
+            .padding(4)
+            .background(Capsule().fill(Cozy.Color.line))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
     private func exportData() async {
         isExporting = true
         exportError = nil
@@ -233,43 +267,11 @@ struct ProfileView: View {
         URL(string: WordlyConfig.webBaseURL + path)!
     }
 
-    private var accountHeader: some View {
-        HStack(spacing: 14) {
-            Text(String((vm.name.isEmpty ? vm.email : vm.name).prefix(1)).uppercased())
-                .font(WordlyFonts.display(24))
-                .foregroundStyle(WordlyColors.onElectric)
-                .frame(width: 56, height: 56)
-                .background(LinearGradient(colors: [WordlyColors.electric, WordlyColors.duoBlue], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .clipShape(Circle())
-            VStack(alignment: .leading, spacing: 3) {
-                Text(vm.name.isEmpty ? "Thêm tên của bạn" : vm.name)
-                    .font(WordlyFonts.body(18, weight: .bold))
-                    .foregroundStyle(vm.name.isEmpty ? WordlyColors.inkSoft : WordlyColors.ink)
-                Text(vm.email).font(WordlyFonts.body(13)).foregroundStyle(WordlyColors.inkSoft)
-                Text(vm.learningSummary).font(WordlyFonts.body(12, weight: .semibold)).foregroundStyle(WordlyColors.electric)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
     private var providerLabel: String {
         switch vm.authProvider {
         case "google": return "Đăng nhập bằng Google"
         case "apple": return "Đăng nhập bằng Apple"
         default: return "Đăng nhập bằng email"
-        }
-    }
-
-    private func settingRow(_ icon: String, _ color: Color, _ title: String, _ subtitle: String?,
-                            titleColor: Color = WordlyColors.ink) -> some View {
-        HStack(spacing: 12) {
-            IconTile(systemImage: icon, color: color, size: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(WordlyFonts.body(15, weight: .medium)).foregroundStyle(titleColor)
-                if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle).font(WordlyFonts.body(12)).foregroundStyle(WordlyColors.inkSoft)
-                }
-            }
         }
     }
 }
@@ -368,6 +370,7 @@ final class ProfileViewModel: ObservableObject {
     @Published var authProvider = "email"
     @Published var skillLevel = "B1"
     @Published var learningGoal = "daily"
+    @Published var journeyGoal: String?
     @Published var isLoading = true
     @Published var isSaving = false
 
@@ -393,8 +396,27 @@ final class ProfileViewModel: ObservableObject {
             name = resp.profile?.name ?? ""
             skillLevel = resp.profile?.skillLevel ?? "B1"
             learningGoal = resp.profile?.learningGoal ?? "daily"
+            journeyGoal = resp.profile?.journeyGoal
         } catch {}
         isLoading = false
+    }
+
+    /// Chọn mục tiêu (Tôi → Mục tiêu): ghi journey_goal + skill_level khi mức trình độ đổi.
+    func saveGoal(_ goal: JourneyGoal, comfort: ComfortLevel?) async -> Bool {
+        isSaving = true
+        defer { isSaving = false }
+        let skill = ComfortLevel.skillToSave(current: skillLevel, chosen: comfort)
+        do {
+            _ = try await APIClient.shared.updateProfile(name: nil, skillLevel: skill, learningGoal: nil, journeyGoal: goal.rawValue)
+            journeyGoal = goal.rawValue
+            if let skill {
+                skillLevel = skill
+                Task { await WidgetSync.refreshBank() }
+            }
+            return true
+        } catch {
+            return false
+        }
     }
 
     /// Ghi hồ sơ; chỉ cập nhật trạng thái hiển thị khi server lưu thành công.

@@ -27,13 +27,14 @@ struct EditProfileView: View {
                 Picker("Trình độ", selection: $skillLevel) {
                     ForEach(ProfileViewModel.levels, id: \.self) { Text(VocabCatalog.levelLabels[$0] ?? $0).tag($0) }
                 }
-                Picker("Mục tiêu", selection: $learningGoal) {
+                // "Mục tiêu" giờ là mục tiêu Hành trình (Tôi → Mục tiêu); learning_goal chỉ chọn chủ đề kho từ
+                Picker("Chủ đề từ mới", selection: $learningGoal) {
                     ForEach(ProfileViewModel.goals, id: \.0) { Text($0.1).tag($0.0) }
                 }
             } header: {
                 Text("Học tập")
             } footer: {
-                Text("Wordly dùng trình độ để chọn từ mới phù hợp xen vào widget của bạn.")
+                Text("Wordly dùng trình độ và chủ đề để chọn từ mới phù hợp xen vào widget của bạn.")
             }
             if let errorMsg {
                 Section { Text(errorMsg).foregroundStyle(WordlyColors.error) }
