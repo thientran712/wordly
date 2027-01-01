@@ -3,7 +3,7 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
-### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`; chưa push)
+### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG, ĐÃ DUYỆT ẢNH, gộp vào PR #115/#116 (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`)
 
 - **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-g/` (33 ảnh, 390 `-ip` + 1280 `-desk`: Kho từ + lọc + chi tiết + trống, Câu hay + xoá/hoàn tác + trống, /speak 3 chế độ trước/sau quay, hẹn giờ + đang chạy, khách, đổi mật khẩu + lỗi, xoá tài khoản) và `ios-g/` (17 ảnh `Wordly-Test`: Kho từ + lọc + chi tiết, Câu hay, Lịch sử dịch, Luyện nói + sau quay + hẹn giờ, Thông báo, Widget khoá/chính, Màn hình chính, Ảnh nền widget, Nguồn từ, Chọn từ ghim, Hồ sơ học tập, Đổi mật khẩu).
 - **Web:**
@@ -48,9 +48,7 @@
   - Cần gạt kéo chuột/chạm thật chưa thử.
   - iOS: widget trên máy thật với Nunito chưa xem; Dynamic Type cỡ lớn trên các màn mới chưa rà tay.
   - DB local vẫn không có kho từ theo chủ đề và câu phỏng vấn (subagent nạp tạm để chụp rồi xoá).
-- **Chờ quyết định:**
-  1. Duyệt ảnh `web-g/`, `ios-g/`.
-  2. Thứ tự merge/ship: lát G nối sau PR #115/#116 (gộp vào nhánh p2 hay PR riêng).
+- **Chủ dự án duyệt 01/01/2027:** ảnh `web-g/`, `ios-g/` ổn; lát G **gộp vào PR #115 (web) / #116 (iOS)** — nhánh `feat/ui-cozy-p2-web`/`-ios` fast-forward tới lát G rồi push (chưa merge PR, chưa deploy/TestFlight).
 
 ### 01/01/2027 — UI Cozy Phase 2 lát F (auth, cổng mục tiêu, giới thiệu, Setup, widget) + KIỂM CUỐI PHASE 2: XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
