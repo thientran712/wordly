@@ -3,6 +3,55 @@
 > **Đọc file này đầu mỗi phiên** để biết đang ở đâu.
 > Quy chuẩn làm việc: `CLAUDE.md`. Thiết kế: `docs/superpowers/specs/`.
 
+### 01/01/2027 — UI Cozy Phase 2 lát G (vẽ lại thật các màn còn "chỉ đổi màu" + bỏ Plus Jakarta): XONG (nhánh `feat/ui-cozy-p2g-web` tách từ `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2g-ios` tách từ `feat/ui-cozy-p2-ios`; worktree `../wordly-wt/ui-cozy-p2g-web`, `../wordly-wt/ui-cozy-p2g-ios`; chưa push)
+
+- **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-g/` (33 ảnh, 390 `-ip` + 1280 `-desk`: Kho từ + lọc + chi tiết + trống, Câu hay + xoá/hoàn tác + trống, /speak 3 chế độ trước/sau quay, hẹn giờ + đang chạy, khách, đổi mật khẩu + lỗi, xoá tài khoản) và `ios-g/` (17 ảnh `Wordly-Test`: Kho từ + lọc + chi tiết, Câu hay, Lịch sử dịch, Luyện nói + sau quay + hẹn giờ, Thông báo, Widget khoá/chính, Màn hình chính, Ảnh nền widget, Nguồn từ, Chọn từ ghim, Hồ sơ học tập, Đổi mật khẩu).
+- **Web:**
+  - `c18dea7` tách vòng quay + đồng hồ ra `lib/spinner/spin.js` + hook `useReelSpinner`/`useSpeakTimer`/`useSpinMode`; trang cũ thành `SpeakV1`.
+  - `53ad6c7` tách hook `useNewWords`/`useNewWordDetail`/`useJournal`/`useChangePassword`/`useDeleteAccount`. JSX v1 giữ nguyên. `password-reset-pin.test.mjs` chỉ đổi đường dẫn file quét.
+  - `db213ad` `components/v2/vocab/{WordBank,BankWordSheet,Phrases}`, `v2/me/{PasswordSheet,DeleteAccountSheet}` (BottomSheet).
+  - `bd525da` `v2/speak/{SpeakScreen,ReelCozy,TimerSheet,VocabHints}`; `/speak` chọn v1/v2 theo `UI_V2`.
+- **iOS:**
+  - `698201c` **bỏ Plus Jakarta**: gỡ 5 file ttf + OFL khỏi `project.yml`/Info.plist. `WordlyFonts` → `NunitoFace` + `Font.nunitoFixed` (widget), hàm Dynamic Type chuyển sang `CozyFont`. **`grep WordlyFonts` = 0** (app, widget, test, project.yml, README).
+  - `d0348f2` nhãn chip Luyện nói bỏ emoji, khớp `SPEAK_CATEGORIES` web. Chip chế độ dùng nhãn ngắn "IELTS".
+  - `216e613` vẽ lại: SpeakSpinnerView + hẹn giờ, TopicVocabularyView, HistoryView, JournalView, ReminderSettings, PushSettingsView, HomeStyleView, WidgetSettingsView, WidgetBackgroundEditorView, WordSourceView + PinnedWordsView, EditProfileView, ChangePasswordView, phần sót TranslateView (PosBadge, thu âm, mời nhắc ôn), HubPicker, OfflineBanner, ProBadge.
+    - Component mới: `CozySearchField`, `CozyToggleRow`, `CozySegmented`, `.cozyRow()`. `MeGroup` nhận `footer`/`headerID`.
+    - `WordlyUI` (LoadingState/ErrorState/EmptyState/FilterChip/Badge/ProgressRing/`.toast`) chuyển sang Cozy.
+    - Xoá kiểu cũ không còn dùng: ElectricButtonStyle, GhostButtonStyle, SectionHeader, ActionCard, ChipBar, ToastView, FSRSBadge, LevelBadge, DictionaryCard, HubHeader, scaledSystemFont.
+  - `ae83384` UI test chụp ảnh `CozyScreensLatGUITests` (5). Sửa `RemindedTabUITests`: chỉ đổi cách tìm phần tử, kỳ vọng giữ nguyên (xem dưới).
+- **Quyết định (tự quyết, đảo lại được):**
+  - Widget: độ đậm chữ người dùng chọn nhẹ/thường/đậm → Nunito 700/800/900. Nunito không có bản mảnh hơn 700 trong bộ font đã nhúng.
+  - PracticeView chỉ đổi hàm font, không vẽ lại (ngoài phạm vi).
+  - HistoryView bỏ chế độ toàn màn, vì không nơi nào dùng.
+  - Khung giờ nhắc bỏ vuốt-xoá; xoá vẫn có trong bảng chọn giờ ("Xoá khung giờ này").
+  - Đổi mật khẩu iOS: nút đổi "Lưu" → "Lưu mật khẩu".
+  - Câu hay: nút thêm tắt khi chỉ có khoảng trắng.
+  - Kho từ: nút US/UK tông sky.
+  - Nhãn mục tiêu ở Hồ sơ học tập bỏ emoji.
+  - Web: hộp thoại đổi mật khẩu/xoá tài khoản thành BottomSheet. /speak: chọn nhóm bằng chip, nút đồng hồ bằng chữ (sprite chưa có play/pause), nút quay lại về Hành trình. Thêm metadata title "Luyện nói" cho `/speak` (đổi cả tiêu đề tab của v1).
+- **Lỗi có sẵn phát hiện khi kiểm:** `RemindedTabUITests` fail theo giờ chạy. Băng "Tiếp theo trên widget: <từ>" đổi theo lịch xoay; khi rơi đúng "resilient" thì màn có 2 chữ trùng. Đã sửa bằng cách đếm trừ phần trong băng `savedWidgetCard`.
+- **Bằng chứng (web, tự chạy lại sau subagent):**
+  - `npm test` 1200/1200 (gồm 80 RLS, Supabase local)
+  - `npx next build` "✓ Compiled successfully"
+  - eslint 32 file js/mjs đã đổi: 0 lỗi
+  - 12/12 test mới (`speak-spinner`, `v2-cozy-g`)
+- **Bằng chứng (iOS, `Wordly-Test`, tuần tự, `-parallel-testing-enabled NO`):**
+  - Lượt đầy đủ cuối: **428/428 unit, 78/79 UI**. Test fail duy nhất là `RemindedTabUITests` (lỗi theo giờ ở trên); sau khi sửa, chạy riêng đạt.
+  - Lượt đầy đủ trước (trước khi thêm nhãn chip + test chụp ảnh): 426 unit + 74 UI đạt hết.
+  - TDD: `DesignSystemTests`/`DynamicTypeTests` RED (thiếu `NunitoFace`/`CozyFont.textStyle`) → GREEN 11/11. `SpinnerLogicTests` RED (nhãn còn emoji, thiếu `chipLabel`) → GREEN 9/9.
+  - Build `generic/platform=iOS Simulator` cả `WordlyiOS` và `WordlyWidget` thành công.
+- **Chưa kiểm:**
+  - Web chưa đổi mật khẩu thật, chưa xoá tài khoản thật.
+  - Web chưa xem được cảnh báo "đang có gói Pro App Store" và bản hộp thoại cho tài khoản Apple.
+  - Web chưa chụp: Kho từ lỗi mạng, hẹn giờ lúc hết giờ, Câu hay trống khổ 1280.
+  - Ảnh `speak-khach-ip` chụp trước khi rút nhãn tab (còn "IELTS Speaking" xuống dòng).
+  - Cần gạt kéo chuột/chạm thật chưa thử.
+  - iOS: widget trên máy thật với Nunito chưa xem; Dynamic Type cỡ lớn trên các màn mới chưa rà tay.
+  - DB local vẫn không có kho từ theo chủ đề và câu phỏng vấn (subagent nạp tạm để chụp rồi xoá).
+- **Chờ quyết định:**
+  1. Duyệt ảnh `web-g/`, `ios-g/`.
+  2. Thứ tự merge/ship: lát G nối sau PR #115/#116 (gộp vào nhánh p2 hay PR riêng).
+
 ### 01/01/2027 — UI Cozy Phase 2 lát F (auth, cổng mục tiêu, giới thiệu, Setup, widget) + KIỂM CUỐI PHASE 2: XONG (nhánh `feat/ui-cozy-p2-web`, `feat/ui-cozy-p2-ios`; chưa push)
 
 - **Ảnh duyệt:** `../wordly-wt/ui-cozy-p2-shots/web-f/` (390 `-ip` + 1280 `-desk`: đăng nhập, đăng ký, mã 6 số, quên mật khẩu 2 bước, đặt lại, cổng Điều khoản + "Không đồng ý", cổng mục tiêu người cũ/người mới, sau khi chọn) và `ios-f/` (`Wordly-Test`: đăng nhập, đăng ký, quên mật khẩu, nhập mã, Điều khoản, bắt cập nhật, giới thiệu 1–2, SetupFlow bước 1, gợi ý widget, mời bật nhắc ôn, cổng mục tiêu đoán/người mới).
