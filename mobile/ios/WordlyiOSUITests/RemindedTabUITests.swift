@@ -18,7 +18,11 @@ final class RemindedTabUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Hôm nay"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Hôm qua"].exists)
-        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == 'resilient'")).count, 1, "trùng từ trong ngày gộp 1 dòng")
+        // Băng "Tiếp theo trên widget: <từ>" đổi từ theo giờ (lịch xoay widget) — có lúc cũng là
+        // "resilient", nên chỉ đếm trong danh sách, trừ phần nằm trong băng đó.
+        let resilient = NSPredicate(format: "label == 'resilient'")
+        let inBanner = app.buttons["savedWidgetCard"].staticTexts.matching(resilient).count
+        XCTAssertEqual(app.staticTexts.matching(resilient).count - inBanner, 1, "trùng từ trong ngày gộp 1 dòng")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "reminded-tab"
         shot.lifetime = .keepAlways
