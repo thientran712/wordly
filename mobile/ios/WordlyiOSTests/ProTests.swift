@@ -57,7 +57,7 @@ final class ProTests: XCTestCase {
 
     func testFreeThemesAndGrandfathering() {
         let free = WidgetTheme.all.filter { ThemeAccess.isFree($0) }.map(\.id)
-        XCTAssertEqual(Set(free), ["wordly", "midnight", "ink", "paper", "ocean", "study-bright"])
+        XCTAssertEqual(Set(free), ["cozy", "wordly", "midnight", "ink", "paper", "ocean", "study-bright"])
         let galaxy = WidgetTheme.all.first { $0.id == "space-milkyway" }!
         XCTAssertFalse(ThemeAccess.canApply(galaxy, isPro: false, current: WidgetSettings.HomeStyle()))
         XCTAssertTrue(ThemeAccess.canApply(galaxy, isPro: true, current: WidgetSettings.HomeStyle()))

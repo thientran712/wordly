@@ -73,7 +73,7 @@ final class WidgetThemeTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(WidgetTheme.themes(in: g).count, 5, "\(g)")
         }
         XCTAssertEqual(WidgetTheme.Group.allCases.map { WidgetTheme.themes(in: $0).count }.reduce(0, +), WidgetTheme.all.count)
-        XCTAssertEqual(WidgetTheme.themes(in: .color).count, 10, "10 theme màu cơ bản")
+        XCTAssertEqual(WidgetTheme.themes(in: .color).count, 11, "10 theme màu cơ bản + Cozy (spec §9-D9)")
     }
 
     // Màu mặc định cũ (chữ trắng trên #1CB0F6/#58CC02) chỉ ~2.1–2.4 — người

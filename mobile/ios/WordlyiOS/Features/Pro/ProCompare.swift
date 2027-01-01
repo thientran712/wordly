@@ -13,7 +13,7 @@ enum ProCompare {
         .init(label: "Dịch bằng giọng nói", free: "1 lần/ngày", pro: "Không giới hạn"),
         .init(label: "Khung giờ nhắc ôn", free: "1", pro: "10"),
         .init(label: "Quảng cáo", free: "Có", pro: "Không"),
-        .init(label: "Theme widget", free: "6 theme", pro: "Tất cả + ảnh, màu riêng"),
+        .init(label: "Theme widget", free: "7 theme", pro: "Tất cả + ảnh, màu riêng"),
     ]
 }
 

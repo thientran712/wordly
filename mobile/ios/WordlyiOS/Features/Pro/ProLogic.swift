@@ -124,7 +124,8 @@ enum ForceUpdate {
 /// Theme nào miễn phí (spec §1): 5 theme màu cơ bản + 1 theme ảnh dùng thử. Đang dùng sẵn theme Pro thì giữ.
 enum ThemeAccess {
     // "study-bright" = Bàn sáng mai (Góc học tập) — gói free dùng thử theme ảnh (chủ dự án 25/10)
-    static let freeThemeIds: Set<String> = ["wordly", "midnight", "ink", "paper", "ocean", "study-bright"]
+    // "cozy" = theme mặc định UI Cozy (spec §9-D9) — mặc định phải dùng được ở gói free
+    static let freeThemeIds: Set<String> = ["cozy", "wordly", "midnight", "ink", "paper", "ocean", "study-bright"]
 
     static func isFree(_ theme: WidgetTheme) -> Bool { freeThemeIds.contains(theme.id) }
 
