@@ -1,5 +1,5 @@
 {
-  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift).",
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift). Lát E: mục `proCard` (pro-card.test.mjs / ProCardStateTests.swift).",
   "journeyGoals": [
     "study",
     "work",
@@ -1016,6 +1016,155 @@
       {
         "profile": null,
         "out": "Giao tiếp hằng ngày"
+      }
+    ]
+  },
+  "proCard": {
+    "$comment": "Trạng thái thẻ Pro ở Tôi (spec §5.4) từ GET /api/billing/status. Sắp hết = logic renewalNotice có sẵn (chỉ gói web, ≤ 3 ngày). Hết hạn chỉ nhận ra khi API còn trả expires_at cũ (Apple/quà); gói web hết hạn hiện API trả như chưa từng mua → free (chờ chủ dự án quyết thêm trường).",
+    "now": "2027-01-26T03:00:00Z",
+    "cases": [
+      {
+        "$comment": "chưa tải / lỗi",
+        "status": null,
+        "out": {
+          "kind": "free"
+        }
+      },
+      {
+        "$comment": "miễn phí",
+        "status": {
+          "pro": false,
+          "expires_at": null,
+          "source": null
+        },
+        "out": {
+          "kind": "free"
+        }
+      },
+      {
+        "$comment": "Apple đang chạy",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-03-05T10:00:00Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/03/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "quà vĩnh viễn",
+        "status": {
+          "pro": true,
+          "expires_at": null,
+          "source": "gift",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": null,
+          "source": "gift"
+        }
+      },
+      {
+        "$comment": "web còn 2 ngày (giờ VN)",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-28T03:21:37Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expiring",
+          "until": "28/01/2027",
+          "daysLeft": 2,
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "web hết hạn hôm nay",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-26T15:00:00Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expiring",
+          "until": "26/01/2027",
+          "daysLeft": 0,
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "web còn 10 ngày → chưa sắp hết",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-02-05T03:00:00Z",
+          "source": "web",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/02/2027",
+          "source": "web"
+        }
+      },
+      {
+        "$comment": "Apple còn 2 ngày: tự gia hạn → không nhắc",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-01-28T03:21:37Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "pro",
+          "until": "28/01/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "ân hạn Apple: expires_at là mốc hết ân hạn",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-02-02T00:00:00Z",
+          "source": "app_store",
+          "in_grace": true
+        },
+        "out": {
+          "kind": "grace",
+          "until": "02/02/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "Apple đã hết hạn",
+        "status": {
+          "pro": false,
+          "expires_at": "2027-01-10T05:00:00Z",
+          "source": "app_store",
+          "in_grace": false
+        },
+        "out": {
+          "kind": "expired",
+          "on": "10/01/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "ngày lạ → coi như không có hạn",
+        "status": {
+          "pro": false,
+          "expires_at": "không phải ngày",
+          "source": "app_store"
+        },
+        "out": {
+          "kind": "free"
+        }
       }
     ]
   }
