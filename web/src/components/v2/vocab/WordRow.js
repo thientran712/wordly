@@ -2,8 +2,8 @@
 
 import IconButton from "@/components/ui/cozy/IconButton";
 import MemoryBar from "@/components/ui/cozy/MemoryBar";
-import { speak } from "@/components/home/useTranslate";
-import { speakLangOf } from "@/lib/learning/vocabulary";
+import { speak } from "@/lib/ui/speak";
+import { entrySpeakLang } from "@/lib/ui/voice";
 import { nextReviewLabel } from "@/lib/learning/notebook";
 
 // Hàng từ (spec §4.4 ⑨, mockup .wr): từ, nghĩa, MemoryBar, nhãn lần ôn tới, nút phát.
@@ -49,7 +49,7 @@ export default function WordRow({ word, now, onOpen, first = false, showMemory =
         label={`Phát âm ${word.source_text}`}
         size={44}
         iconSize={22}
-        onClick={() => speak(word.source_text, speakLangOf(word))}
+        onClick={() => speak(word.source_text, entrySpeakLang(word))}
       />
     </li>
   );

@@ -1,7 +1,19 @@
 // Đọc to một từ/câu bằng Google TTS phía server (/api/tts, có cache R2) — giọng
 // tốt hơn speechSynthesis của trình duyệt; speechSynthesis chỉ là dự phòng khi
 // API lỗi. Chỉ chạy trên trình duyệt.
-export async function speak(text, lang = "en-US") {
+// lang "en" = tiếng Anh theo giọng mặc định người dùng chọn ở Tôi (US/UK, lưu ở máy).
+import { VOICE_KEY, resolveSpeakLang } from "./voice.js";
+
+export function storedVoice() {
+  try {
+    return window.localStorage.getItem(VOICE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function speak(text, rawLang = "en-US") {
+  const lang = resolveSpeakLang(rawLang, storedVoice());
   try {
     const res = await fetch("/api/tts", {
       method: "POST",

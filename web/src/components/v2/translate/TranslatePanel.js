@@ -6,7 +6,8 @@ import Icon from "@/components/ui/cozy/Icon";
 import IconButton from "@/components/ui/cozy/IconButton";
 import Toast from "@/components/ui/cozy/Toast";
 import { openPaywall } from "@/components/pro/PaywallModal";
-import { useTranslate, speak } from "@/components/home/useTranslate";
+import { useTranslate } from "@/components/home/useTranslate";
+import { speak } from "@/lib/ui/speak";
 import { canSaveText } from "@/lib/translate/save-rules";
 import { formatNumber } from "@/lib/ui/format";
 import { toolState } from "@/lib/ui/translate-view";
@@ -42,8 +43,8 @@ export default function TranslatePanel({ signedIn, initialPick, onTranslated, on
 
   const hasDetail = detailLoading || wordDetail || detailError;
   const isWord = isEN && /^\s*[a-zA-Z'-]+\s*$/.test(input);
-  const srcCode = isEN ? "en-US" : "vi-VN";
-  const tgtCode = isEN ? "vi-VN" : "en-US";
+  const srcCode = isEN ? "en" : "vi-VN";
+  const tgtCode = isEN ? "vi-VN" : "en";
 
   return (
     <>

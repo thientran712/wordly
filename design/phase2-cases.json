@@ -1,5 +1,5 @@
 {
-  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh.",
+  "$comment": "Bảng ca dùng chung cho logic Phase 2 UI Cozy. Web: web/tests/unit/journey-goal.test.mjs, translate-view.test.mjs, notebook.test.mjs; iOS: WordlyiOSTests/JourneyGoalTests.swift, TranslateCozyTests.swift, NotebookTests.swift. Đổi luật thì sửa ở đây, cả hai bên phải xanh. Lát D: mục `voice` (voice-preference.test.mjs / TTSVoiceTests.swift) và `me` (me-screen.test.mjs / MeLogicTests.swift).",
   "journeyGoals": [
     "study",
     "work",
@@ -838,6 +838,184 @@
           "tab": "mine",
           "chip": "all"
         }
+      }
+    ]
+  },
+  "voice": {
+    "$comment": "Giọng đọc mặc định (spec §4.5 ★): lưu ở máy, giá trị lạ → US. lang 'en' = tiếng Anh không chỉ định giọng → theo tuỳ chọn; en-US/en-GB ghi rõ (nút US/UK) thì giữ.",
+    "storageKey": "wordly.ttsVoice",
+    "options": [
+      {
+        "key": "US",
+        "label": "Giọng Mỹ",
+        "lang": "en-US"
+      },
+      {
+        "key": "UK",
+        "label": "Giọng Anh",
+        "lang": "en-GB"
+      }
+    ],
+    "preference": [
+      {
+        "raw": null,
+        "pref": "US"
+      },
+      {
+        "raw": "",
+        "pref": "US"
+      },
+      {
+        "raw": "UK",
+        "pref": "UK"
+      },
+      {
+        "raw": "uk",
+        "pref": "UK"
+      },
+      {
+        "raw": " UK ",
+        "pref": "UK"
+      },
+      {
+        "raw": "US",
+        "pref": "US"
+      },
+      {
+        "raw": "en-GB",
+        "pref": "US"
+      },
+      {
+        "raw": "british",
+        "pref": "US"
+      }
+    ],
+    "resolve": [
+      {
+        "lang": "en",
+        "pref": "US",
+        "out": "en-US"
+      },
+      {
+        "lang": "en",
+        "pref": "UK",
+        "out": "en-GB"
+      },
+      {
+        "lang": "en-US",
+        "pref": "UK",
+        "out": "en-US"
+      },
+      {
+        "lang": "en-GB",
+        "pref": "US",
+        "out": "en-GB"
+      },
+      {
+        "lang": "vi-VN",
+        "pref": "UK",
+        "out": "vi-VN"
+      }
+    ]
+  },
+  "me": {
+    "$comment": "Màn Tôi (spec §4.5) trước phase 5/6: IdCard chỉ tên, CEFR, mục tiêu. Mục tiêu trống → suy từ learning_goal (như Chọn mục tiêu).",
+    "goalLabels": {
+      "study": "Đi học, thi cử",
+      "work": "Phỏng vấn & đi làm",
+      "travel": "Du lịch",
+      "daily": "Giao tiếp hằng ngày"
+    },
+    "idCard": [
+      {
+        "$comment": "đủ thông tin",
+        "profile": {
+          "name": "Minh Anh",
+          "skill_level": "B1",
+          "journey_goal": "work",
+          "learning_goal": "daily"
+        },
+        "email": "ma@x.vn",
+        "out": {
+          "name": "Minh Anh",
+          "named": true,
+          "initial": "M",
+          "cefr": "B1",
+          "goal": "work"
+        }
+      },
+      {
+        "$comment": "tên toàn khoảng trắng → nhắc thêm tên, chữ đầu lấy từ email; mục tiêu suy từ ielts",
+        "profile": {
+          "name": "  ",
+          "skill_level": null,
+          "journey_goal": null,
+          "learning_goal": "ielts"
+        },
+        "email": "an@x.vn",
+        "out": {
+          "name": "Thêm tên của bạn",
+          "named": false,
+          "initial": "A",
+          "cefr": null,
+          "goal": "study"
+        }
+      },
+      {
+        "$comment": "chữ đầu viết hoa, có dấu",
+        "profile": {
+          "name": " đức ",
+          "skill_level": "c1",
+          "journey_goal": "travel"
+        },
+        "email": null,
+        "out": {
+          "name": "đức",
+          "named": true,
+          "initial": "Đ",
+          "cefr": "C1",
+          "goal": "travel"
+        }
+      },
+      {
+        "$comment": "hồ sơ chưa tải",
+        "profile": null,
+        "email": null,
+        "out": {
+          "name": "Thêm tên của bạn",
+          "named": false,
+          "initial": "?",
+          "cefr": null,
+          "goal": "daily"
+        }
+      }
+    ],
+    "goalSummary": [
+      {
+        "profile": {
+          "journey_goal": "work",
+          "skill_level": "B1"
+        },
+        "out": "Phỏng vấn & đi làm · Nói được chút"
+      },
+      {
+        "profile": {
+          "journey_goal": "study",
+          "skill_level": "C2"
+        },
+        "out": "Đi học, thi cử · Khá tự tin"
+      },
+      {
+        "profile": {
+          "journey_goal": null,
+          "learning_goal": "travel",
+          "skill_level": null
+        },
+        "out": "Du lịch"
+      },
+      {
+        "profile": null,
+        "out": "Giao tiếp hằng ngày"
       }
     ]
   }
