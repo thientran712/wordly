@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   SPEAK_MODES, IELTS_FRAMEWORKS, INTERVIEW_FRAMEWORKS,
-  excludeSpun, adjustTimer, formatClock, timerStatus, ieltsTimerSeconds, recommendedFramework,
+  SPEAK_CATEGORIES, speakChipOptions, excludeSpun, adjustTimer, formatClock, timerStatus, ieltsTimerSeconds, recommendedFramework,
 } from "../../src/lib/spinner/spin.js";
 
 // Plan Phase 2 lát G: /speak Cozy. Logic vòng quay tách khỏi trang để v1 và v2 dùng chung.
@@ -55,4 +55,37 @@ test("IELTS: Part 2 hẹn 2 phút, còn lại 1 phút; framework gợi ý theo P
   assert.equal(recommendedFramework("deepTalk", { framework: "star" }), undefined);
   assert.deepEqual(IELTS_FRAMEWORKS.map((f) => f.id), ["pee", "area", "oreo"]);
   assert.deepEqual(INTERVIEW_FRAMEWORKS.map((f) => f.id), ["star", "prep", "ppf", "mece"]);
+});
+
+test("/speak chọn giao diện theo cờ UI_V2 (server component), vẫn công khai cho khách", () => {
+  const page = src("app/(learner)/speak/page.js");
+  assert.doesNotMatch(page, /^"use client"/m);
+  assert.match(page, /currentUiVersion\(\)/);
+  assert.match(page, /SpeakScreen/);
+  assert.match(page, /SpeakV1/);
+  assert.match(src("middleware.js"), /startsWith\("\/speak"\)/);
+});
+
+test("chip nhóm câu (Cozy): cùng mã với bộ lọc cũ, nhãn không emoji; Phỏng vấn không có 'tất cả'", () => {
+  const { TOPIC_CATEGORIES, INTERVIEW_CATEGORIES, DEEP_TALK_CATEGORIES } = {
+    TOPIC_CATEGORIES: ["part1", "part2", "part3"],
+    INTERVIEW_CATEGORIES: ["behavioral", "consulting"],
+    DEEP_TALK_CATEGORIES: ["self", "relationships", "purpose", "fears", "philosophy"],
+  };
+  assert.deepEqual(SPEAK_CATEGORIES.topics.options.map((c) => c.code), TOPIC_CATEGORIES);
+  assert.deepEqual(SPEAK_CATEGORIES.interview.options.map((c) => c.code), INTERVIEW_CATEGORIES);
+  assert.deepEqual(SPEAK_CATEGORIES.deepTalk.options.map((c) => c.code), DEEP_TALK_CATEGORIES);
+  // mã trên khớp bộ lọc v1 (FilterBar)
+  const fb = src("components/spinner/FilterBar.js");
+  for (const code of [...TOPIC_CATEGORIES, ...INTERVIEW_CATEGORIES, ...DEEP_TALK_CATEGORIES]) assert.match(fb, new RegExp(`code: "${code}"`));
+  for (const m of Object.values(SPEAK_CATEGORIES)) {
+    for (const o of m.options) assert.doesNotMatch(o.label, /\p{Extended_Pictographic}/u, o.label);
+  }
+  // FilterChips cần value chuỗi: null (tất cả) ↔ "all"
+  const topics = speakChipOptions("topics");
+  assert.equal(topics[0].value, "all");
+  assert.equal(topics[0].label, "Ngẫu nhiên");
+  assert.equal(topics.length, 4);
+  const interview = speakChipOptions("interview");
+  assert.deepEqual(interview.map((o) => o.value), ["behavioral", "consulting"]);
 });

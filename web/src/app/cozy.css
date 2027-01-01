@@ -122,3 +122,17 @@ button.cz-setting-row:hover { background: var(--cz-bg); }
   outline: none;
   box-shadow: inset 0 0 0 2px var(--cz-leaf-600), 0 0 0 3px var(--cz-leaf-100) !important;
 }
+
+/* Vòng quay Luyện nói bản Cozy (lát G): .reel-item do useReelSpinner tạo ngoài React → đổi chữ/màu bằng CSS. */
+.cz-reel .reel-item {
+  font-family: var(--cz-font-nunito), "Nunito", system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--cz-ink);
+}
+.cz-reel .reel-item.landed {
+  font-family: var(--cz-font-baloo), "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--cz-ink);
+}
+.cz-reel .reel-item.neighbor { opacity: 0.35; }
+.cz-reel .reel-item.far { opacity: 0.15; }

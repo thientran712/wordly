@@ -61,3 +61,40 @@ export function recommendedFramework(mode, landed) {
   if (mode === "interview") return landed?.framework;
   return undefined;
 }
+
+// Nhóm câu cho chip lọc bản Cozy — cùng mã với FilterBar v1, nhãn không emoji (icon Cozy là sprite).
+// all = nhãn chip "tất cả" (null = chế độ không có "tất cả").
+export const SPEAK_CATEGORIES = {
+  topics: {
+    all: "Ngẫu nhiên",
+    options: [
+      { code: "part1", label: "Part 1 · Câu hỏi ngắn" },
+      { code: "part2", label: "Part 2 · Cue card" },
+      { code: "part3", label: "Part 3 · Thảo luận" },
+    ],
+  },
+  interview: {
+    all: null,
+    options: [
+      { code: "behavioral", label: "Top 50 Behavioral" },
+      { code: "consulting", label: "Top 50 Consulting" },
+    ],
+  },
+  deepTalk: {
+    all: "Mọi chủ đề",
+    options: [
+      { code: "self", label: "Bản thân" },
+      { code: "relationships", label: "Mối quan hệ" },
+      { code: "purpose", label: "Mục tiêu sống" },
+      { code: "fears", label: "Nỗi sợ" },
+      { code: "philosophy", label: "Triết lý sống" },
+    ],
+  },
+};
+
+/** Lựa chọn cho FilterChips: value là chuỗi, "all" = không lọc (category null). */
+export function speakChipOptions(mode) {
+  const c = SPEAK_CATEGORIES[mode];
+  const opts = c.options.map((o) => ({ value: o.code, label: o.label }));
+  return c.all ? [{ value: "all", label: c.all }, ...opts] : opts;
+}
