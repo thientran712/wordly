@@ -8,11 +8,10 @@ const validDate = (iso) => typeof iso === "string" && !Number.isNaN(new Date(iso
 
 export function proCardState(status, now = new Date()) {
   if (!status?.pro) {
-    // Hết hạn: API còn trả mốc cũ (Apple/quà). Gói web hết hạn hiện trả như chưa từng mua → free.
-    if (validDate(status?.expires_at) && new Date(status.expires_at).getTime() <= now.getTime()) {
-      return { kind: "expired", on: formatDateVn(status.expires_at), source: status.source ?? null };
-    }
-    return { kind: "free" };
+    // Hết hạn: lapsed_at (mốc hết hạn gần nhất, có cả gói web). Server cũ chưa có → expires_at đã qua (Apple/quà).
+    const lapsed = validDate(status?.lapsed_at) ? status.lapsed_at
+      : validDate(status?.expires_at) && new Date(status.expires_at).getTime() <= now.getTime() ? status.expires_at : null;
+    return lapsed ? { kind: "expired", on: formatDateVn(lapsed), source: status.source ?? null } : { kind: "free" };
   }
   const until = validDate(status.expires_at) ? formatDateVn(status.expires_at) : null;
   const source = status.source ?? null;

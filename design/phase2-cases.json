@@ -1020,7 +1020,7 @@
     ]
   },
   "proCard": {
-    "$comment": "Trạng thái thẻ Pro ở Tôi (spec §5.4) từ GET /api/billing/status. Sắp hết = logic renewalNotice có sẵn (chỉ gói web, ≤ 3 ngày). Hết hạn chỉ nhận ra khi API còn trả expires_at cũ (Apple/quà); gói web hết hạn hiện API trả như chưa từng mua → free (chờ chủ dự án quyết thêm trường).",
+    "$comment": "Trạng thái thẻ Pro ở Tôi (spec §5.4) từ GET /api/billing/status. Sắp hết = logic renewalNotice có sẵn (chỉ gói web, ≤ 3 ngày). Hết hạn: lapsed_at (trường thêm 01/01/2027, mốc hết hạn gần nhất khi không Pro); server cũ chưa có trường → dùng expires_at đã qua.",
     "now": "2027-01-26T03:00:00Z",
     "cases": [
       {
@@ -1152,6 +1152,35 @@
         "out": {
           "kind": "expired",
           "on": "10/01/2027",
+          "source": "app_store"
+        }
+      },
+      {
+        "$comment": "gói web hết hạn: API có lapsed_at",
+        "status": {
+          "pro": false,
+          "expires_at": null,
+          "source": null,
+          "lapsed_at": "2027-01-20T03:00:00Z"
+        },
+        "out": {
+          "kind": "expired",
+          "on": "20/01/2027",
+          "source": null
+        }
+      },
+      {
+        "$comment": "đang Pro thì bỏ qua lapsed_at",
+        "status": {
+          "pro": true,
+          "expires_at": "2027-03-05T10:00:00Z",
+          "source": "app_store",
+          "in_grace": false,
+          "lapsed_at": "2027-01-20T03:00:00Z"
+        },
+        "out": {
+          "kind": "pro",
+          "until": "05/03/2027",
           "source": "app_store"
         }
       },
