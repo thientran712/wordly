@@ -751,6 +751,94 @@
         "count": 30,
         "enabled": true
       }
+    ],
+    "tabs": [
+      {
+        "key": "mine",
+        "label": "Từ của tôi"
+      },
+      {
+        "key": "bank",
+        "label": "Kho từ"
+      },
+      {
+        "key": "phrases",
+        "label": "Câu hay"
+      }
+    ],
+    "view": [
+      {
+        "tab": null,
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "mine",
+        "chip": "due",
+        "view": {
+          "tab": "mine",
+          "chip": "due"
+        }
+      },
+      {
+        "tab": "saved",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "reminded",
+        "chip": null,
+        "view": {
+          "tab": "mine",
+          "chip": "reminded"
+        }
+      },
+      {
+        "tab": "new",
+        "chip": null,
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "bank",
+        "chip": "due",
+        "view": {
+          "tab": "bank",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "journal",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "phrases",
+        "chip": null,
+        "view": {
+          "tab": "phrases",
+          "chip": "all"
+        }
+      },
+      {
+        "tab": "lạ",
+        "chip": "lạ",
+        "view": {
+          "tab": "mine",
+          "chip": "all"
+        }
+      }
     ]
   }
 }

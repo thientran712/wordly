@@ -85,7 +85,7 @@ function Ipa({ accent, ipa, onPlay }) {
   );
 }
 
-function Meanings({ meanings = [] }) {
+export function Meanings({ meanings = [] }) {
   return (
     <div className="flex flex-col gap-4">
       {meanings.map((m, mi) => (

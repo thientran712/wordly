@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  VOCAB_CHIPS, vocabFilter, dueCount, vocabGroups, nextReviewLabel, quickQuizEnabled,
+  VOCAB_CHIPS, NOTEBOOK_TABS, notebookView, vocabFilter, dueCount, vocabGroups, nextReviewLabel, quickQuizEnabled,
 } from "../../src/lib/learning/notebook.js";
 import { remindedWithin7Days } from "../../src/lib/learning/reminded.js";
 
@@ -52,4 +52,9 @@ test("remindedWithin7Days: từ đã nhắc (push/widget) trong 7 ngày VN, bỏ
 
 test("nút Ôn nhanh bật khi có ≥ 4 từ", () => {
   for (const q of c.quickQuiz) assert.equal(quickQuizEnabled(q.count), q.enabled, String(q.count));
+});
+
+test("Sổ từ 3 đoạn + link cũ (?tab=saved|reminded|new|journal) mở đúng chỗ", () => {
+  assert.deepEqual(NOTEBOOK_TABS, c.tabs);
+  for (const v of c.view) assert.deepEqual(notebookView(v.tab, v.chip), v.view, JSON.stringify(v));
 });

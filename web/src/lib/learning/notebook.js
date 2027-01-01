@@ -12,6 +12,28 @@ export const VOCAB_CHIPS = [
   { key: "pinned", label: "Đã ghim" },
 ];
 
+export const NOTEBOOK_TABS = [
+  { key: "mine", label: "Từ của tôi" },
+  { key: "bank", label: "Kho từ" },
+  { key: "phrases", label: "Câu hay" },
+];
+
+// ?tab= cũ của /vocabulary (Đã lưu / Đã nhắc / Từ mới) và /review?tab=journal → đoạn mới.
+const LEGACY_TABS = {
+  saved: { tab: "mine", chip: "all" },
+  reminded: { tab: "mine", chip: "reminded" },
+  new: { tab: "bank", chip: "all" },
+  journal: { tab: "phrases", chip: "all" },
+};
+
+/** (?tab, ?chip) → { tab, chip }; chip chỉ có nghĩa ở "Từ của tôi". */
+export function notebookView(tab, chip) {
+  if (LEGACY_TABS[tab]) return { ...LEGACY_TABS[tab] };
+  const t = NOTEBOOK_TABS.some((x) => x.key === tab) ? tab : "mine";
+  const c = t === "mine" && VOCAB_CHIPS.some((x) => x.key === chip) ? chip : "all";
+  return { tab: t, chip: c };
+}
+
 export const RECENT_DAYS = 7;
 export const MASTERED_REVIEWS = 4;
 export const QUICK_QUIZ_MIN = 4;
